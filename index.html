@@ -8320,7 +8320,9 @@ const Bed = (() => {
     midnight: { beat: 0.7157, first: 0.118, countBar: 2, loopFrom: 3, loopTo: 11, key: 38, gain: 0.95 },
     floor: { beat: 0.67025, first: 1.3685, countBar: 1, loopFrom: 2, loopTo: 10, key: 40, gain: 0.95 },
     // section music: played at the zone's tempo (nudged by under 1.5%, a fraction of a semitone)
-    pursuit_shelf: { beat: 0.83882, first: 0.0965, loopFrom: 2, loopTo: 10, key: 43, gain: 0.9 },
+    // pursuit_shelf: Suno heard it in double time, so its bar could start at 0.0965 s or 1.774 s. The teacher heard
+    // beats 1 and 3 swapped with 0.0965 (2026-11-30), so the bar starts two beats later.
+    pursuit_shelf: { beat: 0.83882, first: 1.77414, loopFrom: 2, loopTo: 10, key: 43, gain: 0.9 },
     pursuit_twilight: { beat: 0.81696, first: 0.5965, loopFrom: 2, loopTo: 10, key: 43, gain: 0.9 },
     hush: { beat: 0.8218, first: 0.214, loopFrom: 2, loopTo: 10, key: 43, gain: 1.05 },
     storm: { beat: 0.82174, first: 0.592, loopFrom: 2, loopTo: 10, key: 43, gain: 0.9 },
@@ -8331,6 +8333,10 @@ const Bed = (() => {
   const SECTION = { pursuit: z => 'pursuit_' + (z === 'shelf' ? 'shelf' : 'twilight'), hush: () => 'hush', storm: () => 'storm', chain: () => 'curious', eel: () => 'curious' };
   const shift = {};
   const CUT = [650, 1300, 2800, 7000, 19000], LEVEL = [0.6, 0.7, 0.8, 0.9, 1];
+  // Dr. Pell's lines dip the dive music about 2 dB, so his (softer) voice still sits on top of the mix.
+  let dk = null;
+  const duckBus = c => { if (!dk || dk.context !== c) { dk = c.createGain(); dk.connect(MediaOut()); } return dk; };
+  function duck(on) { if (!dk) return; const t = dk.context.currentTime; dk.gain.cancelScheduledValues(t); dk.gain.setTargetAtTime(on ? 0.8 : 1, t, on ? 0.08 : 0.4); }
 
   // Decoders may add a few ms of silence at the start (AAC priming). Find it once: the beat comb of the
   // measured grid scores best at the true offset (searched within ±80 ms).
@@ -8369,7 +8375,7 @@ const Bed = (() => {
     const out = c.createGain(); out.gain.value = 0;
     const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.5; lp.frequency.value = CUT[0];
     const lvl = c.createGain(); lvl.gain.value = LEVEL[0] * tr.gain * (Snd.levels.music / 0.7);
-    lp.connect(lvl).connect(out).connect(MediaOut());
+    lp.connect(lvl).connect(out).connect(duckBus(c));
     const usable = id => !!TRACKS[id] && Media.ready(id) && Math.abs(TRACKS[id].beat / tr.beat - 1) <= 0.03;
     const prog = (o.program && o.program.length ? o.program : [{ bar0: 0 }]).map(p => {
       const f = p.section && SECTION[p.section], id = f ? f(o.zone) : zoneId;
@@ -8432,14 +8438,14 @@ const Bed = (() => {
       },
     };
   }
-  return { TRACKS, SECTION, align, track, start, idFor, pending };
+  return { TRACKS, SECTION, align, track, start, idFor, pending, duck };
 })();
 
 // ------------------------------------------------------------------------------------------------ Voice
 const Voice = (() => {
   // Each voice was recorded as one take; v2/tools/split.js found the lines (seconds, 60 ms padding each side).
   const SETS = {
-    pell: { radio: true, gain: 1.15, lines: [
+    pell: { radio: true, gain: 0.95, lines: [   // was 1.15 (teacher, 2026-11-30: "a little harsh"): less drive into the radio
       'Topside here! Water temperature: cold. Morale: mandatory!', 'Good morning, intern! Your lamp is on. Mostly!',
       'Topside! The cable is holding, which is wonderful!', 'Big sonar return! Probably fish! Possibly fish!',
       'A shoal! Read it before it reads you! Ha!', 'Contacts ahead! Count them out loud, inside your head!',
@@ -8471,12 +8477,13 @@ const Voice = (() => {
   function radio(c) {
     if (radioChain && radioChain.ctx === c) return radioChain.input;
     const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 320;
-    const bp = c.createBiquadFilter(); bp.type = 'peaking'; bp.frequency.value = 1700; bp.gain.value = 5; bp.Q.value = 0.8;
+    const bp = c.createBiquadFilter(); bp.type = 'peaking'; bp.frequency.value = 1700; bp.gain.value = 3; bp.Q.value = 0.8;   // was +5 dB
     const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3600;
     const sh = c.createWaveShaper(); const k = 2.2, curve = new Float32Array(1024);
     for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; curve[i] = Math.tanh(k * x) / Math.tanh(k); }
     sh.curve = curve;
-    hp.connect(bp).connect(sh).connect(lp).connect(MediaOut());
+    const post = c.createGain(); post.gain.value = 0.85;
+    hp.connect(bp).connect(sh).connect(lp).connect(post).connect(MediaOut());
     radioChain = { ctx: c, input: hp };
     return hp;
   }
@@ -8503,8 +8510,8 @@ const Voice = (() => {
     if (set !== 'count') {
       last = s;
       const dur = z - a + (v.radio ? 0.1 : 0);
-      Music.duck(true);
-      setTimeout(() => { if (last === s) Music.duck(false); }, (at - c.currentTime + dur) * 1000);
+      Music.duck(true); Bed.duck(true);
+      setTimeout(() => { if (last === s) { Music.duck(false); Bed.duck(false); } }, (at - c.currentTime + dur) * 1000);
       return dur;
     }
     return z - a;
