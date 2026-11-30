@@ -1,0 +1,541 @@
+{
+ "about": "See CREDITS.md. All recordings are CC0 1.0 (public domain dedication).",
+ "instruments": {
+  "kick": {
+   "layers": [
+    {
+     "upTo": 0.45,
+     "files": [
+      "kick_soft_1.m4a",
+      "kick_soft_2.m4a",
+      "kick_soft_3.m4a",
+      "kick_soft_4.m4a"
+     ]
+    },
+    {
+     "files": [
+      "kick_1.m4a",
+      "kick_2.m4a",
+      "kick_3.m4a",
+      "kick_4.m4a"
+     ]
+    }
+   ],
+   "gain": 2.53
+  },
+  "snare": {
+   "layers": [
+    {
+     "upTo": 0.4,
+     "files": [
+      "snare_soft_1.m4a",
+      "snare_soft_2.m4a",
+      "snare_soft_3.m4a",
+      "snare_soft_4.m4a"
+     ]
+    },
+    {
+     "files": [
+      "snare_1.m4a",
+      "snare_2.m4a",
+      "snare_3.m4a",
+      "snare_4.m4a"
+     ]
+    }
+   ],
+   "gain": 0.9
+  },
+  "hat": {
+   "layers": [
+    {
+     "upTo": 0.35,
+     "files": [
+      "hat_soft_1.m4a",
+      "hat_soft_2.m4a",
+      "hat_soft_3.m4a",
+      "hat_soft_4.m4a"
+     ]
+    },
+    {
+     "files": [
+      "hat_1.m4a",
+      "hat_2.m4a",
+      "hat_3.m4a",
+      "hat_4.m4a"
+     ]
+    }
+   ],
+   "gain": 0.9
+  },
+  "ride": {
+   "layers": [
+    {
+     "upTo": 0.4,
+     "files": [
+      "ride_soft_1.m4a",
+      "ride_soft_2.m4a",
+      "ride_soft_3.m4a"
+     ]
+    },
+    {
+     "files": [
+      "ride_1.m4a",
+      "ride_2.m4a",
+      "ride_3.m4a"
+     ]
+    }
+   ],
+   "gain": 3.31
+  },
+  "rim": {
+   "files": [
+    "rim_1.m4a",
+    "rim_2.m4a",
+    "rim_3.m4a",
+    "rim_4.m4a"
+   ],
+   "gain": 1.03
+  },
+  "ohat": {
+   "files": [
+    "ohat_1.m4a",
+    "ohat_2.m4a",
+    "ohat_3.m4a",
+    "ohat_4.m4a"
+   ],
+   "gain": 1.26
+  },
+  "crash": {
+   "files": [
+    "crash_1.m4a",
+    "crash_2.m4a",
+    "crash_3.m4a",
+    "crash_4.m4a"
+   ],
+   "gain": 2.16
+  },
+  "tom": {
+   "files": [
+    "tom_1.m4a",
+    "tom_2.m4a",
+    "tom_3.m4a",
+    "tom_4.m4a"
+   ],
+   "gain": 1.19
+  },
+  "clap": {
+   "files": [
+    "clap_1.m4a",
+    "clap_2.m4a",
+    "clap_3.m4a"
+   ],
+   "gain": 1.5
+  },
+  "shaker": {
+   "files": [
+    "shaker_1.m4a",
+    "shaker_2.m4a",
+    "shaker_3.m4a"
+   ],
+   "gain": 1.64
+  },
+  "tamb": {
+   "files": [
+    "tamb_1.m4a",
+    "tamb_2.m4a"
+   ],
+   "gain": 0.65
+  },
+  "cowbell": {
+   "files": [
+    "cowbell_1.m4a"
+   ],
+   "gain": 1.6
+  },
+  "wood": {
+   "files": [
+    "wood_1.m4a",
+    "wood_2.m4a"
+   ],
+   "gain": 1.29
+  },
+  "woodLo": {
+   "files": [
+    "woodLo_1.m4a",
+    "woodLo_2.m4a"
+   ],
+   "gain": 1.4
+  },
+  "chuck": {
+   "files": [
+    "chuck_1.m4a",
+    "chuck_2.m4a",
+    "chuck_3.m4a"
+   ],
+   "gain": 1.5
+  },
+  "click": {
+   "files": [
+    "claves_1.m4a"
+   ],
+   "gain": 1.0
+  },
+  "clickHi": {
+   "files": [
+    "claves_2.m4a"
+   ],
+   "rate": 1.12,
+   "gain": 1.12
+  },
+  "bass": {
+   "notes": {
+    "23": [
+     "bass_b1_1.m4a",
+     "bass_b1_2.m4a"
+    ],
+    "26": [
+     "bass_d2_1.m4a",
+     "bass_d2_2.m4a"
+    ],
+    "29": [
+     "bass_f2_1.m4a",
+     "bass_f2_2.m4a"
+    ],
+    "32": [
+     "bass_ab2_1.m4a",
+     "bass_ab2_2.m4a"
+    ],
+    "35": [
+     "bass_b2_1.m4a",
+     "bass_b2_2.m4a"
+    ],
+    "38": [
+     "bass_d3_1.m4a",
+     "bass_d3_2.m4a"
+    ],
+    "41": [
+     "bass_f3_1.m4a",
+     "bass_f3_2.m4a"
+    ],
+    "44": [
+     "bass_ab3_1.m4a",
+     "bass_ab3_2.m4a"
+    ],
+    "47": [
+     "bass_b3_1.m4a",
+     "bass_b3_2.m4a"
+    ],
+    "50": [
+     "bass_d4_1.m4a",
+     "bass_d4_2.m4a"
+    ],
+    "53": [
+     "bass_f4_1.m4a",
+     "bass_f4_2.m4a"
+    ],
+    "56": [
+     "bass_ab4_1.m4a",
+     "bass_ab4_2.m4a"
+    ]
+   },
+   "release": 0.09,
+   "gain": 2.14
+  },
+  "pluck": {
+   "notes": {
+    "48": [
+     "guitar_C3_1.m4a",
+     "guitar_C3_2.m4a"
+    ],
+    "52": [
+     "guitar_E3_1.m4a",
+     "guitar_E3_2.m4a"
+    ],
+    "55": [
+     "guitar_G3_1.m4a",
+     "guitar_G3_2.m4a"
+    ],
+    "59": [
+     "guitar_B3_1.m4a",
+     "guitar_B3_2.m4a"
+    ],
+    "61": [
+     "guitar_Cs4_1.m4a",
+     "guitar_Cs4_2.m4a"
+    ],
+    "64": [
+     "guitar_E4_1.m4a",
+     "guitar_E4_2.m4a"
+    ],
+    "67": [
+     "guitar_G4_1.m4a",
+     "guitar_G4_2.m4a"
+    ],
+    "71": [
+     "guitar_B4_1.m4a",
+     "guitar_B4_2.m4a"
+    ],
+    "74": [
+     "guitar_D5_1.m4a",
+     "guitar_D5_2.m4a"
+    ],
+    "77": [
+     "guitar_F5_1.m4a",
+     "guitar_F5_2.m4a"
+    ],
+    "80": [
+     "guitar_Gs5_1.m4a",
+     "guitar_Gs5_2.m4a"
+    ],
+    "85": [
+     "guitar_Cs6_1.m4a",
+     "guitar_Cs6_2.m4a"
+    ]
+   },
+   "release": 0.15,
+   "gain": 0.6
+  },
+  "strum": {
+   "notes": {
+    "48": [
+     "guitar_C3_1.m4a",
+     "guitar_C3_2.m4a"
+    ],
+    "52": [
+     "guitar_E3_1.m4a",
+     "guitar_E3_2.m4a"
+    ],
+    "55": [
+     "guitar_G3_1.m4a",
+     "guitar_G3_2.m4a"
+    ],
+    "59": [
+     "guitar_B3_1.m4a",
+     "guitar_B3_2.m4a"
+    ],
+    "61": [
+     "guitar_Cs4_1.m4a",
+     "guitar_Cs4_2.m4a"
+    ],
+    "64": [
+     "guitar_E4_1.m4a",
+     "guitar_E4_2.m4a"
+    ],
+    "67": [
+     "guitar_G4_1.m4a",
+     "guitar_G4_2.m4a"
+    ],
+    "71": [
+     "guitar_B4_1.m4a",
+     "guitar_B4_2.m4a"
+    ],
+    "74": [
+     "guitar_D5_1.m4a",
+     "guitar_D5_2.m4a"
+    ],
+    "77": [
+     "guitar_F5_1.m4a",
+     "guitar_F5_2.m4a"
+    ],
+    "80": [
+     "guitar_Gs5_1.m4a",
+     "guitar_Gs5_2.m4a"
+    ],
+    "85": [
+     "guitar_Cs6_1.m4a",
+     "guitar_Cs6_2.m4a"
+    ]
+   },
+   "release": 0.15,
+   "gain": 0.38
+  },
+  "ep": {
+   "notes": {
+    "36": [
+     "ep_C2_1.m4a"
+    ],
+    "40": [
+     "ep_E2_1.m4a"
+    ],
+    "44": [
+     "ep_Gs2_1.m4a"
+    ],
+    "48": [
+     "ep_C3_1.m4a"
+    ],
+    "52": [
+     "ep_E3_1.m4a"
+    ],
+    "56": [
+     "ep_Gs3_1.m4a"
+    ],
+    "60": [
+     "ep_C4_1.m4a"
+    ],
+    "64": [
+     "ep_E4_1.m4a"
+    ],
+    "68": [
+     "ep_Gs4_1.m4a"
+    ],
+    "72": [
+     "ep_C5_1.m4a"
+    ],
+    "76": [
+     "ep_E5_1.m4a"
+    ],
+    "80": [
+     "ep_Gs5_1.m4a"
+    ]
+   },
+   "release": 0.3,
+   "gain": 0.52
+  },
+  "bell": {
+   "notes": {
+    "53": [
+     "vibes_F2_1.m4a"
+    ],
+    "57": [
+     "vibes_A2_1.m4a"
+    ],
+    "60": [
+     "vibes_C3_1.m4a"
+    ],
+    "64": [
+     "vibes_E3_1.m4a"
+    ],
+    "67": [
+     "vibes_G3_1.m4a"
+    ],
+    "71": [
+     "vibes_B3_1.m4a"
+    ],
+    "74": [
+     "vibes_D4_1.m4a"
+    ],
+    "77": [
+     "vibes_F4_1.m4a"
+    ],
+    "81": [
+     "vibes_A4_1.m4a"
+    ],
+    "84": [
+     "vibes_C5_1.m4a"
+    ],
+    "88": [
+     "vibes_E5_1.m4a"
+    ],
+    "91": [
+     "glock_G6_1.m4a"
+    ],
+    "96": [
+     "glock_C7_1.m4a"
+    ]
+   },
+   "release": 0.6,
+   "gain": 0.64
+  },
+  "brass": {
+   "notes": {
+    "41": [
+     "trombone_F1_1.m4a"
+    ],
+    "46": [
+     "trombone_As1_1.m4a"
+    ],
+    "50": [
+     "trombone_D2_1.m4a"
+    ],
+    "57": [
+     "trumpet_A2_1.m4a"
+    ],
+    "60": [
+     "trumpet_C3_1.m4a"
+    ],
+    "63": [
+     "trumpet_Ds3_1.m4a"
+    ],
+    "67": [
+     "trumpet_G3_1.m4a"
+    ],
+    "70": [
+     "trumpet_As3_1.m4a"
+    ],
+    "74": [
+     "trumpet_D4_1.m4a"
+    ],
+    "77": [
+     "trumpet_F4_1.m4a"
+    ],
+    "81": [
+     "trumpet_A4_1.m4a"
+    ]
+   },
+   "release": 0.12,
+   "loop": [
+    0.9997,
+    2.6997
+   ],
+   "gain": 0.17
+  },
+  "organ": {
+   "notes": {
+    "36": [
+     "organ_C2_1.m4a"
+    ],
+    "40": [
+     "organ_E2_1.m4a"
+    ],
+    "44": [
+     "organ_Gs2_1.m4a"
+    ],
+    "48": [
+     "organ_C3_1.m4a"
+    ],
+    "52": [
+     "organ_E3_1.m4a"
+    ],
+    "56": [
+     "organ_Gs3_1.m4a"
+    ],
+    "60": [
+     "organ_C4_1.m4a"
+    ],
+    "64": [
+     "organ_E4_1.m4a"
+    ],
+    "68": [
+     "organ_Gs4_1.m4a"
+    ],
+    "72": [
+     "organ_C5_1.m4a"
+    ],
+    "76": [
+     "organ_E5_1.m4a"
+    ],
+    "80": [
+     "organ_Gs5_1.m4a"
+    ],
+    "84": [
+     "organ_C6_1.m4a"
+    ],
+    "88": [
+     "organ_E6_1.m4a"
+    ],
+    "92": [
+     "organ_Gs6_1.m4a"
+    ],
+    "96": [
+     "organ_C7_1.m4a"
+    ]
+   },
+   "release": 0.06,
+   "loop": [
+    0.7997,
+    2.7997
+   ],
+   "gain": 0.29
+  }
+ }
+}
