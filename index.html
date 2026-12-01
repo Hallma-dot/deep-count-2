@@ -532,9 +532,30 @@ body[data-screen="soundtrack"] .oc-vignette { background: radial-gradient(ellips
 /* short screens (landscape phones, small windows): the player scrolls with the page instead of covering it */
 @media (max-height: 560px) { .s2-player { position: static; } }
 @media (prefers-reduced-motion: reduce) { .s2-lamp span, .s2-art, .s2-ctl, .s2-track { transition: none; } .s2-lamp span.on { transform: none; } }
+
+/* Menu music control: a speaker button in the bottom-right corner of the menu screens, with a small panel above it */
+.ms { position: fixed; right: max(14px, var(--safe-r)); bottom: max(14px, var(--safe-b)); z-index: 30; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.ms[hidden], .ms-panel[hidden] { display: none; }
+.ms-btn { appearance: none; width: 48px; height: 48px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; color: var(--text);
+  background: rgba(9, 13, 30, .72); box-shadow: inset 0 0 0 1px var(--glass-line), 0 8px 24px rgba(0, 0, 0, .4); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.ms-btn svg { width: 24px; height: 24px; }
+.ms-btn.is-off { color: var(--muted); }
+.ms-btn:hover { box-shadow: inset 0 0 0 1px rgba(200, 220, 255, .4), 0 8px 24px rgba(0, 0, 0, .4); }
+.ms-btn:focus-visible, .ms-slider:focus-visible { outline: 2px solid var(--phos); outline-offset: 3px; }
+.ms-panel { width: min(280px, calc(100vw - 28px)); padding: 14px 16px; border-radius: 16px; display: grid; gap: 10px;
+  background: linear-gradient(180deg, rgba(16, 22, 48, .97), rgba(7, 10, 24, .98)); box-shadow: inset 0 0 0 1px var(--glass-line), 0 20px 60px rgba(0, 0, 0, .5); }
+.ms-row { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; color: #fff; }
+.ms-val { font: 14px var(--font-mono); color: var(--brass-hi); font-variant-numeric: tabular-nums; }
+.ms-slider { width: 100%; margin: 0; min-height: 28px; accent-color: var(--brass); }
+.ms-toggle { width: 100%; }
+.ms-note { margin: 0; font-size: 13px; line-height: 1.4; color: var(--text-2); }
+.ms-build { margin: 0; font: 12px var(--font-mono); color: var(--muted); }
+/* room at the bottom of the long menu pages so the button never covers the last row */
+body[data-screen="line"] .screen.is-on, body[data-screen="report"] .screen.is-on { padding-bottom: 88px !important; }
 </style></head><body data-screen="title">
 <div id="ocean" aria-hidden="true"></div><div id="app"></div>
 <script>
+window.DC_BUILD = 'Nov 30, 2026 4:52 PM';
 /*
  * RT: the rhythm model ("rhythm theory").
  *
@@ -6567,6 +6588,7 @@ const Game = (() => {
  *         player's delay as they play (`autoDelay`, default on with 'reading'), re-centering every tap.
  *         Other values ('easy' | 'normal' | 'hard' | { perfect, great, good }) are Judge's timing windows.
  *         holds: true (every note is held) | 'long' (only notes of two beats or more: half notes and longer)
+ *         holdMin: with 'long', the shortest held note in beats (default 2; 1 = quarter notes and longer)
  *         holdTolerance: let go before (1 - this) of the note = 'short' (Judge default 0.25; Deep Count 0.4)
  *     holdSound: { chord: [midi...] }   a soft pad that sounds while a hold note is held (stops on release)
  *     guide: [{ rhythm, at: 0, sound: 'wood' }],                                    // what the game plays (optional)
@@ -6631,7 +6653,7 @@ const Run = (() => {
       const tag = tags ? tags[o.bar * beatsPerBar + o.beat] : null;
       notes.push({
         time, tick, lane,
-        dur: expect.holds && (expect.holds !== 'long' || o.d >= 2 * meter.beats[0].len) ? Math.max(0, transport.tickToTime(tick + o.d) - time) : 0,
+        dur: expect.holds && (expect.holds !== 'long' || o.d >= (expect.holdMin || 2) * meter.beats[0].len) ? Math.max(0, transport.tickToTime(tick + o.d) - time) : 0,
         durTicks: o.d,
         tag: tag ? String(tag).replace(/\+$/, '') : null,
         pos: o.pos, afterRest: o.afterRest, voice: o.voice, ev: o.ev, bar: o.bar + (expect.at || 0), beat: o.beat, accent: o.accent,
@@ -7574,7 +7596,7 @@ const Survey = (() => {
     if (short.length) {
       const names = Array.from(new Set(short.map(pn => (creatureOf(pn.tag) || {}).name).filter(Boolean)));
       out.push({ code: 'short', n: short.length * 1.5, text: 'You let go of ' + short.length + (short.length === 1 ? ' long note' : ' long notes') + ' too soon' +
-        (names.length ? ' (' + names.join(', ') + ')' : '') + '. Keep holding: a half note lasts two beats, a whole note four.' });
+        (names.length ? ' (' + names.join(', ') + ')' : '') + '. Keep holding for the whole value: a quarter note lasts one beat, a half note two, a whole note four.' });
     }
     const miss = {};
     (r.perNote || []).forEach(pn => { if ((pn.kind === 'miss' || pn.pending) && pn.tag) miss[pn.tag] = (miss[pn.tag] || 0) + 1; });
@@ -8349,12 +8371,24 @@ const MediaOut = (() => {
 
 // ------------------------------------------------------------------------------------------------ Music
 const Music = (() => {
-  let cur = null, duckNode = null;
+  let cur = null, duckNode = null, volNode = null, level = 1;
   const GAIN = { title: 0.78, menu: 0.6 };
+  // Menu music volume (the speaker button on menu screens; teacher, 2026-11-30: students can keep the game open without
+  // the background music). 0..1, squared for an even-feeling slider. Only title/menu music and menu ambience: dives
+  // (Bed, voices, your part) never pass through here, so a student cannot mute a dive by accident.
+  const gainOf = v => v * v;
   function bus() {
     const c = Snd.ctx;
-    if (!duckNode || duckNode.context !== c) { duckNode = c.createGain(); duckNode.connect(MediaOut()); }
+    if (!duckNode || duckNode.context !== c) {
+      volNode = c.createGain(); volNode.gain.value = gainOf(level); volNode.connect(MediaOut());
+      duckNode = c.createGain(); duckNode.connect(volNode);
+    }
     return duckNode;
+  }
+  function setLevel(v) {
+    level = Math.max(0, Math.min(1, +v || 0));
+    if (volNode) volNode.gain.setTargetAtTime(gainOf(level), volNode.context.currentTime, 0.05);
+    if (typeof Ambience !== 'undefined') Ambience.refresh();
   }
   function play(id, o) {
     o = o || {};
@@ -8385,7 +8419,7 @@ const Music = (() => {
     const t = Snd.ctx.currentTime; duckNode.gain.cancelScheduledValues(t);
     duckNode.gain.setTargetAtTime(on ? 0.45 : 1, t, on ? 0.08 : 0.4);
   }
-  return { play, stop, duck, get current() { return cur ? cur.id : null; } };
+  return { play, stop, duck, setLevel, get level() { return level; }, get levelGain() { return gainOf(level); }, get current() { return cur ? cur.id : null; } };
 })();
 
 // ------------------------------------------------------------------------------------------------ Bed
@@ -8419,10 +8453,10 @@ const Bed = (() => {
   const SECTION = { pursuit: z => 'pursuit_' + (z === 'shelf' ? 'shelf' : 'twilight'), hush: () => 'hush', storm: () => 'storm', chain: () => 'curious', eel: () => 'curious' };
   const shift = {};
   const CUT = [650, 1300, 2800, 7000, 19000], LEVEL = [0.6, 0.7, 0.8, 0.9, 1];
-  // Dr. Pell's lines dip the dive music about 2 dB, so his (softer) voice still sits on top of the mix.
+  // Dr. Pell's lines dip the dive music a little (about 1.4 dB), so his (softer) voice still sits on top of the mix.
   let dk = null;
   const duckBus = c => { if (!dk || dk.context !== c) { dk = c.createGain(); dk.connect(MediaOut()); } return dk; };
-  function duck(on) { if (!dk) return; const t = dk.context.currentTime; dk.gain.cancelScheduledValues(t); dk.gain.setTargetAtTime(on ? 0.8 : 1, t, on ? 0.08 : 0.4); }
+  function duck(on) { if (!dk) return; const t = dk.context.currentTime; dk.gain.cancelScheduledValues(t); dk.gain.setTargetAtTime(on ? 0.85 : 1, t, on ? 0.08 : 0.4); }   // dip about 1.4 dB (was 2 dB)
 
   // Decoders may add a few ms of silence at the start (AAC priming). Find it once: the beat comb of the
   // measured grid scores best at the true offset (searched within ±80 ms).
@@ -8531,7 +8565,7 @@ const Bed = (() => {
 const Voice = (() => {
   // Each voice was recorded as one take; v2/tools/split.js found the lines (seconds, 60 ms padding each side).
   const SETS = {
-    pell: { radio: true, gain: 0.75, lines: [   // 1.15 → 0.95 → 0.75 (teacher, 2026-11-30: "a little harsh", then "still too loud")
+    pell: { radio: true, gain: 0.62, lines: [   // teacher 2026-11-30: harsh, too loud, clipped. Clean radio EQ now; level ≈ Keel
       'Topside here! Water temperature: cold. Morale: mandatory!', 'Good morning, intern! Your lamp is on. Mostly!',
       'Topside! The cable is holding, which is wonderful!', 'Big sonar return! Probably fish! Possibly fish!',
       'A shoal! Read it before it reads you! Ha!', 'Contacts ahead! Count them out loud, inside your head!',
@@ -8546,7 +8580,7 @@ const Voice = (() => {
       'It lost interest! You read it right off your tail!', 'It got close! Very close! Anyway!',
       'It woke up a little! It is fine! Probably!', 'It slept through the whole thing! Wonderful!'],
       seg: [[0.06, 4.83], [5.35, 8.35], [9.19, 12.57], [13.37, 16.93], [17.67, 20.71], [21.48, 24.86], [25.56, 29.63], [30.36, 33.89], [34.45, 39.23], [39.95, 43.96], [44.71, 47.81], [48.42, 51.98], [52.61, 56.73], [57.3, 61.18], [61.75, 64.6], [65.17, 68.56], [69.04, 71.93], [72.43, 75.81], [76.34, 79.39], [79.88, 82.6], [83.12, 85.98], [86.52, 90.59], [91.12, 93.78], [94.33, 97.06], [97.6, 100.22], [100.71, 103.49]] },
-    keel: { gain: 1.25, lines: [
+    keel: { gain: 0.88, lines: [   // was 1.25 (teacher: "all voices are too loud"): -3 dB
       'Acceptable.', 'Acceptable. Do not let it go to your head.', 'I have nothing to correct. Unsettling.', 'A fair copy. I wrote it down.',
       'Close to acceptable.', 'You read it. That is the job.', 'Tidy. Mostly.', 'The Survey accepts this, with notes.',
       'Some beats arrived. Others were tourists.', 'Readable. Barely. Again.', 'The rhythm was there. You were nearby.', 'Logged, with a smudge or two.',
@@ -8554,7 +8588,8 @@ const Voice = (() => {
       'Tapping everything is not reading.', 'Fewer taps. More looking.', 'The ocean is full of noise. Do not add to it.', 'Mashing scares the specimens.',
       'Good.', 'Something came up with the sonar.', 'The net brought back something. It is not a fish.', 'Two bits.'],
       seg: [[0.08, 1.16], [2.45, 5.62], [6.55, 9.5], [10.38, 12.46], [13.35, 14.76], [15.6, 17.81], [18.66, 20.2], [21.14, 23.61], [24.49, 27.29], [28.1, 30.86], [31.74, 33.99], [34.89, 36.81], [37.7, 40.66], [41.53, 44.08], [44.98, 47.34], [48.15, 50.26], [51.04, 53.35], [54.2, 56.21], [57.06, 60.59], [61.42, 63.57], [64.42, 64.87], [65.82, 67.57], [68.42, 71.5], [72.29, 73.11]] },
-    count: { gain: 1.1, lines: ['One.', 'Two.', 'Three.', 'Four.', 'And.', 'Dive.', 'Full lamp.', 'Survey complete.'],
+    count: { gain: 0.78, lines: ['One.', 'Two.', 'Three.', 'Four.', 'And.', 'Dive.', 'Full lamp.', 'Survey complete.'],
+      // count gain was 1.1 (teacher: all voices too loud): -3 dB
       seg: [[0.03, 0.61], [1.53, 2.09], [2.95, 3.51], [4.28, 4.91], [5.6, 6.22], [6.68, 7.33], [8.1, 8.93], [9.7, 10.96]] },
   };
   const index = {};
@@ -8565,11 +8600,9 @@ const Voice = (() => {
     const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 320;
     const bp = c.createBiquadFilter(); bp.type = 'peaking'; bp.frequency.value = 1700; bp.gain.value = 3; bp.Q.value = 0.8;   // was +5 dB
     const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3600;
-    const sh = c.createWaveShaper(); const k = 2.2, curve = new Float32Array(1024);
-    for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; curve[i] = Math.tanh(k * x) / Math.tanh(k); }
-    sh.curve = curve;
-    const post = c.createGain(); post.gain.value = 0.55;   // 1 → 0.85 → 0.55 (teacher: his lines were still too loud)
-    hp.connect(bp).connect(sh).connect(lp).connect(post).connect(MediaOut());
+    // No saturation any more (teacher, 2026-11-30: "Pell's voice sounds somewhat clipped"): the old tanh drive was the
+    // clipped sound (the recording itself peaks at -1.8 dB). The band-pass EQ alone keeps the radio tone.
+    hp.connect(bp).connect(lp).connect(MediaOut());
     radioChain = { ctx: c, input: hp };
     return hp;
   }
@@ -8578,7 +8611,7 @@ const Voice = (() => {
     for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
     n.buffer = b;
     const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2400; f.Q.value = 0.7;
-    const g = c.createGain(); g.gain.value = 0.06;   // was 0.09, quieter with his voice
+    const g = c.createGain(); g.gain.value = 0.04;   // 0.09 → 0.06 → 0.04, quieter with his voice
     n.connect(f).connect(g).connect(MediaOut()); n.start(at);
   }
   function play(set, i, o) {
@@ -8628,9 +8661,10 @@ const Sfx = (() => {
 })();
 
 const Ambience = (() => {
-  let src = null, g = null, want = 0;
-  function set(level) {
-    want = level;
+  let src = null, g = null, want = 0, menu = false;
+  // o.menu: menu-screen ambience, scaled by the menu music volume (dives pass no flag and are never scaled)
+  function set(level, o) {
+    want = level; menu = !!(o && o.menu);
     Media.when('ambience', b => {
       Snd.init();
       const c = Snd.ctx;
@@ -8639,10 +8673,11 @@ const Ambience = (() => {
         src = c.createBufferSource(); src.buffer = b; src.loop = true; src.loopStart = 0.5; src.loopEnd = b.duration - 0.5;
         src.connect(g); src.start(c.currentTime + 0.05, 0.5);
       }
-      g.gain.setTargetAtTime(want * (Snd.levels.sfx / 0.9), c.currentTime, 0.8);
+      g.gain.setTargetAtTime(want * (menu ? Music.levelGain : 1) * (Snd.levels.sfx / 0.9), c.currentTime, 0.8);
     });
   }
-  return { set };
+  function refresh() { if (g) g.gain.setTargetAtTime(want * (menu ? Music.levelGain : 1) * (Snd.levels.sfx / 0.9), g.context.currentTime, 0.1); }
+  return { set, refresh };
 })();
 /*
  * Ocean (Deep Count 2): the water behind every screen. Painted backdrops (CSS layers, slow drift), light shafts,
@@ -8933,6 +8968,71 @@ const Ocean = (() => {
   return { mount, scene, depth, lamp, beats, keel, spawn, ping, danger, eye, flash, focusY, full, reset };
 })();
 /*
+ * Menu music control (teacher, 2026-11-30: "an in-game volume/mute control. We don't want students to accidentally
+ * mute the audio, but we do want students to be able to keep the game window open without having to hear the
+ * background music"). A speaker button in the corner of the menu screens (title, Field Guide, Survey Report) opens a
+ * small panel: a Menu music slider and an on/off button. It only changes the title and menu music and the menus'
+ * ocean ambience (Music.setLevel, Ambience { menu }); dives always play their music, voices and your part, so
+ * nothing here can silence a dive. The button is hidden during dives, Sonar Tuning and the Soundtrack.
+ * Saved with the student's settings (Game.setting('menuMusic'), 0..1). The panel also shows the build time
+ * (window.DC_BUILD, written by build.sh), so the teacher can check a device has the latest version.
+ */
+const MenuSound = (() => {
+  'use strict';
+  const SHOW_ON = ['title', 'line', 'report'];
+  const ON = '<path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>';
+  const OFF = '<path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>';
+  const svg = d => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
+  let box = null, btn = null, panel = null, slider = null, valEl = null, toggle = null, open = false, before = 0.7;
+  const level = () => { const v = Game.setting('menuMusic'); return v == null ? 1 : Math.max(0, Math.min(1, +v)); };
+
+  function render(v) {
+    btn.innerHTML = svg(v > 0 ? ON : OFF);
+    btn.setAttribute('aria-label', v > 0 ? 'Menu music: ' + Math.round(v * 100) + '%' : 'Menu music: off');
+    btn.classList.toggle('is-off', v === 0);
+    slider.value = String(Math.round(v * 100));
+    valEl.textContent = v > 0 ? Math.round(v * 100) + '%' : 'Off';
+    toggle.textContent = v > 0 ? 'Turn menu music off' : 'Turn menu music on';
+  }
+  function apply(v, save) {
+    if (v > 0) before = v;
+    Music.setLevel(v);
+    if (save) Game.set('menuMusic', v);
+    render(v);
+  }
+  function setOpen(o) {
+    open = o; panel.hidden = !o; btn.setAttribute('aria-expanded', String(o));
+    if (o) setTimeout(() => slider.focus(), 0);
+  }
+
+  function mount() {
+    if (box || typeof document === 'undefined') return;
+    btn = U.el('button.ms-btn', { type: 'button', attrs: { 'aria-expanded': 'false', 'aria-controls': 'ms-panel' } });
+    slider = U.el('input.ms-slider', { type: 'range', attrs: { min: '0', max: '100', step: '5', 'aria-label': 'Menu music volume' } });
+    valEl = U.el('b.ms-val');
+    toggle = U.el('button.btn2.ghost.small.ms-toggle', { type: 'button' });
+    panel = U.el('div.ms-panel#ms-panel', { hidden: true, attrs: { role: 'group', 'aria-label': 'Menu music' } },
+      U.el('div.ms-row', U.el('span', { text: 'Menu music' }), valEl), slider, toggle,
+      U.el('p.ms-note', { text: 'Only the music on the menus. Dives always play their music and voices.' }),
+      window.DC_BUILD ? U.el('p.ms-build', { text: 'Version: ' + window.DC_BUILD }) : null);
+    box = U.el('div.ms', panel, btn);
+    document.body.appendChild(box);
+
+    btn.addEventListener('click', () => setOpen(!open));
+    slider.addEventListener('input', () => apply(slider.value / 100, false));
+    slider.addEventListener('change', () => apply(slider.value / 100, true));
+    toggle.addEventListener('click', () => apply(level() > 0 ? 0 : (before || 0.7), true));
+    document.addEventListener('pointerdown', e => { if (open && !box.contains(e.target)) setOpen(false); }, true);
+    document.addEventListener('keydown', e => { if (open && e.key === 'Escape') { setOpen(false); btn.focus(); } });
+
+    const v = level(); if (v > 0) before = v;
+    Music.setLevel(v); render(v);
+    const sync = () => { const id = Game.current && Game.current.id; box.hidden = !SHOW_ON.includes(id); if (box.hidden && open) setOpen(false); };
+    Game.on('screen', sync); sync();
+  }
+  return { mount, get level() { return level(); } };
+})();
+/*
  * Title (Deep Count 2): the painted canyon, the main title theme, one button. Sound can only start after a tap,
  * so the first tap anywhere starts the theme. Easter egg kept: tap "shave and a haircut" on the logo (or with
  * Space / F / J) and Keel answers "two bits", out loud.
@@ -8996,7 +9096,7 @@ Game.screen('line', {
     const depth = Survey.depth(st), zone = Survey.zoneAt(depth);
     Ocean.scene(zone.id === 'shelf' ? 'shelf' : 'twilight'); Ocean.keel(true, { y: 0.3 }); Ocean.depth(zone.id === 'shelf' ? 0.25 : 0.6);
     Ocean.lamp(0); Ocean.danger(0); Ocean.eye(0); Ocean.beats(null);
-    if (Snd.ctx) { Music.play('menu'); Ambience.set(0.12); }
+    if (Snd.ctx) { Music.play('menu'); Ambience.set(0.12, { menu: true }); }
     root.classList.add('g2-screen');
     let stopCall = null, stopCompare = null;
 
@@ -9329,12 +9429,17 @@ Game.screen('dive', {
     const playhead = U.el('div.d2-playhead');
     const stampEl = U.el('span.d2-stamp', { hidden: true });
     const barNo = U.el('span.d2-barno');
+    // Hold notes: half notes and longer; at slow tempos (80 BPM or slower: the Shelf, Twilight) quarter notes and longer
+    // too (teacher, 2026-11-30). The tempo is the recording's when it has loaded, so this is set again in begin().
+    const holdBeatsAt = bpm => (bpm <= 80 ? 1 : 2);
+    const hintText = hb => 'Read ahead · tap anywhere, or Space / F / J · hold ' + (hb === 1 ? 'quarter' : 'half') + ' notes and longer · Esc ends the dive';
+    const hintEl = U.el('div.d2-hint', { text: hintText(holdBeatsAt(track ? track.bpm : plan.bpm)) });
     const tape = U.el('div.d2-tape', U.el('div.d2-tape-meta', U.el('span', { text: plan.title }), barNo), page);
     root.append(
       U.el('header.d2-hud', U.el('div.d2-sect', U.el('small', { text: 'Section' }), sectName), lampEl,
         U.el('div.d2-depth', U.el('small', { text: 'Depth' }), depthNum, U.el('span', { text: 'fm' })), quit),
       U.el('div.d2-stage', cap), radio, tape,
-      U.el('div.d2-hint', { text: 'Read ahead · tap anywhere, or Space / F / J · hold half notes and longer · Esc ends the dive' }));
+      hintEl);
 
     // ---------------------------------------------------------------- state
     let run = null, bed = null, cur = null, raf = 0, combo = 0, tier = 0, stamped = 0, lastSpawn = 0, ended = false, hold = null;
@@ -9448,6 +9553,8 @@ Game.screen('dive', {
     function begin() {
     if (ended) return;
     if (track) plan.bpm = track.bpm;   // the recording sets the tempo (the report replays at this tempo too)
+    const holdBeats = holdBeatsAt(plan.bpm);
+    hintEl.textContent = hintText(holdBeats);
     styleKey = track ? track.key : ((Groove.styles.find(x => x.id === plan.style) || {}).key || 45);
     Input.attach(root);
     U.wake(true);
@@ -9455,7 +9562,7 @@ Game.screen('dive', {
     Sfx.play('divestart', { fadeAfter: 3.5 });
     run = Run.start({
       bpm: plan.bpm, countIn: 1, lead: 1.1,
-      expect: { rhythm: plan.text, at: 0, lanes: 'one', windows: 'reading', holds: 'long', holdTolerance: 0.4 },
+      expect: { rhythm: plan.text, at: 0, lanes: 'one', windows: 'reading', holds: 'long', holdMin: holdBeats, holdTolerance: 0.4 },
       metronome: { mode: 'countin' },
       groove: track ? null : { style: plan.style, intensity: 0, adaptive: false, real: st.recovered.slice(), materialize: true, seed: plan.seed },
       hitSound: null,   // the part plays on the grid instead (below)
@@ -9524,8 +9631,12 @@ Game.screen('dive', {
 
     run.notes.forEach(n => { if (bars[n.bar]) bars[n.bar].n++; });
     if (!st.seenHolds && run.notes.some(n => n.dur > 0)) {
-      st.seenHolds = true; Game.save();
-      Game.toast('New: HOLD long notes. Press on a half or whole note and keep holding for its full length.', { icon: '✋', ms: 6000 });
+      st.seenHolds = true; if (holdBeats === 1) st.seenQuarterHolds = true; Game.save();
+      Game.toast(holdBeats === 1 ? 'New: HOLD notes. In slow water, press on a quarter note or longer and keep holding for its full length.'
+        : 'New: HOLD long notes. Press on a half or whole note and keep holding for its full length.', { icon: '✋', ms: 6000 });
+    } else if (holdBeats === 1 && !st.seenQuarterHolds && run.notes.some(n => n.dur > 0)) {
+      st.seenQuarterHolds = true; Game.save();
+      Game.toast('Slow water: now hold quarter notes too. Press and keep holding for the whole beat.', { icon: '✋', ms: 6000 });
     }
     say('TOPSIDE', Lines.pick('pell.warm'), false);
     showPage(0);
@@ -9644,7 +9755,7 @@ Game.screen('report', {
     root.classList.add('r2-screen');
     Ocean.lamp(g === 'FAIR COPY' ? 3 : g === 'LOGGED' ? 2 : 0); Ocean.keel(true, { y: 0.22 });
     const timers = [], later = (ms, fn) => timers.push(setTimeout(fn, ms));
-    later(1600, () => { Music.play('menu', { fadeIn: 3 }); Ambience.set(0.1); });
+    later(1600, () => { Music.play('menu', { fadeIn: 3 }); Ambience.set(0.1, { menu: true }); });
 
     let verdict = Lines.pick('keel.' + g), good = false;
     if (g === 'FAIR COPY' && (st.goods || 0) < 12 && Math.random() < 0.3) {
@@ -9790,7 +9901,7 @@ Game.screen('report', {
     Snd.init();
     Snd.loadSampleSet('snd/manifest.json').catch(() => {});   // the Ghost Band's recorded instruments (shared with v1)
     const id = Game.current && Game.current.id;
-    if (id === 'line') { Music.play('menu'); Ambience.set(0.12); }
+    if (id === 'line') { Music.play('menu'); Ambience.set(0.12, { menu: true }); }
   };
   document.addEventListener('pointerdown', firstGesture, true);
   document.addEventListener('keydown', firstGesture, true);
@@ -9814,9 +9925,10 @@ Game.screen('report', {
     storeKey: 'rg.deepcount2', version: 1,
     defaults: {
       state: Object.assign(Survey.blank(), { settings: {}, goods: 0 }),
-      settings: { windows: 'normal', counts: null },
+      settings: { windows: 'normal', counts: null, menuMusic: 1 },
     },
     start: 'title',
   });
+  MenuSound.mount();   // the menu music button (title, Field Guide, report)
 })();
 </script></body></html>
