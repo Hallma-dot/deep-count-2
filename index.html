@@ -450,6 +450,88 @@ body[data-screen="tuning"] .screen { display: flex; flex-direction: column; alig
 .r2-tile.full b { color: var(--phos); text-shadow: 0 0 14px rgba(228, 242, 92, .6); } .r2-tile.full span { color: #c9d27a; }
 .r2-lampline { font: 14px/1.4 var(--font-mono); color: var(--sepia); }
 .r2-lampline.full b { color: #5c6c00; }
+/* Soundtrack screen: a sticky player (painting, count lamp, seek, controls) beside the track list; on phones the
+   player is a compact bar stuck to the top while the list scrolls under it. */
+body[data-screen="soundtrack"] .oc-vignette { background: radial-gradient(ellipse 120% 90% at 50% 30%, transparent 30%, rgba(2, 3, 10, .82) 100%), rgba(2, 3, 10, .42); }
+.s2-screen { max-width: 1100px; margin: 0 auto; align-items: stretch !important; padding: max(18px, var(--safe-t)) 16px 40px !important; display: flex; flex-direction: column; gap: 16px; }
+.s2-head, .s2-player { border-radius: 20px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-line), 0 20px 60px rgba(0, 0, 0, .35);
+  backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2); }
+.s2-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 18px; padding: 16px 20px; }
+.s2-head p { grid-column: 1 / -1; }
+.s2-head h1 { margin: 0; font: 600 34px/1.05 var(--font-display); color: #fff; }
+.s2-head p { margin: 0; color: var(--text-2); font-size: 15px; line-height: 1.4; max-width: 60ch; }
+.s2-body { display: grid; grid-template-columns: minmax(290px, 360px) minmax(0, 1fr); gap: 20px; align-items: start; }
+
+/* sticks flush to the top edge (the screen has 18 px of padding there; on notched phones in full screen, below the notch) */
+.s2-player { position: sticky; top: calc(var(--safe-t) - max(18px, var(--safe-t))); z-index: 2; display: grid; gap: 14px; padding: 18px; }
+.s2-art { display: block; width: min(100%, 38vh); justify-self: center; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 14px; background: #05060f; transition: opacity .18s; }
+.s2-art.swap { opacity: 0; }
+.s2-np-title { margin: 0; font: 600 24px/1.15 var(--font-display); color: #fff; }
+.s2-np-where { margin: 4px 0 0; font-size: 14px; color: var(--brass-hi); }
+.s2-lamp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.s2-lamp span { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; font: 600 28px/1 var(--font-display); color: rgba(183, 190, 220, .32);
+  box-shadow: inset 0 0 0 1px rgba(183, 190, 220, .24); transition: background .25s, color .25s, box-shadow .25s, transform .25s; }
+.s2-lamp span.on { transition-duration: 0s; color: var(--abyss-0); background: var(--phos); box-shadow: 0 0 26px rgba(228, 242, 92, .55); transform: scale(1.05); }
+.s2-lamp span.on.one { background: var(--brass-hi); box-shadow: 0 0 26px rgba(242, 218, 156, .6); }
+.s2-lamp.free span { opacity: .45; }
+.s2-lamp-read { margin: -4px 0 0; min-height: 1.4em; font: 14px/1.4 var(--font-mono); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.s2-seek { width: 100%; margin: 0; accent-color: var(--brass); min-height: 28px; }
+.s2-time { display: flex; justify-content: space-between; font: 13px var(--font-mono); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.s2-controls { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.s2-ctl { appearance: none; border: 0; cursor: pointer; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; color: var(--text);
+  background: rgba(10, 14, 30, .5); box-shadow: inset 0 0 0 1px var(--glass-line); transition: transform .12s ease, box-shadow .2s; }
+.s2-ctl svg { width: 22px; height: 22px; }
+.s2-ctl:hover { box-shadow: inset 0 0 0 1px rgba(200, 220, 255, .4); }
+.s2-ctl:active { transform: scale(.95); }
+.s2-ctl.s2-play { width: 64px; height: 64px; color: #1b1407; background: linear-gradient(180deg, #F6E2A8 0%, #D9B66C 45%, #A87E3A 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 8px 24px rgba(201, 164, 92, .35), 0 0 0 1px rgba(90, 60, 20, .6); }
+.s2-ctl.s2-play svg { width: 28px; height: 28px; }
+.s2-ctl:focus-visible, .s2-track:focus-visible, .s2-seek:focus-visible { outline: 2px solid var(--phos); outline-offset: 3px; }
+
+.s2-list { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.s2-group h2 { margin: 0 4px; font: 600 28px var(--font-display); color: #fff; text-shadow: 0 2px 20px rgba(0, 0, 0, .8); }
+.s2-group p { margin: 4px 4px 10px; color: var(--text-2); font-size: 14px; line-height: 1.45; text-shadow: 0 1px 10px rgba(0, 0, 0, .8); }
+.s2-tracks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.s2-track { appearance: none; width: 100%; display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 12px; align-items: start; text-align: left; padding: 13px 15px;
+  border: 0; border-radius: 14px; cursor: pointer; font: inherit; color: var(--text); background: rgba(9, 13, 30, .62); box-shadow: inset 0 0 0 1px var(--glass-line);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: box-shadow .2s, background .2s; }
+.s2-track:hover { box-shadow: inset 0 0 0 1px rgba(200, 220, 255, .35); }
+.s2-track[aria-current="true"] { background: rgba(60, 46, 20, .62); box-shadow: inset 0 0 0 1px rgba(242, 218, 156, .55); }
+.s2-tn { font: 700 15px/1.3 var(--font-mono); color: var(--muted); }
+.s2-track.playing .s2-tn { color: var(--phos); }
+.s2-tname { display: block; font: 700 17px/1.3 var(--font-body); }
+.s2-twhere { display: block; margin-top: 2px; font-size: 13px; color: var(--brass-hi); }
+.s2-tdesc { display: block; margin-top: 6px; font-size: 14px; line-height: 1.45; color: var(--text-2); }
+.s2-tmeta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font: 13px/1.3 var(--font-mono); color: var(--text-2); white-space: nowrap; }
+
+@media (max-width: 860px) {
+  .s2-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  /* compact bar: painting, title and controls on one row, then the lamp, the count and the seek bar */
+  .s2-player { grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; padding: 12px; border-radius: 16px; }
+  .s2-art { width: 56px; height: 56px; border-radius: 10px; }
+  .s2-np { min-width: 0; }
+  .s2-np-title { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .s2-np-where { margin-top: 2px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .s2-controls { grid-column: 3; grid-row: 1; gap: 6px; }
+  .s2-lamp, .s2-lamp-read, .s2-seekbox { grid-column: 1 / -1; }
+  .s2-lamp { gap: 8px; }
+  .s2-lamp span { aspect-ratio: auto; height: 34px; border-radius: 10px; font-size: 19px; }
+  .s2-lamp-read { margin: 0; font-size: 12px; min-height: 0; }
+  .s2-time { margin-top: -2px; font-size: 12px; }
+  .s2-ctl { width: 38px; height: 38px; } .s2-ctl svg { width: 18px; height: 18px; }
+  .s2-ctl.s2-play { width: 50px; height: 50px; } .s2-ctl.s2-play svg { width: 24px; height: 24px; }
+  .s2-head { padding: 12px 14px; gap: 8px 14px; } .s2-head h1 { font-size: 28px; } .s2-head p { font-size: 14px; }
+}
+@media (max-width: 480px) {
+  .s2-track { grid-template-columns: 24px minmax(0, 1fr); padding: 12px; }
+  .s2-tmeta { grid-column: 2; flex-direction: row; align-items: center; gap: 12px; }
+  .s2-player { grid-template-columns: 48px minmax(0, 1fr) auto; }
+  .s2-art { width: 48px; height: 48px; }
+  .s2-controls .s2-ctl:not(.s2-play) { width: 34px; height: 34px; }
+}
+/* short screens (landscape phones, small windows): the player scrolls with the page instead of covering it */
+@media (max-height: 560px) { .s2-player { position: static; } }
+@media (prefers-reduced-motion: reduce) { .s2-lamp span, .s2-art, .s2-ctl, .s2-track { transition: none; } .s2-lamp span.on { transform: none; } }
 </style></head><body data-screen="title">
 <div id="ocean" aria-hidden="true"></div><div id="app"></div>
 <script>
@@ -8863,10 +8945,11 @@ Game.screen('title', {
     const logo = U.el('h1.t2-logo', { html: '<span>Deep</span> <em>Count</em>' });
     const speech = U.el('div.t2-speech', { attrs: { 'aria-live': 'polite' } });
     const go = U.el('button.btn2.primary.big', { type: 'button', text: st.dives ? 'Report for duty' : 'Begin your first dive', on: { click: () => { Snd.init(); Game.go('line'); } } });
+    const tracks = U.el('button.btn2.ghost.small.t2-tracks', { type: 'button', text: '♪ Soundtrack', on: { click: () => Game.go('soundtrack') } });
     const sub = U.el('div.t2-sub', { text: 'Pacific Rhythm Survey · RV Quarter Rest · est. 1911, or earlier' });
     const meta = U.el('div.t2-meta', { text: st.dives ? st.dives + ' dives logged · licensed to ' + Survey.depth(st) + ' fathoms' : 'A rhythm-reading expedition for EV Guitar' });
     const sound = U.el('div.t2-sound', { text: Snd.ready ? '' : '🔊 Tap anywhere for sound' });
-    root.append(U.el('div.t2', U.el('div.t2-top', logo, sub), U.el('div.t2-bottom', speech, go, meta, sound)));
+    root.append(U.el('div.t2', U.el('div.t2-top', logo, sub), U.el('div.t2-bottom', speech, go, tracks, meta, sound)));
     root.classList.add('t2-screen');
 
     const first = () => { sound.textContent = ''; startMusic(); };
@@ -8928,7 +9011,7 @@ Game.screen('line', {
     root.appendChild(U.el('header.g2-head',
       U.el('div.g2-depth', U.el('small', { text: 'Licensed depth' }), U.el('b', { text: String(depth) }), U.el('span', { text: 'fathoms · ' + zone.name })),
       U.el('div.g2-count', U.el('b', { text: logged + ' / ' + all.length }), U.el('span', { text: 'specimens logged' })),
-      U.el('div.g2-actions', dive, U.el('button.btn2.ghost.small', { type: 'button', text: 'Tune the sonar', title: 'Optional: only if your taps seem to land in the wrong place', on: { click: () => Game.go('tuning', { then: 'line' }) } }), tuned)));
+      U.el('div.g2-actions', dive, U.el('button.btn2.ghost.small', { type: 'button', text: 'Tune the sonar', title: 'Optional: only if your taps seem to land in the wrong place', on: { click: () => Game.go('tuning', { then: 'line' }) } }), U.el('button.btn2.ghost.small', { type: 'button', text: '♪ Soundtrack', on: { click: () => Game.go('soundtrack') } }), tuned)));
 
     const stars = n => '★'.repeat(n) + '☆'.repeat(Math.max(0, 5 - n));
     for (const z of Survey.ZONES.filter(z => all.some(c => c.zone === z.id))) {
@@ -9019,6 +9102,186 @@ Game.screen('line', {
     root.appendChild(U.el('p.g2-wren', { text: Lines.pick('wren') }, U.el('small', { text: '— Wren, the intern before you' })));
     setTimeout(() => dive.focus(), 60);
     return () => { root.classList.remove('g2-screen'); if (stopCall) stopCall(); if (stopCompare) stopCompare(); };
+  },
+});
+/*
+ * Soundtrack (teacher, 2026-11-30: "add a soundtrack button to the game that allows students to access the
+ * soundtrack"). Every song in the game, with a count lamp that lights 1 2 3 4 with the music. The lamp uses the
+ * dives' own beat grids (Bed.TRACKS), except Pursuit (Shelf) and Ink Storm, which count at double speed (143 and
+ * 146 BPM, as the teacher hears them; in a dive, one beat you read = two of theirs).
+ * Plays the game's own files through an <audio> element (not Web Audio), so it works on every device that runs the
+ * game and keeps playing on a phone's lock screen. The game's music stops while you are here; leaving stops the song.
+ * Opened from the title screen and the Field Guide. Same track list as the teacher's album page (v2/album).
+ */
+Game.screen('soundtrack', {
+  back: 'title',
+  mount(root) {
+    const GROUPS = [
+      { id: 'top', name: 'Topside', note: 'Before and after the dive.' },
+      { id: 'dive', name: 'Dives', note: 'One song for each ocean zone. The deeper the zone, the faster the song.' },
+      { id: 'section', name: 'Sections', note: 'Special sections of a dive get their own music, fitted to the zone song’s tempo. Pursuit (Shelf) and Ink Storm are twice as fast: in a dive, every beat you read is two of theirs.' },
+      { id: 'fanfare', name: 'Fanfares', note: 'Short stingers from the Survey Report.' },
+    ];
+    const T = [
+      { id: 'title', g: 'top', name: 'Deep Count (Main Title)', where: 'Title screen', art: 'title', dur: 98.8,
+        desc: 'Surf-noir main theme. Reverb-soaked baritone guitar, a low choir and timpani, building from the dark into the big tune.' },
+      { id: 'menu', g: 'top', name: 'Topside Hold Music', where: 'Menus and the Survey Report', art: 'keel', dur: 119.48,
+        desc: '1950s exotica lounge: vibraphone, bongos, upright bass and an eerie counter-melody.' },
+      { id: 'shelf', g: 'dive', name: 'The Shelf', where: 'Shelf dives · 0–100 fathoms', art: 'bg_shelf', dur: 119.92,
+        desc: 'Downtempo dub noir. Brushed snare, warm sub bass, vibraphone and tremolo surf guitar, with sonar pings.' },
+      { id: 'twilight', g: 'dive', name: 'Twilight', where: 'Twilight dives · 100–550 fathoms', art: 'bg_twilight', dur: 120,
+        desc: 'Electronic dub. Off-beat chords, deep bass on the strong beats, a melodica melody and dub echoes.' },
+      { id: 'midnight', g: 'dive', name: 'Midnight', where: 'Midnight dives · 550–1,100 fathoms', art: 'c_lanternfish', dur: 119.6,
+        desc: 'Electronic surf noir. A twangy, syncopated reverb-guitar riff over upright bass and vibraphone.' },
+      { id: 'floor', g: 'dive', name: 'The Floor', where: 'Floor dives · 1,100–1,969 fathoms', art: 'c_tophatray', dur: 119.68,
+        desc: 'Deep-sea electronic funk. Slap bass, clavinet, wah guitar and sixteenth-note hi-hats.' },
+      { id: 'pursuit_shelf', g: 'section', name: 'Pursuit (Shelf)', where: 'Pursuit sections on the Shelf', art: 'c_vampiresquid', dur: 119.52,
+        desc: 'A dark surf chase. Kick on every beat, fast hi-hats, a palm-muted baritone guitar riff and pulsing synth bass.' },
+      { id: 'pursuit_twilight', g: 'section', name: 'Pursuit (Twilight)', where: 'Pursuit sections, Twilight and deeper', art: 'c_barreleye', dur: 119.56,
+        desc: 'An electronic dub chase. A distorted sub-bass riff, horn stabs and a siren synth.' },
+      { id: 'curious', g: 'section', name: 'Curious Creatures', where: 'Chain and Eel sections', art: 'c_fullstopkrill', dur: 119.92,
+        desc: 'Quirky deep-sea exotica: a marimba figure that keeps repeating, a music box and rubbery bass.' },
+      { id: 'hush', g: 'section', name: 'Hush', where: 'Hush sections', art: 'c_moonjelly', dur: 119.68,
+        desc: 'Almost nothing: a soft pulse, a deep drone, sparse harp and distant whale groans. Something enormous is asleep nearby.' },
+      { id: 'storm', g: 'section', name: 'Ink Storm', where: 'Ink Storm sections', art: 'c_octotwins', dur: 119.72,
+        desc: 'A dense electronic storm. Rolling toms and shakers, swirling arpeggios, tremolo guitar and churning sub bass.' },
+      { id: 'logged', g: 'fanfare', name: 'Logged!', where: 'A creature Logged, or a Fair Copy', art: 'keel', dur: 4.8, file: 'sfx/logged.m4a',
+        desc: 'Plays on the Survey Report when a dive logs a new creature or earns a Fair Copy.' },
+      { id: 'find', g: 'fanfare', name: 'Lost Property', where: 'Something dredged up', art: 'title', dur: 3.08, file: 'sfx/find.m4a',
+        desc: 'Plays on the Survey Report when a good dive turns up something for the Lost Property drawer.' },
+    ];
+    const DOUBLE = { pursuit_shelf: 2, storm: 2 };   // counted at 143 and 146 BPM (teacher)
+    const grid = id => { const t = Bed.TRACKS[id]; return t ? [t.beat / (DOUBLE[id] || 1), t.first] : null; };
+    const bpmOf = id => { const g = grid(id); return g ? String(Math.round(60 / g[0])) : null; };
+    const sceneOf = t => (t.g === 'top' || t.g === 'fanfare') ? 'title' : /shelf/.test(t.id) ? 'shelf' : 'twilight';
+    const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+    const PLAY = 'M8 5v14l11-7z', PAUSE = 'M7 5h4v14H7zM13 5h4v14h-4z';
+    const icon = d => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '" fill="currentColor"/></svg>';
+
+    root.classList.add('s2-screen');
+    Music.stop(0.6); Ambience.set(0);
+    Ocean.scene('title'); Ocean.keel(false); Ocean.depth(0.2); Ocean.lamp(0); Ocean.danger(0); Ocean.eye(0);
+
+    // ---------------------------------------------------------------- player
+    const art = U.el('img.s2-art', { alt: '', src: 'assets/art/title.jpg', attrs: { width: '640', height: '640', decoding: 'async' } });
+    const npTitle = U.el('h2.s2-np-title'), npWhere = U.el('p.s2-np-where');
+    const dots = [1, 2, 3, 4].map(n => U.el('span', { text: String(n) }));
+    const lamp = U.el('div.s2-lamp', { attrs: { 'aria-hidden': 'true' } }, dots);
+    const lampRead = U.el('p.s2-lamp-read');
+    const seek = U.el('input.s2-seek', { type: 'range', attrs: { min: '0', max: '1000', value: '0', step: '1', 'aria-label': 'Position in the song' } });
+    const curEl = U.el('span', { text: '0:00' }), durEl = U.el('span', { text: '0:00' });
+    const prev = U.el('button.s2-ctl', { type: 'button', html: icon('M6 5h2v14H6zM20 5v14L9 12z'), attrs: { 'aria-label': 'Previous song' } });
+    const playBtn = U.el('button.s2-ctl.s2-play', { type: 'button', html: icon(PLAY), attrs: { 'aria-label': 'Play' } });
+    const next = U.el('button.s2-ctl', { type: 'button', html: icon('M16 5h2v14h-2zM4 5v14l11-7z'), attrs: { 'aria-label': 'Next song' } });
+    const player = U.el('div.s2-player', art, U.el('div.s2-np', npTitle, npWhere), lamp, lampRead,
+      U.el('div.s2-seekbox', seek, U.el('div.s2-time', curEl, durEl)), U.el('div.s2-controls', prev, playBtn, next));
+
+    // ---------------------------------------------------------------- track list
+    const rows = [];
+    const list = U.el('div.s2-list');
+    GROUPS.forEach(gr => {
+      const ol = U.el('ol.s2-tracks');
+      T.forEach((t, i) => {
+        if (t.g !== gr.id) return;
+        const bpm = bpmOf(t.id);
+        const b = U.el('button.s2-track', { type: 'button', on: { click: () => { if (i === cur && audio.getAttribute('src')) toggle(); else load(i, true); } } },
+          U.el('span.s2-tn', { text: String(i + 1).padStart(2, '0') }),
+          U.el('span.s2-tt', U.el('span.s2-tname', { text: t.name }), U.el('span.s2-twhere', { text: t.where }), U.el('span.s2-tdesc', { text: t.desc })),
+          U.el('span.s2-tmeta', bpm ? U.el('span', { text: bpm + ' BPM' }) : null, U.el('span', { text: fmt(t.dur) })));
+        rows[i] = b;
+        ol.appendChild(U.el('li', b));
+      });
+      list.appendChild(U.el('section.s2-group', U.el('h2', { text: gr.name }), U.el('p', { text: gr.note }), ol));
+    });
+
+    const backBtn = U.el('button.btn2.ghost.small', { type: 'button', text: '← Back', on: { click: () => Game.back() } });
+    root.append(
+      U.el('header.s2-head', backBtn, U.el('h1', { text: 'Soundtrack' }),
+        U.el('p', { text: 'Every song in Deep Count. Pick one and count along: the lamp lights 1 2 3 4 with the music.' })),
+      U.el('div.s2-body', player, list));
+
+    // ---------------------------------------------------------------- playback
+    const audio = new Audio(); audio.preload = 'metadata';
+    let cur = 0, dragging = false, raf = 0, lastKey = '', gone = false;
+    const setIcon = playing => {
+      playBtn.innerHTML = icon(playing ? PAUSE : PLAY); playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+      rows.forEach((r, i) => r.classList.toggle('playing', playing && i === cur));
+    };
+    const setLamp = (beat, text) => {
+      dots.forEach((d, i) => { const on = beat === i + 1; d.classList.toggle('on', on); d.classList.toggle('one', on && i === 0); });
+      if (text != null) lampRead.textContent = text;
+    };
+    const resting = t => { const bpm = bpmOf(t.id); return bpm ? bpm + ' BPM. Press play and count along.' : 'Free tempo: the lamp counts on the dive and section songs.'; };
+    const songLen = () => (isFinite(audio.duration) && audio.duration > 0 ? audio.duration : T[cur].dur);
+
+    function load(i, autoplay) {
+      cur = i; const t = T[i];
+      audio.src = 'assets/' + (t.file || 'music/' + t.id + '.m4a');
+      const src = 'assets/art/' + t.art + '.jpg';
+      if (!art.src.endsWith(src)) { art.classList.add('swap'); setTimeout(() => { art.src = src; art.classList.remove('swap'); }, 180); }
+      npTitle.textContent = t.name; npWhere.textContent = t.where;
+      durEl.textContent = fmt(t.dur); curEl.textContent = '0:00'; seek.value = '0'; lastKey = '';
+      lamp.classList.toggle('free', !grid(t.id));
+      setLamp(0, resting(t));
+      rows.forEach((r, k) => { if (k === i) r.setAttribute('aria-current', 'true'); else r.removeAttribute('aria-current'); });
+      setIcon(false);
+      Ocean.scene(sceneOf(t));
+      try {
+        if ('mediaSession' in navigator && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: t.name, artist: 'Deep Count', album: 'Deep Count Soundtrack',
+          artwork: [{ src: new URL(src, location.href).href, type: 'image/jpeg' }] });
+      } catch (e) {}
+      if (autoplay) play();
+    }
+    function play() { audio.play().catch(() => { if (!gone) lampRead.textContent = 'Press play again to start the sound.'; }); }
+    function toggle() { if (audio.paused) play(); else audio.pause(); }
+    function step(d) {
+      const was = !audio.paused;
+      if (d < 0 && audio.currentTime > 3) { audio.currentTime = 0; return; }
+      const i = cur + d; if (i < 0 || i >= T.length) return;
+      load(i, was);
+    }
+    function tick() {
+      const t = audio.currentTime, d = songLen();
+      if (!dragging) { seek.value = String(Math.round(t / d * 1000)); curEl.textContent = fmt(t); }
+      const g = grid(T[cur].id);
+      let key, beat = 0, text = null;
+      if (g && !audio.paused) {
+        const k = Math.floor((t - g[1]) / g[0] + 0.001);
+        if (k < 0) { key = 'pre'; text = 'Listen for the first downbeat…'; }
+        else { beat = k % 4 + 1; key = k; text = 'Bar ' + (Math.floor(k / 4) + 1) + ' · beat ' + beat + ' · ' + bpmOf(T[cur].id) + ' BPM'; }
+      } else key = 'idle';
+      if (key !== lastKey) { lastKey = key; setLamp(beat, text); }
+    }
+    function loop() { tick(); if (!audio.paused) raf = requestAnimationFrame(loop); }
+
+    audio.addEventListener('play', () => { setIcon(true); cancelAnimationFrame(raf); loop(); });
+    audio.addEventListener('pause', () => { setIcon(false); cancelAnimationFrame(raf); lastKey = ''; setLamp(0, audio.ended ? null : resting(T[cur])); });
+    audio.addEventListener('ended', () => { if (cur < T.length - 1) load(cur + 1, true); else { setIcon(false); setLamp(0, 'That’s the whole soundtrack.'); } });
+    audio.addEventListener('loadedmetadata', () => { if (isFinite(audio.duration)) durEl.textContent = fmt(audio.duration); });
+    audio.addEventListener('timeupdate', () => { if (audio.paused) tick(); });
+    audio.addEventListener('error', () => { if (gone || !audio.getAttribute('src')) return; setIcon(false); lampRead.textContent = 'This song didn’t load. Check the connection, then press play again.'; });
+
+    playBtn.addEventListener('click', toggle);
+    prev.addEventListener('click', () => step(-1));
+    next.addEventListener('click', () => step(1));
+    seek.addEventListener('input', () => { dragging = true; curEl.textContent = fmt(seek.value / 1000 * songLen()); });
+    seek.addEventListener('change', () => { try { audio.currentTime = seek.value / 1000 * songLen(); } catch (e) {} dragging = false; lastKey = ''; tick(); });
+    const session = (a, fn) => { try { navigator.mediaSession.setActionHandler(a, fn); } catch (e) {} };
+    if ('mediaSession' in navigator) {
+      session('play', play); session('pause', () => audio.pause());
+      session('previoustrack', () => step(-1)); session('nexttrack', () => step(1));
+    }
+
+    load(0, false);
+    setTimeout(() => { try { rows[0].focus({ preventScroll: true }); } catch (e) {} }, 80);
+
+    return () => {
+      gone = true;
+      cancelAnimationFrame(raf);
+      audio.pause(); audio.removeAttribute('src'); try { audio.load(); } catch (e) {}
+      if ('mediaSession' in navigator) { ['play', 'pause', 'previoustrack', 'nexttrack'].forEach(a => session(a, null)); try { navigator.mediaSession.metadata = null; } catch (e) {} }
+      root.classList.remove('s2-screen');
+    };
   },
 });
 /*
