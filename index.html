@@ -562,6 +562,10 @@ body[data-screen="tuning"] .screen { display: flex; flex-direction: column; alig
 .g2-sight.unseen { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); } .g2-sight.unseen b { color: var(--muted); letter-spacing: .2em; }
 .g2-sight.uncommon { --rc: var(--r-uncommon); } .g2-sight.rare { --rc: var(--r-rare); } .g2-sight.legendary { --rc: var(--r-legendary); } .g2-sight.secret { --rc: var(--r-secret); }
 @media (max-width: 720px) { .g2-rarity { grid-template-columns: repeat(2, 1fr); } .g2-logline { grid-template-columns: 70px 1fr auto; font-size: 13px; } }
+/* phones: tune the sonar (2026-11-30) */
+.g2-tunecall { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 14px 18px; border-radius: 16px;
+  background: linear-gradient(135deg, rgba(232, 196, 106, .18), rgba(10, 14, 32, .7)); box-shadow: inset 0 0 0 1px rgba(232, 196, 106, .55), 0 0 26px rgba(232, 196, 106, .15); }
+.g2-tunecall b { display: block; font: 600 18px var(--font-display); color: #f3dc9a; margin-bottom: 4px; } .g2-tunecall span { font-size: 14px; color: var(--text-2); }
 /* Soundtrack screen: a sticky player (painting, count lamp, seek, controls) beside the track list; on phones the
    player is a compact bar stuck to the top while the list scrolls under it. */
 body[data-screen="soundtrack"] .oc-vignette { background: radial-gradient(ellipse 120% 90% at 50% 30%, transparent 30%, rgba(2, 3, 10, .82) 100%), rgba(2, 3, 10, .42); }
@@ -669,7 +673,7 @@ body[data-screen="line"] .screen.is-on, body[data-screen="report"] .screen.is-on
 </style></head><body data-screen="title">
 <div id="ocean" aria-hidden="true"></div><div id="app"></div>
 <script>
-window.DC_BUILD = 'Nov 30, 2026 9:30 PM';
+window.DC_BUILD = 'Nov 30, 2026 9:35 PM';
 /*
  * RT: the rhythm model ("rhythm theory").
  *
@@ -9409,6 +9413,42 @@ Radio.addLines([
   { id: "c.7", who: "choir", ctx: "guest", rarity: "legendary", text: "You read us into being. Thank you." },
 ]);
 /*
+ * Phones (teacher, 2026-11-30, after playing on a phone): "Phones require tuning the sonar. Please encourage it. Even after
+ * this process it's still less precise than keystrokes on the keyboard. Please increase the accuracy forgiveness somewhat
+ * for phone users."
+ *  - Phone.is(): a touch-only device (coarse pointer, no hover: phones and tablets without a keyboard/trackpad).
+ *  - Phone.tuned(): Sonar Tuning has been done on this device (in this game or in Deep Count 1: Ears profiles are per device).
+ *  - Diving from an untuned phone asks first ("Tune the sonar first? 30 seconds"), until it is tuned; after three
+ *    "Dive anyway" answers it stops asking (the Field Guide banner stays).
+ *  - Phone.windows(bpm, meter): the reading window made about 35% wider on phones (max 0.27 s each side instead of 0.2),
+ *    used by the dive (src/40_dive.js) with a little more slack for letting go of held notes.
+ */
+const Phone = (() => {
+  'use strict';
+  const mq = q => typeof matchMedia === 'function' && matchMedia(q).matches;
+  const is = () => mq('(pointer: coarse)') && mq('(hover: none)');
+  const tuned = () => !!(Game.state && Game.state.tuned) || (typeof Ears !== 'undefined' && Ears.profiles().length > 0);
+  function windows(bpm, meter) {
+    const w0 = Run.readingWindows(bpm, meter).good, w = Math.min(0.27, Math.max(0.16, w0 * 1.35));
+    return { perfect: w, great: w, good: w };
+  }
+  // ask before a dive on an untuned phone
+  const baseDive = Shell.dive;
+  Shell.dive = async function (replace) {
+    const st = Game.state;
+    if (is() && !tuned() && (st.tuneSkips || 0) < 3) {
+      const v = await Game.modal({ title: 'Tune the sonar first?',
+        body: U.el('div', U.el('p', { text: 'Phones hear taps late, and every phone is different. Thirty seconds of tuning makes every tap you read count.' }),
+          U.el('p.g2-muted', { text: 'Tap along with Keel’s clicks. You only do this once on this phone.' })),
+        actions: [{ label: 'Tune now', value: 1, kind: 'primary' }, { label: 'Dive anyway', value: 0, kind: 'ghost' }] });
+      if (v === 1) { Game.go('tuning', { then: 'dive' }); return; }
+      st.tuneSkips = (st.tuneSkips || 0) + 1; Game.save();
+    }
+    return baseDive.apply(this, arguments);
+  };
+  return { is, tuned, windows };
+})();
+/*
  * Ocean (Deep Count 2): the water behind every screen. Painted backdrops (CSS layers, slow drift), light shafts,
  * three depths of marine snow, Keel swimming and bobbing on the beat, creatures (the painted specimens) that
  * swim through and light up when you read them, sonar rings, the thing that follows you in Pursuit, and the
@@ -10268,6 +10308,14 @@ Game.screen('line', {
       U.el('div.g2-count', U.el('b', { text: logged + ' / ' + all.length }), U.el('span', { text: 'specimens logged' })),
       U.el('div.g2-actions', dive, U.el('button.btn2.ghost.small', { type: 'button', text: 'Tune the sonar', title: 'Optional: only if your taps seem to land in the wrong place', on: { click: () => Game.go('tuning', { then: 'line' }) } }), U.el('button.btn2.ghost.small', { type: 'button', text: '♪ Soundtrack', on: { click: () => Game.go('soundtrack') } }), tuned)));
 
+    // Phones need Sonar Tuning (teacher, 2026-11-30): a banner until this phone is tuned (src/07_phone.js also asks before diving)
+    if (Phone.is() && !Phone.tuned()) {
+      root.appendChild(U.el('section.g2-tunecall',
+        U.el('div', U.el('b', { text: '📱 On a phone? Tune the sonar first.' }),
+          U.el('span', { text: 'Phones hear taps late, and each one differently. Thirty seconds of tapping with Keel makes every tap you read count.' })),
+        U.el('button.btn2.primary', { type: 'button', text: 'Tune the sonar', on: { click: () => { Snd.init(); Game.go('tuning', { then: 'line' }); } } })));
+    }
+
     // Challenge (teacher, 2026-11-30: a difficulty setting so advanced students reach harder rhythms sooner). Saved with
     // the student's settings; the save itself never changes, so switching back shows the real progress (Survey.challengeOf).
     const ch = Survey.challengeOf(st);
@@ -10655,8 +10703,10 @@ Game.screen('dive', {
     const barNo = U.el('span.d2-barno');
     // Hold notes: half notes and longer; at slow tempos (80 BPM or slower: the Shelf, Twilight) quarter notes and longer
     // too (teacher, 2026-11-30). The tempo is the recording's when it has loaded, so this is set again in begin().
-    const holdBeatsAt = bpm => (bpm <= 80 ? 1 : 2);
-    const hintText = hb => 'Read ahead · tap anywhere, or Space / F / J · hold ' + (hb === 1 ? 'quarter' : 'half') + ' notes and longer · Esc ends the dive';
+    // Teacher, 2026-11-30 (later, after playing on a phone): hold every quarter-length note and longer at any tempo, dotted and
+    // tied quarters included (ties count as one note of their total length). This replaces "80 BPM or slower".
+    const holdBeatsAt = () => 1;
+    const hintText = () => 'Read ahead · tap anywhere, or Space / F / J · hold quarter notes and longer (dots and ties too) · Esc ends the dive';
     const hintEl = U.el('div.d2-hint', { text: hintText(holdBeatsAt(track ? track.bpm : plan.bpm)) });
     const tape = U.el('div.d2-tape', U.el('div.d2-tape-meta', U.el('span', { text: plan.title }), barNo), page);
     const hud = U.el('header.d2-hud', U.el('div.d2-sect', U.el('small', { text: 'Section' }), sectName), lampEl,
@@ -10957,7 +11007,10 @@ Game.screen('dive', {
     Sfx.play('divestart', { fadeAfter: 3.5 });
     run = Run.start({
       bpm: plan.bpm, countIn: 1, lead: 1.1,
-      expect: { rhythm: plan.text, at: 0, lanes: 'one', windows: 'reading', holds: 'long', holdMin: holdBeats, holdTolerance: 0.4 },
+      // phones get a wider reading window and a little more slack on held notes (src/07_phone.js); the delay is still learned
+      expect: { rhythm: plan.text, at: 0, lanes: 'one', windows: Phone.is() ? Phone.windows(plan.bpm, meter) : 'reading', holds: 'long', holdMin: holdBeats,
+        holdTolerance: Phone.is() ? 0.5 : 0.4 },
+      autoDelay: true,
       metronome: { mode: 'countin' },
       groove: track ? null : { style: plan.style, intensity: 0, adaptive: false, real: st.recovered.slice(), materialize: true, seed: plan.seed },
       hitSound: null,   // the part plays on the grid instead (below)
@@ -11027,12 +11080,11 @@ Game.screen('dive', {
 
     run.notes.forEach(n => { if (bars[n.bar]) bars[n.bar].n++; });
     if (!st.seenHolds && run.notes.some(n => n.dur > 0)) {
-      st.seenHolds = true; if (holdBeats === 1) st.seenQuarterHolds = true; Game.save();
-      Game.toast(holdBeats === 1 ? 'New: HOLD notes. In slow water, press on a quarter note or longer and keep holding for its full length.'
-        : 'New: HOLD long notes. Press on a half or whole note and keep holding for its full length.', { icon: '✋', ms: 6000 });
-    } else if (holdBeats === 1 && !st.seenQuarterHolds && run.notes.some(n => n.dur > 0)) {
-      st.seenQuarterHolds = true; Game.save();
-      Game.toast('Slow water: now hold quarter notes too. Press and keep holding for the whole beat.', { icon: '✋', ms: 6000 });
+      st.seenHolds = true; st.seenQuarterHolds = st.seenHoldsAll = true; Game.save();
+      Game.toast('New: HOLD notes. Press on a quarter note or longer (dotted and tied ones too) and keep holding for its full length.', { icon: '✋', ms: 6000 });
+    } else if (!st.seenHoldsAll && run.notes.some(n => n.dur > 0)) {
+      st.seenQuarterHolds = st.seenHoldsAll = true; Game.save();
+      Game.toast('Now in all water: hold every quarter note and longer, dotted and tied ones too, for the whole length.', { icon: '✋', ms: 6000 });
     }
     say('TOPSIDE', Lines.pick('pell.warm'), false);
     showPage(0);
