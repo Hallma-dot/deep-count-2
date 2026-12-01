@@ -10864,8 +10864,9 @@ Game.screen('soundtrack', {
  *   Kodaly, Eastman, Gordon) · hold long notes or just tap · warm-up bars on or off.
  *   "Suggest my weak spots": Skipper picks the families with the lowest mastery among the rhythms this student has met.
  * The band is the Ghost Band (src/core/groove.js), which plays any meter at any tempo: no Suno tracks needed here.
- * Practice counts toward MASTERY (a rhythm moves up only when practiced at 90% of the slowest dive tempo or faster) but NOT
- * toward depth, creatures logged, or Lost Property. Its own rewards: sand dollars (one per clean bar) and the Tide Pool.
+ * Practice keeps its OWN mastery record (st.practice.mastery: practice stars, and which rhythms come up more in practice). Dive
+ * mastery logs creatures and sets depth, and the dives are the story mode, so practice never touches it; "Suggest my weak
+ * spots" reads the dive record, so students practice what is hard in the story. Own rewards: sand dollars and the Tide Pool.
  * The practice run: src/45_shallows.js. Save: st.practice = { fam: { id: { clean, notes, hit } }, sets, sand, last }.
  */
 const Practice = (() => {
@@ -10908,11 +10909,15 @@ const Practice = (() => {
     return p;
   }
   function level(clean) { let k = 0; LEVELS.forEach((l, i) => { if (clean >= l.at) k = i; }); return k; }
-  function famStars(st, f) { const ls = real(f).map(c => Mastery.level(st.mastery, c)); return ls.length ? ls.reduce((a, b) => a + b, 0) / ls.length : 0; }
+  // practice stars come from practice's own mastery (st.practice.mastery); dive mastery stays the story's (it logs creatures)
+  const pm = st => { const p = state(st); return p.mastery || (p.mastery = Mastery.blank()); };
+  function famStars(st, f, m) { m = m || pm(st); const ls = real(f).map(c => Mastery.level(m, c)); return ls.length ? ls.reduce((a, b) => a + b, 0) / ls.length : 0; }
   // weak spots: families (of this meter kind) whose rhythms the student has played, lowest mastery first
   function suggest(st, kind) {
-    const played = f => f.cells.some(c => { const m = st.mastery && st.mastery.cells && st.mastery.cells[c]; return !!(m && m.n > 0); });   // (Mastery.stat would create empty records)
-    const list = FAMILIES.filter(f => f.kind === kind && f.id !== 'quarters').map(f => ({ f, s: famStars(st, f), p: played(f) }));
+    // weak spots in the STORY (dive mastery): what is hard in the dives is what to practice (Mastery.stat would create empty records)
+    const dm = st.mastery || Mastery.blank();
+    const played = f => f.cells.some(c => { const m = dm.cells && dm.cells[c]; return !!(m && m.n > 0); });
+    const list = FAMILIES.filter(f => f.kind === kind && f.id !== 'quarters').map(f => ({ f, s: famStars(st, f, dm), p: played(f) }));
     const met = list.filter(x => x.p).sort((a, b) => a.s - b.s);
     const pick = (met.length ? met : list.slice(0, 2)).slice(0, met.length >= 3 ? 3 : 2).map(x => x.f);
     return pick.length ? pick : [FAMILIES.find(f => f.kind === kind)];
@@ -10925,7 +10930,7 @@ const Practice = (() => {
     let cells = o.cells.filter(c => { const g = Gen.cell(c); return g && (kind === 'c' ? /^c_/.test(c) : !/^c_/.test(c)); });
     if (o.filler && cells.indexOf(filler) < 0) cells.push(filler);
     if (!cells.length) cells = [filler];
-    const weights = Mastery.weights(st.mastery, cells, day, []);
+    const weights = Mastery.weights(pm(st), cells, day, []);   // practice's own record: weak practice rhythms come up more often here
     if (o.filler && o.cells.indexOf(filler) < 0) weights[filler] = Math.min(weights[filler] || 0.4, 0.35);
     const seed = 'practice:' + Date.now().toString(36);
     const total = Math.max(4, o.bars || 16), secLen = Math.min(8, total), nSec = Math.max(1, Math.round(total / secLen));
@@ -10970,7 +10975,7 @@ Game.screen('practice', {
     root.appendChild(U.el('header.g2-head.pr-head',
       U.el('div.pr-skipper', U.el('img', { attrs: { src: 'assets/art/skipper.jpg', alt: 'Skipper the sea otter' } })),
       U.el('div.pr-title', U.el('small', { text: 'Tide Pool Practice Station' }), U.el('h1', { text: 'The Shallows' }),
-        U.el('span', { text: 'Your practice, your way: pick the meter, the rhythms, the tempo and everything else. Practice builds mastery; dives tell the story.' })),
+        U.el('span', { text: 'Your practice, your way: pick the meter, the rhythms, the tempo and everything else. Practice here, then log it in the dives: the dives tell the story.' })),
       U.el('div.pr-sand', U.el('b', { text: String(p.sand) }), U.el('span', { text: 'sand dollars' }), U.el('small', { text: p.sets + (p.sets === 1 ? ' set' : ' sets') + ' practiced' }))));
 
     // ---------------------------------------------------------------- choice helpers
@@ -11028,7 +11033,7 @@ Game.screen('practice', {
     const nudge = d => U.el('button.btn2.ghost.small', { type: 'button', text: (d > 0 ? '+' : '−') + Math.abs(d), on: { click: () => { opt.bpm = Math.max(40, Math.min(140, opt.bpm + d)); tempo.value = opt.bpm; showBpm(); refresh(); } } });
     root.appendChild(U.el('section.g2-zone.g2-glass.pr-opts',
       opt1('Tempo', U.el('div.pr-tempo', tempoVal, U.el('div.pr-row', nudge(-5), nudge(-1), tempo, nudge(1), nudge(5)), U.el('div.pr-row', quick)),
-        'beats per minute; anything from 65 up counts toward mastery'),
+        'beats per minute; 65 and up can raise your practice stars'),
       opt1('Length', chips([{ id: 4, name: '4 bars' }, { id: 8, name: '8 bars' }, { id: 16, name: '16 bars' }, { id: 32, name: '32 bars' }], () => opt.bars, v => { opt.bars = v; })),
       U.el('div.pr-go', start)));
 
@@ -11904,7 +11909,9 @@ Game.screen('shallows', {
       });
       // save: mastery (not when mashing), the Tide Pool, sand dollars
       const day = Store.today(), mashing = extra > Math.max(4, notes * 0.6);
-      if (!mashing && notes) Mastery.record(st.mastery, { byTag, byPos: res.byPos || {} }, { day, fresh: true, tempo: o.bpm / 72, mode: 'practice' });
+      // practice keeps its OWN mastery (st.practice.mastery): in this game dive mastery is what logs creatures and sets depth,
+      // and the dives are the story mode, so practice never moves them
+      if (!mashing && notes) Mastery.record(p.mastery || (p.mastery = Mastery.blank()), { byTag, byPos: res.byPos || {} }, { day, fresh: true, tempo: o.bpm / 72, mode: 'practice' });
       const ups = [];
       Practice.FAMILIES.forEach(f => {
         const d = p.fam[f.id] || (p.fam[f.id] = { clean: 0, notes: 0, hit: 0 }), before = Practice.level(d.clean);
@@ -11935,8 +11942,8 @@ Game.screen('shallows', {
       });
       sheet.appendChild(rows);
       if (ups.length) sheet.appendChild(U.el('div.r2-lampline.full', U.el('b', { text: 'Tide Pool: ' }), ups.map(u => u.f.cname + ' → ' + Practice.LEVELS[u.lv].name).join(' · ')));
-      sheet.appendChild(U.el('div.r2-note' + (o.bpm >= 65 && !mashing ? '.good' : ''), o.bpm < 65 ? 'Slow practice is how you get fast. At 65 BPM or more, practice can also raise a rhythm’s stars.'
-        : mashing ? 'Lots of extra taps: read first, then tap. Practice didn’t count toward mastery this time.' : 'This practice counts toward your mastery: weak rhythms show up more often in your dives until they are strong.'));
+      sheet.appendChild(U.el('div.r2-note' + (o.bpm >= 65 && !mashing ? '.good' : ''), o.bpm < 65 ? 'Slow practice is how you get fast. At 65 BPM or more, practice can also raise your practice stars.'
+        : mashing ? 'Lots of extra taps: read first, then tap. This set didn’t count toward your practice stars.' : 'Practice grows your Tide Pool and your practice stars. Creatures and depth are logged in dives: practice what is hard here, then go log it in a dive.'));
       const again = U.el('button.btn2.primary.big', { type: 'button', text: 'Same rhythms again', on: { click: () => Game.go('shallows', { settings: o, plan }, { replace: true }) } });
       const fresh = U.el('button.btn2', { type: 'button', text: 'New rhythms', on: { click: () => Game.go('shallows', { settings: o }, { replace: true }) } });
       const change = U.el('button.btn2.ghost', { type: 'button', text: 'Change settings', on: { click: () => Game.go('practice', {}, { replace: true }) } });
