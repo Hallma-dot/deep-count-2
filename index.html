@@ -566,6 +566,8 @@ body[data-screen="tuning"] .screen { display: flex; flex-direction: column; alig
 .g2-tunecall { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 14px 18px; border-radius: 16px;
   background: linear-gradient(135deg, rgba(232, 196, 106, .18), rgba(10, 14, 32, .7)); box-shadow: inset 0 0 0 1px rgba(232, 196, 106, .55), 0 0 26px rgba(232, 196, 106, .15); }
 .g2-tunecall b { display: block; font: 600 18px var(--font-display); color: #f3dc9a; margin-bottom: 4px; } .g2-tunecall span { font-size: 14px; color: var(--text-2); }
+.g2-tunecall:not(.phone) { background: linear-gradient(135deg, rgba(127, 240, 216, .12), rgba(10, 14, 32, .7)); box-shadow: inset 0 0 0 1px rgba(127, 240, 216, .45); }
+.g2-tunecall:not(.phone) b { color: #bff5e8; }
 /* Soundtrack screen: a sticky player (painting, count lamp, seek, controls) beside the track list; on phones the
    player is a compact bar stuck to the top while the list scrolls under it. */
 body[data-screen="soundtrack"] .oc-vignette { background: radial-gradient(ellipse 120% 90% at 50% 30%, transparent 30%, rgba(2, 3, 10, .82) 100%), rgba(2, 3, 10, .42); }
@@ -673,7 +675,7 @@ body[data-screen="line"] .screen.is-on, body[data-screen="report"] .screen.is-on
 </style></head><body data-screen="title">
 <div id="ocean" aria-hidden="true"></div><div id="app"></div>
 <script>
-window.DC_BUILD = 'Nov 30, 2026 9:35 PM';
+window.DC_BUILD = 'Nov 30, 2026 9:37 PM';
 /*
  * RT: the rhythm model ("rhythm theory").
  *
@@ -10308,11 +10310,14 @@ Game.screen('line', {
       U.el('div.g2-count', U.el('b', { text: logged + ' / ' + all.length }), U.el('span', { text: 'specimens logged' })),
       U.el('div.g2-actions', dive, U.el('button.btn2.ghost.small', { type: 'button', text: 'Tune the sonar', title: 'Optional: only if your taps seem to land in the wrong place', on: { click: () => Game.go('tuning', { then: 'line' }) } }), U.el('button.btn2.ghost.small', { type: 'button', text: '♪ Soundtrack', on: { click: () => Game.go('soundtrack') } }), tuned)));
 
-    // Phones need Sonar Tuning (teacher, 2026-11-30): a banner until this phone is tuned (src/07_phone.js also asks before diving)
-    if (Phone.is() && !Phone.tuned()) {
-      root.appendChild(U.el('section.g2-tunecall',
-        U.el('div', U.el('b', { text: '📱 On a phone? Tune the sonar first.' }),
-          U.el('span', { text: 'Phones hear taps late, and each one differently. Thirty seconds of tapping with Keel makes every tap you read count.' })),
+    // Tune the sonar (teacher, 2026-11-30: "promote tuning for all devices, but especially phones"): a banner on every device until
+    // it is tuned, worded more strongly on phones (src/07_phone.js also asks before diving)
+    if (!Phone.tuned()) {
+      const ph = Phone.is();
+      root.appendChild(U.el('section.g2-tunecall' + (ph ? '.phone' : ''),
+        U.el('div', U.el('b', { text: ph ? '📱 On a phone? Tune the sonar first.' : '🎧 Tune the sonar: 30 seconds.' }),
+          U.el('span', { text: ph ? 'Phones hear taps late, and each one differently. Thirty seconds of tapping with Keel makes every tap you read count.'
+            : 'Every computer and pair of headphones hears taps a little late. Tune once on this device and every tap you read lands where you meant it. (On a phone, it matters even more.)' })),
         U.el('button.btn2.primary', { type: 'button', text: 'Tune the sonar', on: { click: () => { Snd.init(); Game.go('tuning', { then: 'line' }); } } })));
     }
 
