@@ -752,7 +752,7 @@ body[data-screen="line"] .screen.is-on, body[data-screen="report"] .screen.is-on
 </style></head><body data-screen="title">
 <div id="ocean" aria-hidden="true"></div><div id="app"></div>
 <script>
-window.DC_BUILD = 'Nov 30, 2026 10:00 PM';
+window.DC_BUILD = 'Nov 30, 2026 10:01 PM';
 /*
  * RT: the rhythm model ("rhythm theory").
  *
@@ -1995,7 +1995,7 @@ const Snd = (() => {
     }
     ticks.filter(x => x.t >= from && x.t < to).forEach(x => {
       const name = o.sound || (x.down && o.accent !== false ? 'clickHi' : 'click');
-      tr.sound(x.t, name, { bus: 'click', gain: x.beat ? 1 : 0.5 });
+      tr.sound(x.t, name, { bus: 'click', gain: x.beat ? 1 : (o.subGain == null ? 0.5 : o.subGain) });   // subGain: optional (Deep Count 2 practice: softer eighths)
     });
   }
 
@@ -6789,7 +6789,7 @@ const Game = (() => {
  *         holdTolerance: let go before (1 - this) of the note = 'short' (Judge default 0.25; Deep Count 0.4)
  *     holdSound: { chord: [midi...] }   a soft pad that sounds while a hold note is held (stops on release)
  *     guide: [{ rhythm, at: 0, sound: 'wood' }],                                    // what the game plays (optional)
- *     metronome: { mode: 'countin' | 'beats' | 'subdiv' | 'fade' | 'off', fadeAfter: 2 },
+ *     metronome: { mode: 'countin' | 'beats' | 'subdiv' | 'fade' | 'off', fadeAfter: 2, countInLevel?: 'beats'|'subdiv', subGain?: 0.5 },
  *     groove: { style: 'lofi', intensity: 1, adaptive: true, real, materialize },   // optional backing band (Groove.start)
  *     hitSound: 'chuck',                                                            // sound on every tap (null = silent)
  *     mic: false,                                                                   // listen to the microphone too
@@ -6885,9 +6885,10 @@ const Run = (() => {
 
     // Metronome.
     const met = Object.assign({ mode: 'countin', fadeAfter: 2, sound: 'click' }, o.metronome || {});
-    if (countIn > 0 && met.mode !== 'off') Snd.metronome(transport, { from: -countIn * meter.barTicks, to: 0, level: 'beats', accent: true });
+    // optional (both default to the old behaviour): met.countInLevel 'subdiv' clicks the count-in's subdivisions too; met.subGain sets how soft they are
+    if (countIn > 0 && met.mode !== 'off') Snd.metronome(transport, { from: -countIn * meter.barTicks, to: 0, level: met.countInLevel || 'beats', accent: true, subGain: met.subGain });
     else if (countIn > 0 && met.mode === 'off') Snd.metronome(transport, { from: -countIn * meter.barTicks, to: 0, level: 'beats', accent: true });
-    if (met.mode === 'beats' || met.mode === 'subdiv') Snd.metronome(transport, { from: 0, to: endTick, level: met.mode, accent: true });
+    if (met.mode === 'beats' || met.mode === 'subdiv') Snd.metronome(transport, { from: 0, to: endTick, level: met.mode, accent: true, subGain: met.subGain });
     if (met.mode === 'fade') Snd.metronome(transport, { from: 0, to: Math.min(endTick, (met.fadeAfter || 2) * meter.barTicks), level: 'beats', accent: true });
 
     // Rhythms the game plays.
@@ -10859,7 +10860,7 @@ Game.screen('soundtrack', {
  *   meter (2/4, 3/4, 4/4, 6/8, 9/8, 12/8) · rhythm families, or single rhythms (Fine-tune) · tempo 40-140 BPM ·
  *   length 4/8/16/32 bars · shape (Gen flavors: plain, call and response, mimic, build, thin out, hush, storm, motif,
  *   retrograde, or mixed) · rests (few / some / lots) · plain beats mixed in or not · band (5 styles, or click only) ·
- *   click track (off / beats / subdivisions) · count-in 1 or 2 bars · counting under the notes (none, 1 e & a, takadimi,
+ *   click track (off / beats / eighth notes, the eighths softer than the accented beats) · count-in 1 or 2 bars · counting under the notes (none, 1 e & a, takadimi,
  *   Kodaly, Eastman, Gordon) · hold long notes or just tap · warm-up bars on or off.
  *   "Suggest my weak spots": Skipper picks the families with the lowest mastery among the rhythms this student has met.
  * The band is the Ghost Band (src/core/groove.js), which plays any meter at any tempo: no Suno tracks needed here.
@@ -11037,7 +11038,8 @@ Game.screen('practice', {
       opt1('Shape', chips(Practice.SHAPES, () => opt.shape, v => { opt.shape = v; }, 'wrap'), 'how the bars relate to each other (the same shapes the dives use)'),
       opt1('Rests', chips([{ id: 'few', name: 'Few' }, { id: 'some', name: 'Some' }, { id: 'lots', name: 'Lots' }], () => opt.rests, v => { opt.rests = v; })),
       opt1('Band', chips(Practice.BANDS, () => opt.band, v => { opt.band = v; }, 'wrap')),
-      opt1('Click track', chips([{ id: 'off', name: 'Off' }, { id: 'beats', name: 'Every beat' }, { id: 'subdiv', name: 'Subdivisions' }], () => opt.click, v => { opt.click = v; })),
+      opt1('Click track', chips([{ id: 'off', name: 'Off' }, { id: 'beats', name: 'Beats' }, { id: 'subdiv', name: 'Eighth notes' }], () => opt.click, v => { opt.click = v; }),
+        'eighth-note clicks are softer than the beats; in 6/8, 9/8 and 12/8 they fill in 1 la li 2 la li under the accented big beats'),
       opt1('Count-in', chips([{ id: 1, name: '1 bar' }, { id: 2, name: '2 bars' }], () => opt.countIn, v => { opt.countIn = v; })),
       opt1('Counting under the notes', chips(Practice.COUNTS, () => opt.counts, v => { opt.counts = v; }, 'wrap')),
       U.el('div.pr-checks', toggle('Mix in plain beats (quarters, or dotted quarters in compound meters)', 'filler'), toggle('Hold notes a quarter long or longer (off: just tap)', 'holds'),
@@ -11769,7 +11771,8 @@ Game.screen('shallows', {
         expect: { rhythm: plan.text, at: 0, lanes: 'one', windows: Phone.is() ? Phone.windows(o.bpm, meter) : 'reading', holds: o.holds ? 'long' : false, holdMin,
           holdTolerance: Phone.is() ? 0.5 : 0.4 },
         autoDelay: true,
-        metronome: { mode: click },
+        // eighth-note clicks (teacher: in 6/8 and 12/8, softer than the accented big beats 1 and 2): about -10 dB, count-in included
+        metronome: { mode: click, subGain: 0.32, countInLevel: click === 'subdiv' ? 'subdiv' : 'beats' },
         groove: o.band === 'click' ? null : { style: o.band, intensity: 1, adaptive: false, real: st.recovered.slice(), materialize: false, seed: plan.seed },
         hitSound: null,
         target: root,
