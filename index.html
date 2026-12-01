@@ -8320,11 +8320,12 @@ const Bed = (() => {
     midnight: { beat: 0.7157, first: 0.118, countBar: 2, loopFrom: 3, loopTo: 11, key: 38, gain: 0.95 },
     floor: { beat: 0.67025, first: 1.3685, countBar: 1, loopFrom: 2, loopTo: 10, key: 40, gain: 0.95 },
     // section music: played at the zone's tempo (nudged by under 1.5%, a fraction of a semitone)
-    // pursuit_shelf: Suno heard it in double time, so beat 1 was a guess. Teacher (2026-11-30): 0.0965 had beats 1 and 3
-    // swapped, 1.774 was "still off by a beat; the big hit is beat 1". The big hits (crash + kick + band, 9.324 s and
-    // 12.679 s) now land on beat 1, and song bar 2 (where the section enters) starts on the first one.
-    pursuit_shelf: { beat: 0.83882, first: 2.61296, loopFrom: 2, loopTo: 10, key: 43, gain: 0.9 },
-    pursuit_twilight: { beat: 0.81696, first: 0.5965, loopFrom: 2, loopTo: 10, key: 43, gain: 0.9 },
+    // Section songs Suno heard in double time: beat 1 set by the teacher's ear on the album's count lamp (2026-11-30).
+    // Rule that matched both times: beat 1 = the big low-end entrance (bass/kick coming in), not the crash cymbals.
+    // pursuit_shelf: band entrance 6.81 s + stop-time hit 40.36 s on beat 1 (tried 1.774 and 2.613: off by 2 and 1 beats).
+    pursuit_shelf: { beat: 0.83882, first: 0.0965, loopFrom: 2, loopTo: 10, key: 43, gain: 0.9 },
+    // pursuit_twilight: was 0.5965, heard half a beat early (beat 1 on the "and" of 4); bass entrances 6.72 s, 23.06 s.
+    pursuit_twilight: { beat: 0.81696, first: 0.18802, loopFrom: 2, loopTo: 10, key: 43, gain: 0.9 },
     hush: { beat: 0.8218, first: 0.214, loopFrom: 2, loopTo: 10, key: 43, gain: 1.05 },
     storm: { beat: 0.82174, first: 0.592, loopFrom: 2, loopTo: 10, key: 43, gain: 0.9 },
     curious: { beat: 0.81869, first: 0.0095, loopFrom: 2, loopTo: 10, key: 43, gain: 0.95 },
