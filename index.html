@@ -454,6 +454,17 @@ body[data-screen="tuning"] .screen { display: flex; flex-direction: column; alig
 .d2-scroll { position: relative; transition: transform .55s cubic-bezier(.2, .8, .2, 1); }
 .d2-page.scrolls { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .d2-scroll { transition: none; } }
+/* Challenge (difficulty) on the Field Guide */
+.g2-challenge { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 18px; border-radius: 16px; background: var(--glass);
+  box-shadow: inset 0 0 0 1px var(--glass-line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.g2-ch-label { font: 11px var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.g2-ch-group { display: inline-flex; padding: 3px; border-radius: 12px; background: rgba(4, 6, 16, .55); box-shadow: inset 0 0 0 1px var(--glass-line); }
+.g2-ch-btn { appearance: none; border: 0; cursor: pointer; min-height: 38px; padding: 8px 14px; border-radius: 9px; font: 700 14px var(--font-body); color: var(--text-2); background: transparent; transition: background .2s, color .2s; }
+.g2-ch-btn:hover { color: #fff; }
+.g2-ch-btn[aria-pressed="true"] { color: #1b1407; background: linear-gradient(180deg, #F6E2A8, #C9A45C); }
+.g2-ch-btn:focus-visible { outline: 2px solid var(--phos); outline-offset: 2px; }
+.g2-ch-desc { flex: 1 1 220px; margin: 0; font-size: 14px; line-height: 1.4; color: var(--text-2); }
+@media (max-width: 480px) { .g2-ch-group { width: 100%; } .g2-ch-btn { flex: 1; padding: 8px 6px; } }
 /* Soundtrack screen: a sticky player (painting, count lamp, seek, controls) beside the track list; on phones the
    player is a compact bar stuck to the top while the list scrolls under it. */
 body[data-screen="soundtrack"] .oc-vignette { background: radial-gradient(ellipse 120% 90% at 50% 30%, transparent 30%, rgba(2, 3, 10, .82) 100%), rgba(2, 3, 10, .42); }
@@ -561,7 +572,7 @@ body[data-screen="line"] .screen.is-on, body[data-screen="report"] .screen.is-on
 </style></head><body data-screen="title">
 <div id="ocean" aria-hidden="true"></div><div id="app"></div>
 <script>
-window.DC_BUILD = 'Nov 30, 2026 5:05 PM';
+window.DC_BUILD = 'Nov 30, 2026 5:12 PM';
 /*
  * RT: the rhythm model ("rhythm theory").
  *
@@ -7398,6 +7409,7 @@ const Board = (() => {
  *   Survey.blank()                      -> progress for a new save
  *   Survey.creatures(st)                -> every creature, in curriculum order, with { tier, level, open, newest }
  *   Survey.frontier(st)                 -> open creatures: every Logged one plus up to two that are not Logged yet
+ *   Survey.CHALLENGES, Survey.challengeOf(st) -> difficulty setting (st.settings.challenge): steady | brisk | deep
  *   Survey.depth(st)                    -> fathoms = the depth of the deepest Logged creature (0 if none)
  *   Survey.zoneAt(depth), Survey.ZONES
  *   Survey.planDive(st, { day, seed })  -> the whole dive as one continuous line of bars (see planDive)
@@ -7446,16 +7458,36 @@ const Survey = (() => {
 
   function tierOf(level) { return level <= 0 ? 0 : level === 1 ? 1 : level <= 3 ? 2 : level === 4 ? 3 : 4; }
 
+  // Challenge: Deep Count 2's difficulty setting (st.settings.challenge; teacher, 2026-11-30: advanced students should
+  // reach the harder rhythms sooner). Nothing in the save changes, so switching back shows the real progress.
+  //   steady (default, and Deep Count 1): two new creatures open at a time; Logged after a 90% run (Mastery).
+  //   brisk: three open at a time; one 80% run of a creature counts as Logged; bars lean on the newest rhythms.
+  //   deep:  brisk, and every Shelf and Twilight creature counts as known (skipped), so dives start at Midnight.
+  const CHALLENGES = [
+    { id: 'steady', name: 'Steady', desc: 'One new rhythm at a time. Log each one before going deeper.' },
+    { id: 'brisk', name: 'Brisk', desc: 'New rhythms open faster, and the bars lean on the newest ones.' },
+    { id: 'deep', name: 'Deep end', desc: 'Start at Midnight: the first ten rhythms count as known.' },
+  ];
+  const SKIP_BELOW = 550;   // the top of Midnight
+  function challengeOf(st) { const c = st && st.settings && st.settings.challenge; return c === 'brisk' || c === 'deep' ? c : 'steady'; }
+
   function creatures(st) {
     const m = st.mastery || Mastery.blank();
+    const ch = challengeOf(st), openNew = ch === 'steady' ? 2 : 3;
     const all = list('creatures').map(c => {
       const level = Mastery.level(m, c.cell);
-      return Object.assign({}, c, { level, tier: tierOf(level), tierName: TIER_NAMES[tierOf(level)], open: false, newest: false });
+      let tier = tierOf(level), skipped = false;
+      if (tier < 2 && ch !== 'steady') {
+        const s = m.cells && m.cells[c.cell];
+        if (s && s.n >= 3 && s.best >= 0.8) tier = 2;
+        else if (ch === 'deep' && c.depth < SKIP_BELOW) { tier = 2; skipped = true; }
+      }
+      return Object.assign({}, c, { level, tier, tierName: TIER_NAMES[tier], open: false, newest: false, skipped });
     });
     let unlogged = 0;
     for (const c of all) {
       if (c.tier >= 2) { c.open = true; continue; }
-      if (unlogged < 2) { c.open = true; unlogged++; } else break;
+      if (unlogged < openNew) { c.open = true; unlogged++; } else break;
     }
     const firstNew = all.find(c => c.open && c.tier < 2);
     if (firstNew) firstNew.newest = true;
@@ -7480,13 +7512,17 @@ const Survey = (() => {
     const meter = '4/4';
     const ids = open.map(c => c.cell);
     const weights = Mastery.weights(st.mastery, ids, o.day || '1970-01-01', newest ? [newest.cell] : []);
+    const ch = challengeOf(st), fast = ch !== 'steady';
+    // skipped creatures (Deep end) are known, not new: keep them in the mix without crowding out the new rhythms
+    open.forEach(c => { if (c.skipped && weights[c.cell] > 0.6) weights[c.cell] = 0.6; });
+    const difficulty = fast ? 0.7 : undefined;
     const logged = open.filter(c => c.tier >= 2).map(c => c.cell);
     let warmPool = logged.length ? logged : ids.slice(0, 1);
     if (warmPool.every(isRest)) warmPool = warmPool.concat(['q']);
     const playable = id => !isRest(id);
     if (!ids.some(playable)) ids.push('q');
     const encounter = rng.pick(ENCOUNTERS);
-    const need = newest ? { [newest.cell]: 2 } : null;
+    const need = newest ? { [newest.cell]: fast ? 3 : 2 } : null;
     const defs = [
       // Warm-up = plain quarter notes: the pulse, and where Run learns the player's delay (a delay is only
       // unambiguous when notes are a whole beat apart). Never graded.
@@ -7502,7 +7538,7 @@ const Survey = (() => {
       if (i > 0) { breathers.push(bars.length); bars.push('R'); }
       let ex = null;
       for (let k = 0; k < 4 && !ex; k++) {
-        try { ex = Gen.exercise({ meter, bars: d.bars, pool: d.pool, seed: seed + ':' + d.id + ':' + k, flavor: d.flavor, require: d.require || undefined }); }
+        try { ex = Gen.exercise({ meter, bars: d.bars, pool: d.pool, seed: seed + ':' + d.id + ':' + k, flavor: d.flavor, require: d.require || undefined, difficulty: d.id === 'warm' || d.id === 'ascent' ? undefined : difficulty }); }
         catch (e) { if (d.require) d.require = null; else if (k === 3) throw e; }
       }
       ex.text.split('|').slice(1, -1).map(s => s.trim()).filter(Boolean).forEach(b => bars.push(b));
@@ -7715,7 +7751,7 @@ const Survey = (() => {
   }
 
   return {
-    TIER_NAMES, ZONES, LAMP, LAMP_NAMES, ENCOUNTERS, INSTRUMENT_ORDER,
+    TIER_NAMES, ZONES, LAMP, LAMP_NAMES, ENCOUNTERS, INSTRUMENT_ORDER, CHALLENGES, challengeOf,
     GRADES, blank, creatures, frontier, depth, zoneAt, planDive, lampTier, lampAfter, grade, barStamp, finish, diagnose, readStats, restIntervals,
     isRest, _restStats: restStats,
   };
@@ -8303,7 +8339,9 @@ const Media = (() => {
     ambience: 'sfx/ambience.m4a', divestart: 'sfx/divestart.m4a', pursuit: 'sfx/pursuit.m4a', eye: 'sfx/eye.m4a',
     fulllamp: 'sfx/fulllamp.m4a', typewriter: 'sfx/typewriter.m4a',
   };
-  const CREATURES = ['lanternfish', 'ghostshrimp', 'octotwins', 'belljelly', 'tophatray', 'barreleye', 'moonjelly', 'vampiresquid', 'commashrimp', 'fullstopkrill'];
+  const CREATURES = ['lanternfish', 'ghostshrimp', 'octotwins', 'belljelly', 'tophatray', 'barreleye', 'moonjelly', 'vampiresquid', 'commashrimp', 'fullstopkrill',
+    // Midnight and the Floor (src/05_deep_creatures.js, 2026-11-30)
+    'hammerhead', 'viperfish', 'salp', 'anglerfish', 'gulper', 'sedecipede', 'seahorse', 'seapig', 'tripodfish', 'snappingshrimp', 'trilobite'];
   const IMAGES = Object.assign({ title: 'art/title.jpg', bg_shelf: 'art/bg_shelf.jpg', bg_twilight: 'art/bg_twilight.jpg', keel: 'art/keel.jpg' },
     ...CREATURES.map(c => ({ ['c_' + c]: 'art/c_' + c + '.jpg' })));
   const buf = {}, imgs = {}, sprites = {}, waits = {}, failed = {};
@@ -8692,6 +8730,53 @@ const Ambience = (() => {
   function refresh() { if (g) g.gain.setTargetAtTime(want * (menu ? Music.levelGain : 1) * (Snd.levels.sfx / 0.9), g.context.currentTime, 0.1); }
   return { set, refresh };
 })();
+/*
+ * Deeper creatures (Deep Count 2 only; teacher, 2026-11-30: "not much increase in complexity", and a difficulty
+ * setting so advanced students reach harder rhythms sooner). Before this, the Sounding Line ended at stage 4
+ * (off-beat eighths) and Midnight and the Floor had music but no creatures. These continue the curriculum
+ * (design/GDD.md zones table, research-pedagogy.md stages): Midnight = stage 5 (dotted quarter, ties) and 6
+ * (syncopation); the Floor = stage 8 (sixteenths I), 9 (sixteenths II) and 10 (the triplet). Compound meter (stage 7)
+ * waits for 6/8 dives. Loaded after src/content/10_creatures.js, so they follow the first ten in curriculum order.
+ * Paintings: assets/art/c_<id>.jpg (Suno image-1, same prompt style as the first ten; Media.CREATURES lists them).
+ * Kept out of src/content so Deep Count 1 (dist/) never changes.
+ */
+Game.add('creatures', [
+  // ---------------------------------------------------------------- Midnight (550-1,100 fathoms)
+  { id: 'hammerhead', cell: 'qd_e', zone: 'midnight', depth: 600, kind: 'fish', glow: '#7FD8CE',
+    name: 'Dotted Hammerhead', latin: 'Sphyrna punctata', count: '1 (2) &',
+    note: 'A long head, then a flick of the tail. The dot stretches the first note to a beat and a half.' },
+  { id: 'viperfish', cell: 'e_qd', zone: 'midnight', depth: 690, kind: 'fish', glow: '#9F8CFF',
+    name: 'Viperfish', latin: 'Chauliodus contrarius', count: '1 & (2)',
+    note: 'Strikes on the beat, then holds the bite all the way through beat 2. Short, then long.' },
+  { id: 'salp', cell: 'qt_ee', zone: 'midnight', depth: 780, kind: 'jelly', glow: '#BFE8F0',
+    name: 'Chain Salp', latin: 'Salpa ligata', count: '1 (2) &',
+    note: 'Two bodies tied together make one sound. Tap once for the tied pair and keep counting.' },
+  { id: 'anglerfish', cell: 'eqe', zone: 'midnight', depth: 870, kind: 'fish', glow: '#E4F25C',
+    name: 'Off-Beat Angler', latin: 'Melanocetus syncopatus', count: '1 & (2) &',
+    note: 'Its lure dangles on the &, never on the beat. That is how it catches you. Syncopation.' },
+  { id: 'gulper', cell: 'qhq', zone: 'midnight', depth: 960, kind: 'fish', glow: '#FF8FA3',
+    name: 'Gulper Eel', latin: 'Eurypharynx medius', count: '1 2 (3) 4',
+    note: 'A small head, an enormous mouth in the middle, a small tail. The big note starts on beat 2.' },
+  // ---------------------------------------------------------------- The Floor (1,100-1,969 fathoms)
+  { id: 'sedecipede', cell: 'ssss', zone: 'floor', depth: 1150, kind: 'shrimp', glow: '#7FF0D8',
+    name: 'Sedecipede', latin: 'Isopoda sedecim', count: '1 e & a',
+    note: 'Sixteen legs, four to a beat, all moving at once. Count it: 1 e & a.' },
+  { id: 'seahorse', cell: 'ess', zone: 'floor', depth: 1280, kind: 'fish', glow: '#F2DA9C',
+    name: 'Galloping Seahorse', latin: 'Hippocampus galoppus', count: '1 & a',
+    note: 'One long stride, then two quick hoofbeats. Eighth, sixteenth, sixteenth: a gallop.' },
+  { id: 'seapig', cell: 'sse', zone: 'floor', depth: 1410, kind: 'shrimp', glow: '#FF8FA3',
+    name: 'Sea Pig', latin: 'Scotoplanes trotta', count: '1 e &',
+    note: 'Two quick steps and a long slide through the mud. Sixteenth, sixteenth, eighth.' },
+  { id: 'tripodfish', cell: 'eds', zone: 'floor', depth: 1550, kind: 'fish', glow: '#BFE8F0',
+    name: 'Tripod Fish', latin: 'Bathypterois punctatus', count: '1 (e &) a',
+    note: 'Stands on its stilts for most of the beat, then hops just before the next one. Long, short.' },
+  { id: 'snappingshrimp', cell: 'sed', zone: 'floor', depth: 1690, kind: 'shrimp', glow: '#FF5C7A',
+    name: 'Snapping Shrimp', latin: 'Alpheus praecox', count: '1 e (& a)',
+    note: 'Snaps first and asks questions later: a quick sixteenth, then a long dotted eighth. The loudest thing down here.' },
+  { id: 'trilobite', cell: 'trip', zone: 'floor', depth: 1850, kind: 'krill', glow: '#E4F25C',
+    name: 'Trilobite', latin: 'Trilobita tertius', count: '1 trip let',
+    note: 'Officially extinct. Nobody told it. Three even notes squeezed into one beat: a triplet.' },
+]);
 /*
  * Ocean (Deep Count 2): the water behind every screen. Painted backdrops (CSS layers, slow drift), light shafts,
  * three depths of marine snow, Keel swimming and bobbing on the beat, creatures (the painted specimens) that
@@ -9106,7 +9191,8 @@ Game.screen('line', {
   mount(root) {
     const st = Game.state;
     const all = Survey.creatures(st);
-    const depth = Survey.depth(st), zone = Survey.zoneAt(depth);
+    // the zone the next dive goes to (same rule as Survey.planDive: the newest creature on sonar can take you deeper)
+    const onSonar = all.find(c => c.newest), depth = Survey.depth(st), zone = Survey.zoneAt(Math.max(depth, onSonar ? onSonar.depth - 1 : 0));
     Ocean.scene(zone.id === 'shelf' ? 'shelf' : 'twilight'); Ocean.keel(true, { y: 0.3 }); Ocean.depth(zone.id === 'shelf' ? 0.25 : 0.6);
     Ocean.lamp(0); Ocean.danger(0); Ocean.eye(0); Ocean.beats(null);
     if (Snd.ctx) { Music.play('menu'); Ambience.set(0.12, { menu: true }); }
@@ -9126,6 +9212,15 @@ Game.screen('line', {
       U.el('div.g2-count', U.el('b', { text: logged + ' / ' + all.length }), U.el('span', { text: 'specimens logged' })),
       U.el('div.g2-actions', dive, U.el('button.btn2.ghost.small', { type: 'button', text: 'Tune the sonar', title: 'Optional: only if your taps seem to land in the wrong place', on: { click: () => Game.go('tuning', { then: 'line' }) } }), U.el('button.btn2.ghost.small', { type: 'button', text: '♪ Soundtrack', on: { click: () => Game.go('soundtrack') } }), tuned)));
 
+    // Challenge (teacher, 2026-11-30: a difficulty setting so advanced students reach harder rhythms sooner). Saved with
+    // the student's settings; the save itself never changes, so switching back shows the real progress (Survey.challengeOf).
+    const ch = Survey.challengeOf(st);
+    const chDesc = U.el('p.g2-ch-desc', { text: (Survey.CHALLENGES.find(x => x.id === ch) || {}).desc || '' });
+    const chBtns = Survey.CHALLENGES.map(x => U.el('button.g2-ch-btn', { type: 'button', text: x.name, attrs: { 'aria-pressed': String(x.id === ch) },
+      on: { click: () => { if (x.id === ch) return; Game.set('challenge', x.id); Game.go('line', {}, { replace: true }); Game.toast('Challenge: ' + x.name + '. ' + x.desc, { icon: '🧭', ms: 4000 }); } } }));
+    root.appendChild(U.el('section.g2-challenge', { attrs: { 'aria-label': 'Challenge' } },
+      U.el('span.g2-ch-label', { text: 'Challenge' }), U.el('div.g2-ch-group', { attrs: { role: 'group', 'aria-label': 'Challenge' } }, chBtns), chDesc));
+
     const stars = n => '★'.repeat(n) + '☆'.repeat(Math.max(0, 5 - n));
     for (const z of Survey.ZONES.filter(z => all.some(c => c.zone === z.id))) {
       const cs = all.filter(c => c.zone === z.id);
@@ -9142,7 +9237,7 @@ Game.screen('line', {
             U.el('h3', { text: state === 'uncharted' ? 'Uncharted' : state === 'rumored' ? c.name + '?' : c.name }),
             state === 'uncharted' ? U.el('div.g2-latin', { text: c.depth + ' fathoms' }) : U.el('div.g2-latin', { text: c.latin }),
             state === 'uncharted' ? null : U.el('div.g2-cell', { html: Engrave.cell(Gen.cell(c.cell).text, { space: 6 }) }, U.el('span', { text: c.count })),
-            U.el('div.g2-plate-foot', U.el('span.g2-tier', { text: state === 'uncharted' ? '—' : c.tierName }), c.tier >= 1 ? U.el('span.g2-stars', { text: stars(c.level) }) : null)),
+            U.el('div.g2-plate-foot', U.el('span.g2-tier', { text: state === 'uncharted' ? '—' : c.skipped ? 'Known' : c.tierName }), c.tier >= 1 ? U.el('span.g2-stars', { text: stars(c.level) }) : null)),
           c.newest ? U.el('span.g2-new', { text: 'on sonar' }) : null);
         if (state !== 'uncharted') plate.onclick = () => detail(c, state);
         grid.appendChild(plate);
@@ -9953,6 +10048,8 @@ Game.screen('report', {
     const id = Game.current && Game.current.id;
     document.body.dataset.screen = id || '';
     if (id === 'tuning') { Music.stop(0.6); Ambience.set(0); Ocean.keel(true, { y: 0.25 }); }   // tuning listens for clicks: no music
+    // leaving the Soundtrack drops the #soundtrack link, so a reload goes to the title as usual
+    if (id !== 'soundtrack' && /^#soundtrack$/i.test(location.hash)) { try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} }
   });
 
   Game.boot({
@@ -9962,7 +10059,8 @@ Game.screen('report', {
       state: Object.assign(Survey.blank(), { settings: {}, goods: 0 }),
       settings: { windows: 'normal', counts: null, menuMusic: 1 },
     },
-    start: 'title',
+    // a direct link to the Soundtrack (teacher, 2026-11-30: share the soundtrack outside the school): …/deep-count-2/#soundtrack
+    start: /^#soundtrack$/i.test(location.hash) ? 'soundtrack' : 'title',
   });
   MenuSound.mount();   // the menu music button (title, Field Guide, report)
 })();
