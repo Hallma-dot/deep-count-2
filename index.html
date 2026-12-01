@@ -8449,7 +8449,7 @@ const Bed = (() => {
 const Voice = (() => {
   // Each voice was recorded as one take; v2/tools/split.js found the lines (seconds, 60 ms padding each side).
   const SETS = {
-    pell: { radio: true, gain: 0.95, lines: [   // was 1.15 (teacher, 2026-11-30: "a little harsh"): less drive into the radio
+    pell: { radio: true, gain: 0.75, lines: [   // 1.15 → 0.95 → 0.75 (teacher, 2026-11-30: "a little harsh", then "still too loud")
       'Topside here! Water temperature: cold. Morale: mandatory!', 'Good morning, intern! Your lamp is on. Mostly!',
       'Topside! The cable is holding, which is wonderful!', 'Big sonar return! Probably fish! Possibly fish!',
       'A shoal! Read it before it reads you! Ha!', 'Contacts ahead! Count them out loud, inside your head!',
@@ -8486,7 +8486,7 @@ const Voice = (() => {
     const sh = c.createWaveShaper(); const k = 2.2, curve = new Float32Array(1024);
     for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; curve[i] = Math.tanh(k * x) / Math.tanh(k); }
     sh.curve = curve;
-    const post = c.createGain(); post.gain.value = 0.85;
+    const post = c.createGain(); post.gain.value = 0.55;   // 1 → 0.85 → 0.55 (teacher: his lines were still too loud)
     hp.connect(bp).connect(sh).connect(lp).connect(post).connect(MediaOut());
     radioChain = { ctx: c, input: hp };
     return hp;
@@ -8496,7 +8496,7 @@ const Voice = (() => {
     for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
     n.buffer = b;
     const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2400; f.Q.value = 0.7;
-    const g = c.createGain(); g.gain.value = 0.09;
+    const g = c.createGain(); g.gain.value = 0.06;   // was 0.09, quieter with his voice
     n.connect(f).connect(g).connect(MediaOut()); n.start(at);
   }
   function play(set, i, o) {
