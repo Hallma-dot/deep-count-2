@@ -474,6 +474,51 @@ body[data-screen="tuning"] .screen { display: flex; flex-direction: column; alig
 .g2-ch-btn:focus-visible { outline: 2px solid var(--phos); outline-offset: 2px; }
 .g2-ch-desc { flex: 1 1 220px; margin: 0; font-size: 14px; line-height: 1.4; color: var(--text-2); }
 @media (max-width: 480px) { .g2-ch-group { width: 100%; } .g2-ch-btn { flex: 1; padding: 8px 6px; } }
+
+/* ---------------------------------------------------------------- MEGA and ULTRA LAMP (2026-11-30, NEXT-UPGRADES item 4)
+   Past Full Lamp the scene, the tape's frame, the HUD, the playhead and the colour of notes you have READ change.
+   The paper and the unread ink never change (teacher: "Don't make reading more difficult"). */
+.oc-mega { position: absolute; inset: 0; opacity: var(--oc-mega, 0); mix-blend-mode: screen; pointer-events: none;
+  background: radial-gradient(ellipse 90% 55% at 50% 105%, rgba(255, 70, 200, .3), transparent 70%), radial-gradient(ellipse 50% 40% at 15% 25%, rgba(140, 110, 255, .22), transparent 70%),
+    radial-gradient(ellipse 45% 35% at 85% 35%, rgba(70, 240, 220, .16), transparent 70%); }
+.d2-screen.mega .d2-tape::before { background: linear-gradient(100deg, #FF5FD2, #A98BFF 40%, #5FF3E0 70%, #FF5FD2); }
+.d2-screen.mega .d2-tape::after { background: linear-gradient(280deg, #A98BFF, #FF5FD2 45%, #FFE9A6 75%, #A98BFF); }
+.d2-screen.mega .d2-tape { box-shadow: inset 0 0 0 1px rgba(170, 40, 140, .5), inset 0 0 0 6px rgba(252, 236, 246, .95), inset 0 0 0 7px rgba(200, 80, 180, .55), 0 20px 60px rgba(0, 0, 0, .5); }
+.d2-screen.mega .d2-playhead { background: linear-gradient(180deg, transparent, #ff5fd2 15%, #ffe3f6 50%, #ff5fd2 85%, transparent); box-shadow: 0 0 16px rgba(255, 95, 210, 1), 0 0 44px rgba(255, 95, 210, .5); }
+.d2-screen.mega .d2-playhead::after { background: linear-gradient(90deg, rgba(255, 95, 210, .3), transparent); }
+.d2-screen.mega .rg-svg .rg-note.is-read { color: #7a1663; filter: drop-shadow(0 0 3px rgba(255, 95, 210, 1)) drop-shadow(0 0 7px rgba(255, 95, 210, .7)); }
+.d2-screen.mega .rg-svg .rg-sustain, .d2-screen.mega .rg-svg .rg-sustain.is-held { fill: rgba(220, 70, 180, .45); }
+.d2-screen.mega .d2-sect b, .d2-screen.mega .d2-depth b { color: #ff9be6; text-shadow: 0 0 14px rgba(255, 95, 210, .7); }
+.d2-screen.mega .d2-hud { box-shadow: inset 0 0 0 1px rgba(255, 95, 210, .5), 0 0 30px rgba(255, 95, 210, .2); }
+.d2-screen.mega .d2-cap b { color: #ffc4f0; text-shadow: 0 0 40px rgba(255, 95, 210, .8), 0 4px 30px rgba(0, 0, 0, .8); }
+.d2-lamp.mega .d2-segs i.on { background: linear-gradient(90deg, #ff5fd2, #ffc4f0); box-shadow: 0 0 16px rgba(255, 95, 210, .95); animation: d2-mega 1.2s ease-in-out infinite; }
+@keyframes d2-mega { 50% { box-shadow: 0 0 26px rgba(255, 95, 210, 1); } }
+.d2-lamp.mega b { color: #ff9be6; text-shadow: 0 0 12px rgba(255, 95, 210, .8); }
+/* ULTRA: all the Choir's colours; notes you read turn deep indigo with a teal-and-pink glow */
+.d2-screen.ultra .d2-tape::before { background: linear-gradient(100deg, #FF5FD2, #FFE9A6 20%, #7FF0D8 40%, #A98BFF 60%, #FF9B6A 80%, #FF5FD2); inset: -14px; animation-duration: 2.2s; }
+.d2-screen.ultra .d2-tape::after { background: linear-gradient(280deg, #7FF0D8, #A98BFF 25%, #FF5FD2 50%, #FFE9A6 75%, #7FF0D8); inset: -14px; animation-duration: 2.2s; }
+.d2-screen.ultra .d2-tape { box-shadow: inset 0 0 0 1px rgba(120, 90, 30, .5), inset 0 0 0 6px rgba(255, 252, 240, .97), inset 0 0 0 7px rgba(230, 190, 90, .6), 0 20px 60px rgba(0, 0, 0, .5); }
+.d2-screen.ultra .d2-playhead { background: linear-gradient(180deg, transparent, #7ff0d8 12%, #ffffff 50%, #ff9be6 88%, transparent); box-shadow: 0 0 16px #fff, 0 0 30px rgba(127, 240, 216, .8), 0 0 54px rgba(255, 95, 210, .5); }
+.d2-screen.ultra .d2-playhead::after { background: linear-gradient(90deg, rgba(255, 233, 166, .35), rgba(127, 240, 216, .12) 50%, transparent); }
+.d2-screen.ultra .rg-svg .rg-note.is-read { color: #2f2a8f; filter: drop-shadow(0 0 3px rgba(127, 240, 216, 1)) drop-shadow(0 0 8px rgba(255, 95, 210, .75)); }
+.d2-screen.ultra .rg-svg .rg-sustain, .d2-screen.ultra .rg-svg .rg-sustain.is-held { fill: rgba(110, 90, 230, .4); }
+.d2-screen.ultra .d2-sect b, .d2-screen.ultra .d2-depth b { color: #fff4cf; text-shadow: 0 0 10px rgba(127, 240, 216, .9), 0 0 24px rgba(255, 95, 210, .6); }
+.d2-screen.ultra .d2-hud { box-shadow: inset 0 0 0 1px rgba(255, 233, 166, .6), 0 0 34px rgba(127, 240, 216, .25), 0 0 60px rgba(255, 95, 210, .15); }
+.d2-screen.ultra .d2-cap b { color: #fff; text-shadow: 0 0 20px rgba(127, 240, 216, .9), 0 0 50px rgba(255, 95, 210, .7), 0 4px 30px rgba(0, 0, 0, .8); }
+.d2-lamp.ultra .d2-segs i.on { animation: d2-ultra 1.4s ease-in-out infinite; animation-delay: calc(var(--i) * -.28s); }
+.d2-lamp.ultra .d2-segs i.on:nth-child(1) { background: #FF5FD2; color: #FF5FD2; } .d2-lamp.ultra .d2-segs i.on:nth-child(2) { background: #FFB36A; color: #FFB36A; }
+.d2-lamp.ultra .d2-segs i.on:nth-child(3) { background: #FFE9A6; color: #FFE9A6; } .d2-lamp.ultra .d2-segs i.on:nth-child(4) { background: #7FF0D8; color: #7FF0D8; }
+.d2-lamp.ultra .d2-segs i.on:nth-child(5) { background: #A98BFF; color: #A98BFF; }
+@keyframes d2-ultra { 0%, 100% { box-shadow: 0 0 8px currentColor; transform: none; } 50% { box-shadow: 0 0 22px currentColor, 0 0 4px #fff; transform: scaleY(1.3); } }
+.d2-lamp.ultra b { color: #fff4cf; text-shadow: 0 0 10px rgba(127, 240, 216, .9), 0 0 20px rgba(255, 95, 210, .6); }
+@media (prefers-reduced-motion: reduce) { .d2-lamp.mega .d2-segs i.on, .d2-lamp.ultra .d2-segs i.on { animation: none; } }
+/* report */
+.r2-tile.mega { background: linear-gradient(135deg, #1a0b24, #3a1c48); box-shadow: inset 0 0 0 1px rgba(255, 95, 210, .55), 0 0 24px rgba(255, 95, 210, .3); }
+.r2-tile.mega b { color: #ff9be6; text-shadow: 0 0 14px rgba(255, 95, 210, .7); } .r2-tile.mega span { color: #e6a8d8; }
+.r2-tile.ultra { background: linear-gradient(135deg, #0b1630, #2a1c50 50%, #3a1636); box-shadow: inset 0 0 0 1px rgba(255, 233, 166, .6), 0 0 18px rgba(127, 240, 216, .3), 0 0 36px rgba(255, 95, 210, .25); }
+.r2-tile.ultra b { color: #fff4cf; text-shadow: 0 0 10px rgba(127, 240, 216, .9), 0 0 22px rgba(255, 95, 210, .6); } .r2-tile.ultra span { color: #d8e4ff; }
+.r2-lampline.mega b { color: #7a1663; } .r2-lampline.ultra b { color: #2f2a8f; }
+.r2-first { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 6px; font: 700 11px var(--font-mono); letter-spacing: .14em; color: #fff; background: linear-gradient(90deg, #FF5FD2, #A98BFF, #3FE0C0); }
 /* Soundtrack screen: a sticky player (painting, count lamp, seek, controls) beside the track list; on phones the
    player is a compact bar stuck to the top while the list scrolls under it. */
 body[data-screen="soundtrack"] .oc-vignette { background: radial-gradient(ellipse 120% 90% at 50% 30%, transparent 30%, rgba(2, 3, 10, .82) 100%), rgba(2, 3, 10, .42); }
@@ -581,7 +626,7 @@ body[data-screen="line"] .screen.is-on, body[data-screen="report"] .screen.is-on
 </style></head><body data-screen="title">
 <div id="ocean" aria-hidden="true"></div><div id="app"></div>
 <script>
-window.DC_BUILD = 'Nov 30, 2026 8:28 PM';
+window.DC_BUILD = 'Nov 30, 2026 8:50 PM';
 /*
  * RT: the rhythm model ("rhythm theory").
  *
@@ -8345,6 +8390,7 @@ const Media = (() => {
     midnight: 'music/midnight.m4a', floor: 'music/floor.m4a', pursuit_shelf: 'music/pursuit_shelf.m4a', pursuit_twilight: 'music/pursuit_twilight.m4a',
     hush: 'music/hush.m4a', storm: 'music/storm.m4a', curious: 'music/curious.m4a', logged: 'sfx/logged.m4a', find: 'sfx/find.m4a',
     pell: 'voice/pell.mp3', keel: 'voice/keel.mp3', count: 'voice/count.mp3',
+    pell2: 'voice/pell2.mp3', keel2: 'voice/keel2.mp3', count2: 'voice/count2.mp3', megalamp: 'sfx/megalamp.m4a', ultralamp: 'sfx/ultralamp.m4a',
     ambience: 'sfx/ambience.m4a', divestart: 'sfx/divestart.m4a', pursuit: 'sfx/pursuit.m4a', eye: 'sfx/eye.m4a',
     fulllamp: 'sfx/fulllamp.m4a', typewriter: 'sfx/typewriter.m4a',
   };
@@ -8651,6 +8697,18 @@ const Voice = (() => {
     count: { gain: 0.78, lines: ['One.', 'Two.', 'Three.', 'Four.', 'And.', 'Dive.', 'Full lamp.', 'Survey complete.'],
       // count gain was 1.1 (teacher: all voices too loud): -3 dB
       seg: [[0.03, 0.61], [1.53, 2.09], [2.95, 3.51], [4.28, 4.91], [5.6, 6.22], [6.68, 7.33], [8.1, 8.93], [9.7, 10.96]] },
+    // Mega and Ultra Lamp (2026-11-30): same voices, flow O5Jz2K3DgEq8ZFXOINys, take b. Gains matched by loudness:
+    // the new Pell take is about 2 dB hotter than his first one, so it plays 2 dB lower.
+    count2: { count: true, gain: 0.78, lines: ['Mega lamp.', 'Ultra lamp.'], seg: [[0.01, 1.09], [2.55, 3.59]] },
+    pell2: { radio: true, gain: 0.52, lines: [
+      'Mega lamp! The whole canyon is lit up! Is that you? That is you!', 'Topside! Our instruments say mega! We did not know they said mega!',
+      'The jellies are rising! They only do that for good readers! I made that up! It is true now!',
+      'Ultra lamp! Something enormous is singing! Keep reading! Do not stop!', 'I can see you from up here! Through a mile of water! Ultra!',
+      'That is not a whale! That is a choir! It is made of notes! Read on!'],
+      seg: [[0, 5.45], [6.21, 11.38], [12.27, 18.48], [19.4, 25.15], [25.98, 30.78], [31.66, 37.08]] },
+    keel2: { gain: 0.84, lines: ['Mega. I will allow it.', 'The canyon lit up. I did not tell it to.',
+      'Ultra. I have run out of corrections. I will invent some.', 'The Choir came to listen. It does not come for everyone.'],
+      seg: [[0.08, 2.6], [3.64, 6.94], [7.88, 12.44], [13.47, 17.35]] },
   };
   const index = {};
   for (const [set, v] of Object.entries(SETS)) v.lines.forEach((l, i) => { index[l] = { set, i }; });
@@ -8680,13 +8738,14 @@ const Voice = (() => {
     if (!v || !b || !v.seg[i]) return 0;
     Snd.init();
     const c = Snd.ctx, [a, z] = v.seg[i], at = Math.max(c.currentTime + 0.02, o.at || 0);
-    if (o.interrupt !== false && last && set !== 'count') { try { last.stop(); } catch (e) {} }
+    const isCount = !!v.count || set === 'count';   // counting-engine lines never interrupt or duck anything
+    if (o.interrupt !== false && last && !isCount) { try { last.stop(); } catch (e) {} }
     const s = c.createBufferSource(); s.buffer = b;
     const g = c.createGain(); g.gain.value = v.gain * (o.gain || 1) * (Snd.levels.voice / 0.9);
     s.connect(g).connect(v.radio ? radio(c) : MediaOut());
     if (v.radio) squelch(c, at, 0.12);
     s.start(at + (v.radio ? 0.1 : 0), a, z - a);
-    if (set !== 'count') {
+    if (!isCount) {
       last = s;
       const dur = z - a + (v.radio ? 0.1 : 0);
       Music.duck(true); Bed.duck(true);
@@ -8704,7 +8763,8 @@ const Voice = (() => {
 
 // ------------------------------------------------------------------------------------------------ Sfx
 const Sfx = (() => {
-  const GAIN = { divestart: 0.55, pursuit: 0.9, eye: 0.8, fulllamp: 0.55, typewriter: 0.45, ambience: 0.3, logged: 0.7, find: 0.7 };
+  const GAIN = { divestart: 0.55, pursuit: 0.9, eye: 0.8, fulllamp: 0.55, typewriter: 0.45, ambience: 0.3, logged: 0.7, find: 0.7,
+    megalamp: 1.0, ultralamp: 0.55 };   // ElevenLabs sound effects (2026-11-30), levelled to the Full Lamp shimmer by loudness
   function play(name, o) {
     o = o || {};
     const b = Media.buffer(name); if (!b) return null;
@@ -8800,14 +8860,20 @@ Game.add('creatures', [
  *       plankton, light shafts turn gold, the backdrop blooms), your Residents (Logged creatures) come out as a glowing
  *       school that swims with you while it lasts, and Keel does a slow flourish with her eye lit. Losing it fades
  *       everything back gently. Reduced motion: no flourish, no twinkle.
+ *   Ocean.beyond(0|1|2)   past Full Lamp (teacher, 2026-11-30: "Mega, and perhaps Ultra beyond. Each achievement level
+ *       changes the look and feel"). 1 = MEGA LAMP: a bloom of bell jellies (magenta, violet, cyan) rises through the
+ *       water, each one jetting upward on the beat; the plankton breathe with the beat; every beat sends a faint ring out
+ *       from Keel; a violet glow comes up from the canyon floor. 2 = ULTRA LAMP adds the Choir: a whale made of glowing
+ *       notes that gathers out of the plankton and glides past, a wave of light running along its body on every beat,
+ *       and curtains of underwater aurora. Losing a level scatters it gently. None of it touches the notation.
  */
 const Ocean = (() => {
   'use strict';
   let host, cv, g, W = 0, H = 0, dpr = 1, raf = 0, t0 = 0, last = 0;
   let bgs = [], sceneId = '', depthV = 0.3, lampV = 0, lampT = 0, dangerV = 0, dangerT = 0, eyeV = 0, eyeT = 0, flashV = 0, flashC = '#E4F25C';
   let beatFn = null, keelOn = false, keelX = 0.7, keelY = 0.42, keelTo = 0.42, focus = 0.4;   // keelY glides to keelTo
-  let fullV = 0, fullT = 0, flourish = 1;
-  const snow = [], swim = [], rings = [], school = [];
+  let fullV = 0, fullT = 0, flourish = 1, beyondT = 0, megaV = 0, ultraV = 0, lastBeatI = null, choirX = 0.62, choirT = 0, scatterT = -1;
+  const snow = [], swim = [], rings = [], school = [], jellies = [], choir = [];
   const KEEL_EYE = [0.163, 0.471];   // where her eye is in the painting (found by its pale-green glint)
   const RM = () => U.reducedMotion();
 
@@ -8817,8 +8883,8 @@ const Ocean = (() => {
     bgs = [U.el('div.oc-bg'), U.el('div.oc-bg')];
     bgs.forEach(b => back.appendChild(b));
     cv = U.el('canvas.oc-canvas');
-    const vig = U.el('div.oc-vignette'), dng = U.el('div.oc-danger'), bloom = U.el('div.oc-bloom');
-    host.append(back, bloom, cv, vig, dng);
+    const vig = U.el('div.oc-vignette'), dng = U.el('div.oc-danger'), bloom = U.el('div.oc-bloom'), mega = U.el('div.oc-mega');
+    host.append(back, bloom, mega, cv, vig, dng);
     g = cv.getContext('2d');
     resize();
     window.addEventListener('resize', U.debounce(resize, 150));
@@ -8877,6 +8943,80 @@ const Ocean = (() => {
     fullT = on ? 1 : 0;
   }
   let schoolX = 1.35;
+
+  // ---------------------------------------------------------------- past Full Lamp
+  function beyond(k) {
+    k = Math.max(0, Math.min(2, k | 0));
+    if (k >= 1 && beyondT < 1) { if (jellies.length) jellies.forEach(j => { j.gone = false; }); else for (let i = 0; i < (RM() ? 6 : 11); i++) jellies.push(jelly(true)); }
+    if (k < 1) jellies.forEach(j => { j.gone = true; });
+    if (k >= 2 && beyondT < 2) formChoir();
+    if (k < 2 && beyondT >= 2) scatterT = 0;
+    beyondT = k;
+  }
+  const JELLY_TINTS = ['#FF5FD2', '#A98BFF', '#5FF3E0'];
+  const tinted = {};
+  function jellySprite(k) {   // the bell jelly painting, re-coloured (hue blend keeps its light and shade)
+    if (tinted[k]) return tinted[k];
+    const sp = Media.sprite('c_belljelly'); if (!sp) return null;
+    const c = document.createElement('canvas'); c.width = sp.width; c.height = sp.height;
+    const x = c.getContext('2d'); x.drawImage(sp, 0, 0);
+    x.globalCompositeOperation = 'hue'; x.fillStyle = JELLY_TINTS[k]; x.fillRect(0, 0, c.width, c.height);
+    x.globalCompositeOperation = 'saturation'; x.fillStyle = 'hsl(0,100%,50%)'; x.globalAlpha = 0.5; x.fillRect(0, 0, c.width, c.height);
+    x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in'; x.drawImage(sp, 0, 0);
+    return (tinted[k] = c);
+  }
+  // jellies start just below the window of ocean that is showing (focus) and rise through it
+  function jelly(first) {
+    const z = Math.random();
+    return { x: 0.04 + Math.random() * 0.92, y: focus + (first ? -0.1 + Math.random() * 0.5 : 0.28 + Math.random() * 0.25), z, s: 0.06 + z * 0.1,
+      v: 0.025 + z * 0.03, ph: Math.random() * 6, tint: Math.floor(Math.random() * 3), a: 0, gone: false };
+  }
+  // The Choir: a humpback-shaped whale (head left, it swims left) drawn in about 130 note glyphs.
+  // Local units: u along the body (-1 snout .. 1 fluke tips), v down (body is about 0.45 tall).
+  let choirShape = null;
+  function shapeOfChoir() {
+    if (choirShape) return choirShape;
+    const pts = [], add = (u, v, kind) => pts.push({ u, v, kind });
+    const top = u => -0.19 * Math.pow(Math.max(0, 1 - Math.pow((u + 0.12) / 0.9, 2)), 0.55), bot = u => 0.24 * Math.pow(Math.max(0, 1 - Math.pow((u + 0.18) / 0.95, 2)), 0.5);
+    for (let i = 0; i <= 46; i++) { const u = -0.98 + i * (1.72 / 46); add(u, top(u), i % 3 ? 2 : 1); add(u, bot(u), i % 3 ? 2 : 0); }
+    for (let i = 0; i <= 6; i++) { const k = i / 6; add(0.74 + k * 0.26, -0.02 - k * 0.24, 1); add(0.74 + k * 0.26, 0.02 + k * 0.24, 1); }   // flukes
+    for (let i = 0; i <= 3; i++) add(0.93 + i * 0.025, -0.26 + i * 0.09, 2), add(0.93 + i * 0.025, 0.26 - i * 0.09, 2);
+    for (let i = 0; i <= 9; i++) { const k = i / 9; add(-0.46 + k * 0.42, 0.14 + k * 0.33 + 0.04 * Math.sin(k * 3), i % 2 ? 0 : 1); }   // the long pectoral fin
+    for (let r = 0; r < 3; r++) for (let i = 0; i <= 8; i++) add(-0.9 + i * 0.075, 0.06 + r * 0.05 + i * 0.008, 2);   // throat grooves
+    for (let i = 0; i < 22; i++) { const u = -0.7 + Math.random() * 1.3, v = top(u) + (bot(u) - top(u)) * (0.2 + Math.random() * 0.6); add(u, v, 2); }
+    for (let i = 0; i <= 6; i++) add(-0.97 + i * 0.07, 0.02 + i * 0.012, 2);   // the jaw line
+    for (let i = 0; i <= 3; i++) add(0.28 + i * 0.05, -0.12 - (i === 1 || i === 2 ? 0.035 : 0.01), 1);   // the little dorsal fin
+    add(-0.68, -0.03, 3);   // the eye
+    choirShape = pts; choirShape.top = top; choirShape.bot = bot;
+    return choirShape;
+  }
+  const GLYPH_COLORS = ['#FFE9A6', '#7FF0D8', '#FF9BE6', '#BBA8FF'];
+  const glyphCache = {};
+  function glyph(kind, ci) {   // 0 quarter, 1 eighth, 2 notehead, 3 eye: white-hot core, coloured glow
+    const key = kind + ':' + ci; if (glyphCache[key]) return glyphCache[key];
+    const S = 9, c = document.createElement('canvas'); c.width = c.height = 64;
+    const x = c.getContext('2d'), col = GLYPH_COLORS[ci];
+    x.translate(26, 40); x.shadowColor = col; x.shadowBlur = 10; x.fillStyle = '#fffdf2'; x.strokeStyle = '#fffdf2'; x.lineWidth = 2;
+    const head = r => { x.beginPath(); x.ellipse(0, 0, S * 0.62 * r, S * 0.44 * r, -0.35, 0, 6.283); x.fill(); };
+    if (kind === 3) { head(1.3); x.fillStyle = col; x.beginPath(); x.arc(0, 0, S * 0.3, 0, 6.283); x.fill(); }
+    else {
+      head(1);
+      if (kind < 2) { x.beginPath(); x.moveTo(S * 0.55, -1); x.lineTo(S * 0.55, -S * 2.5); x.stroke(); }
+      if (kind === 1) { x.beginPath(); x.moveTo(S * 0.55, -S * 2.5); x.quadraticCurveTo(S * 1.5, -S * 1.8, S * 1.2, -S * 1.0); x.stroke(); }
+    }
+    x.shadowBlur = 0; x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.5; x.fillStyle = col;
+    const rg = x.createRadialGradient(0, 0, 0, 0, 0, 24); rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = rg; x.fillRect(-26, -40, 64, 64);
+    return (glyphCache[key] = c);
+  }
+  function formChoir() {
+    scatterT = -1; choirT = 0;
+    choirX = RM() ? 0.5 : 0.62;
+    choir.length = 0;
+    shapeOfChoir().forEach((p, i) => choir.push({ u: p.u, v: p.v, kind: p.kind, ci: p.kind === 3 ? 0 : i % 4,
+      sx: Math.random(), sy: focus + 0.1 + Math.random() * 0.6, d: Math.random() * 1.4, vx: 0, vy: 0, size: 0.8 + Math.random() * 0.5 }));
+  }
+
   function spawn(id, o) {
     o = o || {};
     if (swim.length > 5) swim.shift();
@@ -8897,6 +9037,11 @@ const Ocean = (() => {
     flashV = Math.max(0, flashV - dt * 3);
     fullV += (fullT - fullV) * Math.min(1, dt * (fullT > fullV ? 1.6 : 0.6));
     if (flourish < 1) flourish = Math.min(1, flourish + dt / 2.8);
+    megaV += ((beyondT >= 1 ? 1 : 0) - megaV) * Math.min(1, dt * (beyondT >= 1 ? 1.2 : 0.6));
+    ultraV += ((beyondT >= 2 ? 1 : 0) - ultraV) * Math.min(1, dt * (beyondT >= 2 ? 0.9 : 0.6));
+    const mv = megaV.toFixed(3), uv = ultraV.toFixed(3);
+    if (mv !== frame.mv) { frame.mv = mv; host.style.setProperty('--oc-mega', mv); }
+    if (uv !== frame.uv) { frame.uv = uv; host.style.setProperty('--oc-ultra', uv); }
     host.style.setProperty('--oc-full', fullV.toFixed(3));
     host.style.setProperty('--oc-lamp', (lampV / 4).toFixed(3));
     host.style.setProperty('--oc-danger', dangerV.toFixed(3));
@@ -8904,6 +9049,35 @@ const Ocean = (() => {
     g.clearRect(0, 0, W, H);
     const beat = beatFn ? beatFn() : null;
     const bt = beat == null ? t * 0.9 : beat;
+    const pulse = RM() ? 0 : Math.pow(Math.max(0, 1 - (((bt % 1) + 1) % 1) * 2.5), 2);   // 1 on each beat, gone by a third of the beat
+    // MEGA/ULTRA: every beat sends a faint ring out from Keel (or the middle of the water when she is off screen)
+    const bi = Math.floor(bt);
+    if (bi !== lastBeatI) {
+      lastBeatI = bi;
+      if (megaV > 0.3 && beatFn && !RM()) rings.push({ x: keelOn && keelX > 0.05 && keelX < 0.95 ? keelX : 0.5, y: keelY, r: 0.02, a: 0.4,
+        c: ultraV > 0.5 ? ['#FF9BE6', '#FFE9A6', '#7FF0D8', '#BBA8FF'][((bi % 4) + 4) % 4] : '#FF7AD9', s: 1.5 });
+      if (rings.length > 10) rings.shift();
+    }
+
+    // ULTRA: curtains of aurora hanging in the water, slowly changing colour
+    if (ultraV > 0.01) {
+      g.save(); g.globalCompositeOperation = 'lighter';
+      const N = 5, top0 = H * Math.max(0, focus - 0.4);
+      for (let i = 0; i < N; i++) {
+        const hue = (t * (RM() ? 0 : 10) + i * 72) % 360;
+        const cx = W * (i + 0.5) / N + (RM() ? 0 : Math.sin(t * 0.15 + i * 2.1) * W * 0.06), wid = W * 0.17;
+        const top = top0 + H * 0.04 * Math.sin(t * 0.3 + i), bot = top0 + H * (0.55 + 0.1 * Math.sin(t * 0.23 + i * 1.3));
+        const grd = g.createLinearGradient(0, top, 0, bot);
+        grd.addColorStop(0, 'hsla(' + hue + ',90%,70%,0)');
+        grd.addColorStop(0.3, 'hsla(' + hue + ',95%,66%,' + (0.15 * ultraV).toFixed(3) + ')');
+        grd.addColorStop(1, 'hsla(' + ((hue + 50) % 360) + ',90%,60%,0)');
+        g.fillStyle = grd; g.beginPath();
+        for (let k = 0; k <= 12; k++) { const y = top + (bot - top) * k / 12, x = cx - wid / 2 + Math.sin(k * 0.6 + t * 0.7 + i) * W * 0.03; if (k) g.lineTo(x, y); else g.moveTo(x, y); }
+        for (let k = 12; k >= 0; k--) { const y = top + (bot - top) * k / 12, x = cx + wid / 2 + Math.sin(k * 0.6 + t * 0.7 + i + 0.8) * W * 0.03; g.lineTo(x, y); }
+        g.closePath(); g.fill();
+      }
+      g.restore();
+    }
 
     // light shafts from above (fainter with depth, stronger with the Lamp)
     if (!RM()) {
@@ -8933,10 +9107,74 @@ const Ocean = (() => {
       }
     }
 
+    // ULTRA: the Choir, a whale made of notes. It gathers out of the plankton, glides left, and sings on the beat.
+    if (choir.length) {
+      choirT += dt;
+      if (scatterT >= 0) scatterT += dt;
+      if (scatterT < 0 && !RM()) { choirX -= dt * 0.008; if (choirX < -0.45) choirX = 1.45; }   // slow: it stays in view for most of a minute
+      const L = Math.min(W * 0.31, 440), cx = choirX * W, cy = (focus - 0.03) * H;   // the whole whale fits on screen when it forms
+      g.save(); g.globalCompositeOperation = 'lighter';
+      // its body: a faint glow in the whale's shape, so the notes read as one great animal
+      const formed = RM() ? 1 : Math.min(1, Math.max(0, (choirT - 1.2) / 2)), bodyA = formed * ultraV * (scatterT >= 0 ? Math.max(0, 1 - scatterT / 1.2) : 1);
+      if (bodyA > 0.01) {
+        const sh = shapeOfChoir(), wv = u => (RM() ? 0 : 0.035 * Math.sin(u * 3 - t * 1.1) * (u + 1) * 0.5);
+        const bg = g.createLinearGradient(0, cy - 0.25 * L, 0, cy + 0.3 * L);
+        bg.addColorStop(0, 'rgba(127,240,216,' + (0.16 * bodyA).toFixed(3) + ')'); bg.addColorStop(1, 'rgba(169,139,255,' + (0.12 * bodyA).toFixed(3) + ')');
+        g.fillStyle = bg; g.beginPath();
+        for (let i = 0; i <= 40; i++) { const u = -0.98 + i * (1.74 / 40); const x = cx + u * L, y = cy + (sh.top(u) + wv(u)) * L; if (i) g.lineTo(x, y); else g.moveTo(x, y); }
+        g.lineTo(cx + 1.0 * L, cy + (-0.27 + wv(1)) * L); g.lineTo(cx + 0.9 * L, cy + wv(0.9) * L); g.lineTo(cx + 1.0 * L, cy + (0.27 + wv(1)) * L);
+        for (let i = 40; i >= 0; i--) { const u = -0.98 + i * (1.74 / 40); g.lineTo(cx + u * L, cy + (sh.bot(u) + wv(u)) * L); }
+        g.closePath(); g.fill();
+      }
+      for (const n of choir) {
+        const p = RM() ? 1 : Math.max(0, Math.min(1, (choirT - n.d) / 1.8)), e = 1 - Math.pow(1 - p, 3);
+        const wav = RM() ? 0 : 0.035 * Math.sin(n.u * 3 - t * 1.1) * (n.u + 1) * 0.5;
+        let x = cx + n.u * L, y = cy + (n.v + wav) * L;
+        x = n.sx * W + (x - n.sx * W) * e; y = n.sy * H + (y - n.sy * H) * e;
+        let al = Math.min(1, p * 1.5);
+        if (scatterT >= 0) {
+          if (!n.vx && !n.vy) { const a = Math.random() * 6.283, sp = 30 + Math.random() * 90; n.vx = Math.cos(a) * sp; n.vy = Math.sin(a) * sp - 20; }
+          n.ox = (n.ox || 0) + n.vx * dt; n.oy = (n.oy || 0) + n.vy * dt; x += n.ox; y += n.oy;
+          al *= Math.max(0, 1 - scatterT / 1.6);
+        }
+        // a wave of light runs from head to tail on every beat: the Choir sings along
+        const ph = (((bt - (n.u + 1) * 0.45) % 1) + 1) % 1, sing = RM() ? 0.7 : 0.45 + 0.55 * Math.pow(Math.max(0, 1 - ph * 2.2), 2);
+        const gl = glyph(n.kind, n.ci), sz = 34 * n.size * Math.max(0.75, L / 440) * (n.kind === 3 ? 1.4 : 1) * (1 + 0.25 * (sing - 0.45));
+        g.globalAlpha = Math.min(1, al * ultraV * (0.55 + 0.6 * sing));
+        g.drawImage(gl, x - sz * 26 / 64 * 2, y - sz * 40 / 64 * 2, sz * 2, sz * 2);
+      }
+      g.restore();
+      if (scatterT > 1.7) { choir.length = 0; scatterT = -1; }
+    }
+
+    // MEGA: the jelly bloom. Bell jellies rise through the water, jetting upward on each beat (bells squeeze, then glide).
+    if (jellies.length) {
+      g.save();
+      for (let i = jellies.length - 1; i >= 0; i--) {
+        const j = jellies[i];
+        j.a = j.gone ? Math.max(0, j.a - dt * 0.7) : Math.min(1, j.a + dt * 0.6);
+        j.y -= j.v * dt * (RM() ? 0.3 : 0.35 + 2.2 * pulse);
+        if (j.y < -0.2) { if (j.gone) { jellies.splice(i, 1); continue; } Object.assign(j, jelly(false), { a: 0 }); }
+        if (j.gone && j.a <= 0) { jellies.splice(i, 1); continue; }
+        const sp = jellySprite(j.tint); if (!sp) continue;
+        const size = Math.min(W, H * 1.4) * j.s, x = (j.x + 0.015 * Math.sin(t * 0.5 + j.ph)) * W, y = j.y * H;
+        const sq = 1 - 0.1 * pulse, al = j.a * megaV * (0.35 + 0.55 * j.z);
+        g.globalCompositeOperation = 'lighter';
+        const rg = g.createRadialGradient(x, y - size * 0.2, 0, x, y - size * 0.2, size * 0.7);
+        rg.addColorStop(0, hexA(JELLY_TINTS[j.tint], 0.35 * al)); rg.addColorStop(1, hexA(JELLY_TINTS[j.tint], 0));
+        g.fillStyle = rg; g.fillRect(x - size, y - size, size * 2, size * 2);
+        g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.min(1, al * 1.15);
+        g.drawImage(sp, x - size * (2 - sq) / 2, y - size * sq / 2, size * (2 - sq), size * sq);
+        g.globalAlpha = 1;
+      }
+      g.restore();
+    }
+
     // marine snow
     // marine snow; at FULL LAMP it becomes glowing plankton (phosphor and teal, with soft halos)
     g.save();
-    const glowing = fullV > 0.02;
+    const glowing = fullV > 0.02 || megaV > 0.02;
+    const MEGA_C = [[255, 95, 210], [169, 139, 255], [95, 243, 224], [228, 242, 92]];
     if (glowing) g.globalCompositeOperation = 'lighter';
     snow.forEach((f, i) => {
       f.y += f.vy * dt * (1 + lampV * 0.15); f.x += (f.vx + 0.004 * Math.sin(t * 0.5 + f.ph)) * dt;
@@ -8945,10 +9183,11 @@ const Ocean = (() => {
       const tw = RM() ? 1 : 0.65 + 0.35 * Math.sin(t * (1.3 + fullV * 2.2) + f.ph);
       const a = (0.18 + f.z * 0.5) * tw, x = f.x * W, y = f.y * H;
       if (glowing) {
-        const c = i % 3 === 0 ? [127, 240, 216] : [228, 242, 92], k = fullV;
+        const c = megaV > 0.5 ? MEGA_C[i % 4] : i % 3 === 0 ? [127, 240, 216] : [228, 242, 92], k = Math.max(fullV, megaV);
+        const fr = f.r * (1 + 0.6 * megaV * pulse * f.z);   // MEGA: the plankton breathe with the beat
         const col = (m, al) => 'rgba(' + Math.round(220 + (c[0] - 220) * k * m) + ',' + Math.round(230 + (c[1] - 230) * k * m) + ',' + Math.round(255 + (c[2] - 255) * k * m) + ',' + al.toFixed(3) + ')';
-        g.fillStyle = col(1, a * 0.22 * k); g.beginPath(); g.arc(x, y, f.r * (2.5 + 2.5 * k), 0, 6.283); g.fill();
-        g.fillStyle = col(1, Math.min(1, a * (1 + 0.8 * k))); g.beginPath(); g.arc(x, y, f.r * (1 + 0.4 * k), 0, 6.283); g.fill();
+        g.fillStyle = col(1, a * 0.22 * k); g.beginPath(); g.arc(x, y, fr * (2.5 + 2.5 * k), 0, 6.283); g.fill();
+        g.fillStyle = col(1, Math.min(1, a * (1 + 0.8 * k))); g.beginPath(); g.arc(x, y, fr * (1 + 0.4 * k), 0, 6.283); g.fill();
       } else {
         g.fillStyle = 'rgba(220,230,255,' + a.toFixed(3) + ')';
         g.beginPath(); g.arc(x, y, f.r, 0, 6.283); g.fill();
@@ -9072,8 +9311,8 @@ const Ocean = (() => {
     const n = parseInt(hex.slice(1), 16);
     return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + Math.max(0, Math.min(1, a)).toFixed(3) + ')';
   }
-  function reset() { swim.length = 0; rings.length = 0; dangerT = 0; eyeT = 0; lampT = 0; beatFn = null; full(false); }
-  return { mount, scene, depth, lamp, beats, keel, spawn, ping, danger, eye, flash, focusY, full, reset };
+  function reset() { swim.length = 0; rings.length = 0; dangerT = 0; eyeT = 0; lampT = 0; beatFn = null; full(false); beyond(0); }
+  return { mount, scene, depth, lamp, beats, keel, spawn, ping, danger, eye, flash, focusY, full, beyond, reset };
 })();
 /*
  * Menu music control (teacher, 2026-11-30: "an in-game volume/mute control. We don't want students to accidentally
@@ -9583,6 +9822,20 @@ Game.screen('dive', {
     let pursuitClean = 0, hushStrays = 0, pursuitSfx = null;
     let partOpen = false, partNext = 0, partTimer = 0;
     let fullBars = 0, fullRun = 0, fullBest = 0, maxCombo = 0;
+    // Past Full Lamp (teacher, 2026-11-30: "A level past Full Lamp: Mega, and perhaps Ultra beyond. Each achievement level
+    // changes the look and feel. Don't make reading more difficult."). MEGA LAMP lights after 6 bars held at Full Lamp,
+    // ULTRA LAMP after 12. A slip still dims one level (Ultra → Mega → Full Lamp → Flood). A perfect Shelf dive reaches Ultra
+    // around the end of Pursuit; deeper zones (more notes per bar) light Full Lamp sooner, so Ultra lasts longer there.
+    const MEGA_BARS = 6, ULTRA_BARS = 12;
+    const TIER_NAMES = Survey.LAMP_NAMES.concat(['MEGA LAMP', 'ULTRA LAMP']);
+    let megaBars = 0, ultraBars = 0, bestTier = 0, tierSaid = null;
+    const cheered = {};   // Topside cheers each new level once per dive
+    const PELL_TIER = {
+      mega: ['Mega lamp! The whole canyon is lit up! Is that you? That is you!', 'Topside! Our instruments say mega! We did not know they said mega!',
+        'The jellies are rising! They only do that for good readers! I made that up! It is true now!'],
+      ultra: ['Ultra lamp! Something enormous is singing! Keep reading! Do not stop!', 'I can see you from up here! Through a mile of water! Ultra!',
+        'That is not a whale! That is a choir! It is made of notes! Read on!'],
+    };
     // Residents for Full Lamp: the creatures this student has Logged (or, before any are, the ones in this dive)
     const residents = (() => {
       const all = Survey.creatures(st), logged = all.filter(c => c.tier >= 2);
@@ -9603,24 +9856,53 @@ Game.screen('dive', {
       clearTimeout(caption.h); caption.h = setTimeout(() => cap.classList.remove('on'), ms || 2200);
     }
 
+    const tierFor = n => { const t = Survey.lampTier(n); return t < 4 ? t : fullRun >= ULTRA_BARS ? 6 : fullRun >= MEGA_BARS ? 5 : 4; };
+    const lampLabel = () => tier < 4 ? TIER_NAMES[tier] : TIER_NAMES[tier] + ' · ' + (tier === 6 ? fullRun - ULTRA_BARS + 1
+      : tier === 5 ? (fullRun - MEGA_BARS + 1) + ' / ' + (ULTRA_BARS - MEGA_BARS) : fullRun + ' / ' + MEGA_BARS);   // bars held, and how far to the next level
     function setLamp(n) {
-      const t = Survey.lampTier(n);
       combo = n; if (n > maxCombo) maxCombo = n;
+      setTier(tierFor(n));
+    }
+    // a slip (missed note, extra tap, let go too soon): one level down, to the bottom of the level below
+    function dim() {
+      if (tier === 6) { fullRun = MEGA_BARS; combo = Survey.LAMP[4]; setTier(5); }
+      else if (tier === 5) { fullRun = 0; combo = Survey.LAMP[4]; setTier(4); }
+      else { setLamp(Survey.lampAfter(combo)); return; }
+      lampName.textContent = lampLabel();
+    }
+    function setTier(t) {
       if (t === tier) return;
       const up = t > tier;
       tier = t;
-      segs.forEach((d, i) => d.classList.toggle('on', i <= tier));
-      lampEl.classList.toggle('full', tier === 4);
-      lampName.textContent = Survey.LAMP_NAMES[tier];
-      Ocean.lamp(tier);
-      root.classList.toggle('full', tier === 4);
-      Ocean.full(tier === 4, { residents });
+      if (tier > bestTier) bestTier = tier;
+      segs.forEach((d, i) => d.classList.toggle('on', i <= Math.min(4, tier)));
+      lampEl.classList.toggle('full', tier >= 4); lampEl.classList.toggle('mega', tier >= 5); lampEl.classList.toggle('ultra', tier === 6);
+      lampName.textContent = TIER_NAMES[tier];
+      Ocean.lamp(Math.min(4, tier));
+      root.classList.toggle('full', tier >= 4); root.classList.toggle('mega', tier >= 5); root.classList.toggle('ultra', tier === 6);
+      Ocean.full(tier >= 4, { residents });
+      Ocean.beyond(Math.max(0, tier - 4));
       if (tier < 4) fullRun = 0;
-      const b = band(); if (b) b.setIntensity(tier);
+      const b = band(); if (b) b.setIntensity(Math.min(4, tier));
       if (up && tier === 4) {
         caption('FULL LAMP', residents.length ? 'The canyon lights up. Your Residents come out to swim.' : 'The canyon lights up', 2600);
         if (Media.ready('fulllamp')) { Sfx.play('fulllamp'); Voice.count(6, Snd.now() + 0.6); } else Groove.sting('lampfull', 0);
         Ocean.flash('#E4F25C');
+      }
+      if (up && tier === 5) {
+        caption('MEGA LAMP', 'The jellies rise to hear you', 2800);
+        if (!Sfx.play('megalamp')) Groove.sting('lampfull', 0);
+        Voice.say('Mega lamp.', { at: Snd.now() + 0.7, interrupt: false });
+        Ocean.flash('#FF7AD9');
+        if (!cheered.mega && tierSaid !== 'ultra') tierSaid = 'mega';   // Topside reacts in the next breather
+      }
+      if (up && tier === 6) {
+        caption('ULTRA LAMP', 'The Choir has come to listen', 3200);
+        if (!Sfx.play('ultralamp')) Groove.sting('lampfull', 0);
+        Voice.say('Ultra lamp.', { at: Snd.now() + 1.2, interrupt: false });
+        Ocean.flash('#FFFFFF');
+        if (!cheered.ultra) tierSaid = 'ultra';
+        if (pursuit && cur && cur.s === pursuit) { Ocean.danger(0); if (pursuitSfx) { pursuitSfx.stop(2.5); pursuitSfx = null; } }   // the Choir sings the shadow away
       }
     }
     segs[0].classList.add('on');
@@ -9696,10 +9978,14 @@ Game.screen('dive', {
       const newest = plan.newest && Game.list('creatures').find(c => c.id === plan.newest);
       // Topside talks in the breather (the whole-bar rest that opens every section after the first)
       const talk = i > 0;
-      if (s.id === 'shoal' && newest) { say('TOPSIDE', Lines.pick('pell.newcomer'), talk); caption('New contact', newest.tier ? newest.name : newest.name + '?', 3000); }
+      // Mega/Ultra reached: Topside reacts in this breather, unless it opens an encounter (its line teaches something)
+      const cheer = talk && PELL_TIER[tierSaid] && !s.encounter ? PELL_TIER[tierSaid] : null;
+      const desc = s.id === 'pursuit' && tier === 6 ? 'Nothing follows you while the Choir sings.' : s.desc;
+      if (cheer) { say('TOPSIDE', cheer[Math.floor(Math.random() * cheer.length)], true); cheered[tierSaid] = true; if (tierSaid === 'ultra') cheered.mega = true; tierSaid = null; caption(s.name, desc, 2600); }
+      else if (s.id === 'shoal' && newest) { say('TOPSIDE', Lines.pick('pell.newcomer'), talk); caption('New contact', newest.tier ? newest.name : newest.name + '?', 3000); }
       else if (s.encounter) { say('TOPSIDE', Lines.pick('pell.' + s.id), talk); caption(s.name, s.desc, 3200); }
-      else { say('TOPSIDE', Lines.pick('pell.' + s.id), talk); if (i > 0) caption(s.name, s.desc, 2600); }
-      if (s.id === 'pursuit') { Ocean.danger(0.35); pursuitSfx = Sfx.play('pursuit', { gain: 0.9 }); }
+      else { say('TOPSIDE', Lines.pick('pell.' + s.id), talk); if (i > 0) caption(s.name, desc, 2600); }
+      if (s.id === 'pursuit' && tier < 6) { Ocean.danger(0.35); pursuitSfx = Sfx.play('pursuit', { gain: 0.9 }); }   // at Ultra the Choir keeps it away
       else if (i > 0 && plan.sections[i - 1].id === 'pursuit') { Ocean.danger(0); if (pursuitSfx) { pursuitSfx.stop(1.5); pursuitSfx = null; } }
       if (s !== hush) Ocean.eye(0);
     }
@@ -9716,7 +10002,13 @@ Game.screen('dive', {
 
     function finalizeBar(b) {
       const t = bars[b], stamp = Survey.barStamp(t);
-      if (tier === 4) { fullBars++; fullRun++; fullBest = Math.max(fullBest, fullRun); lampName.textContent = 'FULL LAMP · ' + fullRun; }
+      if (tier >= 4) {
+        fullBars++; fullRun++; fullBest = Math.max(fullBest, fullRun);
+        if (tier >= 5) megaBars++;
+        if (tier === 6) ultraBars++;
+        setTier(tierFor(combo));   // held long enough: Mega, then Ultra
+        lampName.textContent = lampLabel();
+      }
       stampEl.hidden = false;
       stampEl.textContent = stamp;
       stampEl.className = 'd2-stamp in ' + (stamp === 'LOGGED' || stamp === 'HELD' ? 'ink' : stamp === 'SMUDGED' ? 'sepia' : 'red');
@@ -9724,11 +10016,19 @@ Game.screen('dive', {
       if (pursuit && b >= pursuit.bar0 && b < pursuit.bar0 + pursuit.bars) {
         if (stamp === 'LOGGED') pursuitClean++;
         const into = b - pursuit.bar0 + 1;
-        Ocean.danger(0.35 + (0.64 * into - 0.88 * pursuitClean) / pursuit.bars);   // scaled to the section length
+        if (tier < 6) Ocean.danger(0.35 + (0.64 * into - 0.88 * pursuitClean) / pursuit.bars);   // scaled to the section length
         if (b === pursuit.bar0 + pursuit.bars - 1) say('TOPSIDE', pursuitClean >= pursuit.bars - 2 ? 'It lost interest! You read it right off your tail!' : 'It got close! Very close! Anyway!', true);
       }
       if (hush && b === hush.bar0 + hush.bars - 1) say('TOPSIDE', hushStrays ? 'It woke up a little! It is fine! Probably!' : 'It slept through the whole thing! Wonderful!', true);
       depthNum.textContent = String(Math.round(zone.from + (zone.to - zone.from) * 0.6 * (b + 1) / plan.bars));
+    }
+
+    // the report's lamp numbers; the best level ever reached is kept in the save (first Mega / first Ultra is celebrated)
+    function lampReport() {
+      const before = st.lampBest || 0, first = bestTier >= 5 && bestTier > before;
+      if (bestTier > before) st.lampBest = bestTier;
+      if (bestTier >= 5) { st['lamp' + bestTier] = (st['lamp' + bestTier] || 0) + 1; Game.save(); }   // lamp5 = Mega dives, lamp6 = Ultra dives
+      return { fullBars, fullBest, maxCombo, need: Survey.LAMP[4], megaBars, ultraBars, bestTier, first, megaAt: MEGA_BARS, ultraAt: ULTRA_BARS };
     }
 
     // ---------------------------------------------------------------- start
@@ -9773,7 +10073,7 @@ Game.screen('dive', {
           if (cur && note && note.page === cur.i && note.local != null) { const el = cur.layout.noteEl(note.local, 0); if (el) el.classList.add('is-miss'); }
           const b = band(); if (b) b.muffle(0.5);
           partOpen = false;
-          setLamp(Survey.lampAfter(combo));
+          dim();
         },
         onRelease(r) {
           if (!hold || r.note !== hold.note) return;
@@ -9783,7 +10083,7 @@ Game.screen('dive', {
             if (el) { el.classList.remove('is-read'); el.classList.add('is-short'); }
             const b = bars[hold.note.bar]; if (b) b.short++;
             const pad = partPads.get(hold.note); if (pad) { try { pad.stop(); } catch (e) {} }
-            setLamp(Survey.lampAfter(combo));
+            dim();
           } else hold.rect.setAttribute('width', Math.max(0, hold.x1 - hold.x0));
           hold = null;
         },
@@ -9797,7 +10097,7 @@ Game.screen('dive', {
             hushStrays++; Ocean.eye(Math.min(1, hushStrays * 0.3));
             if (hushStrays === 1) Sfx.play('eye', { fadeAfter: 4 });
           }
-          setLamp(Survey.lampAfter(combo));
+          dim();
         },
       },
     });
@@ -9886,7 +10186,7 @@ Game.screen('dive', {
       }
       Voice.count(7);
       caption('Survey complete', out.grade, 1500);
-      setTimeout(() => Game.go('report', { res, plan, out, strays, bars, lamp: { fullBars, fullBest, maxCombo, need: Survey.LAMP[4] } }, { replace: true }), 1300);
+      setTimeout(() => Game.go('report', { res, plan, out, strays, bars, lamp: lampReport() }, { replace: true }), 1300);
     });
 
     }
@@ -9919,7 +10219,7 @@ Game.screen('dive', {
       if (pursuitSfx) pursuitSfx.stop(0.5);
       try { Input.detach(); } catch (e) {}
       U.wake(false);
-      Ocean.beats(null); Ocean.danger(0); Ocean.eye(0); Ocean.lamp(0); Ocean.full(false);
+      Ocean.beats(null); Ocean.danger(0); Ocean.eye(0); Ocean.lamp(0); Ocean.full(false); Ocean.beyond(0);
     };
   },
 });
@@ -9941,10 +10241,16 @@ Game.screen('report', {
     root.classList.add('r2-screen');
     Ocean.lamp(g === 'FAIR COPY' ? 3 : g === 'LOGGED' ? 2 : 0); Ocean.keel(true, { y: 0.22 });
     const timers = [], later = (ms, fn) => timers.push(setTimeout(fn, ms));
+    if (lamp.bestTier >= 5) later(700, () => Ocean.beyond(lamp.bestTier - 4));   // a victory lap: the jellies (and the Choir) swim behind the report
     later(1600, () => { Music.play('menu', { fadeIn: 3 }); Ambience.set(0.1, { menu: true }); });
 
     let verdict = Lines.pick('keel.' + g), good = false;
-    if (g === 'FAIR COPY' && (st.goods || 0) < 12 && Math.random() < 0.3) {
+    // Mega/Ultra dives get one of Keel's rarer lines (only on a good grade: a Mega that ended in SMUDGED gets the honest one)
+    const KEEL_TIER = { 5: ['Mega. I will allow it.', 'The canyon lit up. I did not tell it to.'],
+      6: ['Ultra. I have run out of corrections. I will invent some.', 'The Choir came to listen. It does not come for everyone.'] };
+    const tierLines = KEEL_TIER[lamp.bestTier];
+    if (tierLines && (g === 'FAIR COPY' || g === 'LOGGED')) verdict = tierLines[Math.floor(Math.random() * tierLines.length)];
+    else if (g === 'FAIR COPY' && (st.goods || 0) < 12 && Math.random() < 0.3) {
       st.goods = (st.goods || 0) + 1; verdict = Lines.pick('keel.good'); good = true; Game.save();
     }
     const tone = g === 'FAIR COPY' || g === 'LOGGED' ? 'ink' : g === 'SMUDGED' ? 'sepia' : 'red';
@@ -9968,11 +10274,22 @@ Game.screen('report', {
       s.rests ? tile(s.restsHeld, s.rests, 'rests held') : null,
       s.longNotes ? tile(s.longHeld, s.longNotes, 'long notes held') : null,
       tile(s.extra, null, s.extra === 1 ? 'extra tap' : 'extra taps', s.extra ? 'warn' : ''),
-      lamp.fullBars ? tile(lamp.fullBars, null, lamp.fullBars === 1 ? 'bar at Full Lamp' : 'bars at Full Lamp', 'full') : null));
+      lamp.fullBars ? tile(lamp.fullBars, null, lamp.fullBars === 1 ? 'bar at Full Lamp' : 'bars at Full Lamp', 'full') : null,
+      lamp.megaBars ? tile(lamp.megaBars, null, lamp.megaBars === 1 ? 'bar at Mega Lamp' : 'bars at Mega Lamp', 'mega') : null,
+      lamp.ultraBars ? tile(lamp.ultraBars, null, lamp.ultraBars === 1 ? 'bar at Ultra Lamp' : 'bars at Ultra Lamp', 'ultra') : null));
     if (!lamp.fullBars && lamp.maxCombo) sheet.appendChild(U.el('div.r2-lampline', U.el('b', { text: 'Longest run: ' + lamp.maxCombo + ' notes in a row. ' }),
       'Full Lamp lights at ' + lamp.need + ': the canyon glows and your Residents come out to swim.'));
-    else if (lamp.fullBars) sheet.appendChild(U.el('div.r2-lampline.full', U.el('b', { text: 'Full Lamp held ' + lamp.fullBars + (lamp.fullBars === 1 ? ' bar' : ' bars') + '. ' }),
-      'Longest run: ' + lamp.maxCombo + ' notes in a row' + (lamp.fullBest > 1 && lamp.fullBest < lamp.fullBars ? ', best Full Lamp streak ' + lamp.fullBest + ' bars.' : '.')));
+    else if (lamp.fullBars) {
+      // Past Full Lamp: name the best level, celebrate a first, and tease the next one (without naming Ultra before Mega)
+      const best = lamp.bestTier || 4, first = lamp.first ? U.el('span.r2-first', { text: best === 6 ? 'FIRST ULTRA' : 'FIRST MEGA' }) : null;
+      const streak = lamp.fullBest > 1 && lamp.fullBest < lamp.fullBars ? ', best Full Lamp streak ' + lamp.fullBest + ' bars' : '';
+      const next = best === 6 ? ' The Choir came to listen.'
+        : best === 5 ? ' Ultra Lamp lights after ' + (lamp.ultraAt || 12) + ' bars in a row at Full Lamp.'
+        : ' Hold Full Lamp for ' + (lamp.megaAt || 6) + ' bars in a row and something else wakes up.';
+      sheet.appendChild(U.el('div.r2-lampline.' + (best === 6 ? 'ultra' : best === 5 ? 'mega' : 'full'), first,
+        U.el('b', { text: (best === 6 ? 'ULTRA LAMP. ' : best === 5 ? 'MEGA LAMP. ' : '') + 'Full Lamp held ' + lamp.fullBars + (lamp.fullBars === 1 ? ' bar' : ' bars') + '. ' }),
+        'Longest run: ' + lamp.maxCombo + ' notes in a row' + streak + '.' + next));
+    }
 
     (out.diagnosis || []).forEach((d, i) => sheet.appendChild(U.el('div.r2-note' + (d.code === 'clean' ? '.good' : ''),
       i === 0 && d.code !== 'clean' ? U.el('b', { text: 'Look at: ' }) : null, d.text)));
@@ -10062,7 +10379,7 @@ Game.screen('report', {
     const onKey = e => { if ((e.code === 'Space' || e.key === 'Enter') && document.activeElement === document.body) { e.preventDefault(); again.click(); } };
     document.addEventListener('keydown', onKey);
     setTimeout(() => again.focus({ preventScroll: true }), 60);
-    return () => { root.classList.remove('r2-screen'); timers.forEach(clearTimeout); document.removeEventListener('keydown', onKey); if (stopCompare) stopCompare(); stopHear(); Music.duck(false); };
+    return () => { Ocean.beyond(0); root.classList.remove('r2-screen'); timers.forEach(clearTimeout); document.removeEventListener('keydown', onKey); if (stopCompare) stopCompare(); stopHear(); Music.duck(false); };
   },
 });
 /*
