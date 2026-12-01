@@ -657,6 +657,17 @@ body[data-screen="dive"] canvas, body[data-screen="shallows"] canvas { touch-act
    screens also says `manipulation` (which iOS always honors: no double-tap zoom). Where `none` works it still wins. */
 body[data-screen="dive"] *, body[data-screen="shallows"] * { touch-action: manipulation; }
 body[data-screen="dive"] .d2-screen, body[data-screen="shallows"] .d2-screen { touch-action: none; }
+
+/* Hold reminder (2026-12-01): pops up on the top edge of the tape, above the notation, never over it */
+.d2-holdtip { position: absolute; left: 50%; top: 0; z-index: 4; display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(560px, calc(100% - 24px));
+  padding: 9px 18px; border-radius: 14px; background: rgba(8, 12, 28, .94); box-shadow: inset 0 0 0 1.5px rgba(228, 242, 92, .7), 0 0 26px rgba(228, 242, 92, .25), 0 10px 30px rgba(0, 0, 0, .55);
+  pointer-events: none; opacity: 0; transform: translate(-50%, -80%) scale(.96); transition: opacity .3s, transform .35s cubic-bezier(.2, .9, .2, 1.2); }
+.d2-holdtip.on { opacity: 1; transform: translate(-50%, calc(-100% - 8px)); }
+.d2-holdtip i { font-style: normal; font-size: 28px; line-height: 1; }
+.d2-holdtip b { display: block; font: 700 18px/1.1 var(--font-display); color: var(--phos, #E4F25C); letter-spacing: .03em; text-transform: uppercase; }
+.d2-holdtip span { display: block; margin-top: 3px; font: 13px/1.35 var(--font-mono); color: #dfe6f5; }
+@media (max-width: 640px) { .d2-holdtip { padding: 7px 12px; gap: 9px; } .d2-holdtip i { font-size: 22px; } .d2-holdtip b { font-size: 15px; } .d2-holdtip span { font-size: 11.5px; } }
+@media (prefers-reduced-motion: reduce) { .d2-holdtip { transition: opacity .3s; } }
 /* Soundtrack screen: a sticky player (painting, count lamp, seek, controls) beside the track list; on phones the
    player is a compact bar stuck to the top while the list scrolls under it. */
 body[data-screen="soundtrack"] .oc-vignette { background: radial-gradient(ellipse 120% 90% at 50% 30%, transparent 30%, rgba(2, 3, 10, .82) 100%), rgba(2, 3, 10, .42); }
@@ -764,7 +775,7 @@ body[data-screen="line"] .screen.is-on, body[data-screen="report"] .screen.is-on
 </style></head><body data-screen="title">
 <div id="ocean" aria-hidden="true"></div><div id="app"></div>
 <script>
-window.DC_BUILD = 'Dec 1, 2026 11:30 AM';
+window.DC_BUILD = 'Dec 1, 2026 11:42 AM';
 /*
  * RT: the rhythm model ("rhythm theory").
  *
@@ -8535,7 +8546,7 @@ const Media = (() => {
     midnight: 'music/midnight.m4a', floor: 'music/floor.m4a', pursuit_shelf: 'music/pursuit_shelf.m4a', pursuit_twilight: 'music/pursuit_twilight.m4a',
     hush: 'music/hush.m4a', storm: 'music/storm.m4a', curious: 'music/curious.m4a', logged: 'sfx/logged.m4a', find: 'sfx/find.m4a',
     pell: 'voice/pell.mp3', keel: 'voice/keel.mp3', count: 'voice/count.mp3',
-    pell2: 'voice/pell2.mp3', keel2: 'voice/keel2.mp3', count2: 'voice/count2.mp3', megalamp: 'sfx/megalamp.m4a', ultralamp: 'sfx/ultralamp.m4a',
+    pell2: 'voice/pell2.mp3', keel2: 'voice/keel2.mp3', count2: 'voice/count2.mp3', count3: 'voice/count3.mp3', megalamp: 'sfx/megalamp.m4a', ultralamp: 'sfx/ultralamp.m4a',
     // the rarity radio (2026-11-30): more Pell and Keel, four unlockable voices, and sounds for the sightings
     pell3: 'voice/pell3.mp3', pell4: 'voice/pell4.mp3', pell5: 'voice/pell5.mp3', pell6: 'voice/pell6.mp3', pell7: 'voice/pell7.mp3', keel3: 'voice/keel3.mp3', keel4: 'voice/keel4.mp3',
     wren: 'voice/wren.m4a', lux: 'voice/lux.m4a', sphere: 'voice/sphere.mp3', choir: 'voice/choir.mp3',
@@ -8606,7 +8617,7 @@ const Media = (() => {
     started = true;
     // the count-in and the voices of the first screens first, then the menu music, effects and the other voices;
     // the dive songs only when a screen asks for its zone (Bed.prepare)
-    need(['count', 'menu', 'title', 'pell', 'keel', 'divestart', 'ambience', 'fulllamp', 'logged', 'find', 'pursuit', 'eye', 'typewriter']);
+    need(['count', 'count2', 'count3', 'menu', 'title', 'pell', 'keel', 'divestart', 'ambience', 'fulllamp', 'logged', 'find', 'pursuit', 'eye', 'typewriter']);
     need(Object.keys(AUDIO).filter(id => !isSong(id)));
     for (const id of Object.keys(IMAGES)) {
       const im = new Image();
@@ -8911,6 +8922,9 @@ const Voice = (() => {
     // Mega and Ultra Lamp (2026-11-30): same voices, flow O5Jz2K3DgEq8ZFXOINys, take b. Gains matched by loudness:
     // the new Pell take is about 2 dB hotter than his first one, so it plays 2 dB lower.
     count2: { count: true, gain: 0.78, lines: ['Mega lamp.', 'Ultra lamp.'], seg: [[0.01, 1.09], [2.55, 3.59]] },
+    // Hold reminders (teacher, 2026-12-01): Counting Engine ("Retro Robot" ZEcx3Wdpj4EvM8PltzHY), same flow, node
+    // 1y9FRsKRT66Vbimy0v2S, take a. 1.8 dB hotter than count2 by loudness, so 1.8 dB lower.
+    count3: { count: true, gain: 0.63, lines: ['Hold the quarter notes!', 'Hold it all the way.'], seg: [[0.04, 1.37], [2.39, 3.84]] },
     pell2: { radio: true, gain: 0.46, lines: [   // 0.52 → 0.46 after measuring speech loudness the same way as the rest
       'Mega lamp! The whole canyon is lit up! Is that you? That is you!', 'Topside! Our instruments say mega! We did not know they said mega!',
       'The jellies are rising! They only do that for good readers! I made that up! It is true now!',
@@ -11479,7 +11493,14 @@ Game.screen('dive', {
     const holdBeatsAt = () => 480 / beatTicks;   // a quarter note's length in beats: 1 in 4/4, 2/3 of a dotted-quarter beat in 6/8 and 12/8
     const hintText = () => 'Read ahead · tap anywhere, or Space / F / J · hold quarter notes and longer (dots and ties too) · Esc ends the dive';
     const hintEl = U.el('div.d2-hint', { text: hintText(holdBeatsAt(track ? track.bpm : plan.bpm)) });
-    const tape = U.el('div.d2-tape', U.el('div.d2-tape-meta', U.el('span', { text: plan.title }), barNo), page);
+    // Hold reminder (teacher, 2026-12-01, after class testing: a student scored 0 because nobody told them to hold): "If a
+    // player regularly misses the holds in the warm-up please add a pop-up text reminder to press-and-hold values
+    // quarter-note and longer", "also a quick vocal cue like 'hold the quarter notes!'". It pops up on the top edge of the
+    // tape (where the eyes are) and never covers the notation. See holdReminder() and onRelease.
+    const holdTitle = U.el('b', { text: 'Press and HOLD' });
+    const holdTip = U.el('div.d2-holdtip', { attrs: { role: 'status', 'aria-live': 'polite' } }, U.el('i', { text: '✋' }),
+      U.el('div', holdTitle, U.el('span', { text: 'Quarter notes and longer, dotted and tied ones too: keep pressing until the note ends.' })));
+    const tape = U.el('div.d2-tape', U.el('div.d2-tape-meta', U.el('span', { text: plan.title }), barNo), page, holdTip);
     const hud = U.el('header.d2-hud', U.el('div.d2-sect', U.el('small', { text: 'Section' }), sectName), lampEl,
         U.el('div.d2-depth', U.el('small', { text: 'Depth' }), depthNum, U.el('span', { text: 'fm' })), quit);
     stage.appendChild(sightEl);
@@ -11503,6 +11524,17 @@ Game.screen('dive', {
     // ULTRA LAMP after 12. A slip still dims one level (Ultra → Mega → Full Lamp → Flood). A perfect Shelf dive reaches Ultra
     // around the end of Pursuit; deeper zones (more notes per bar) light Full Lamp sooner, so Ultra lasts longer there.
     const MEGA_BARS = 6, ULTRA_BARS = 12;
+    // hold reminders: 2 holds let go too soon in the warm-up -> the pop-up + "Hold the quarter notes!"; if 3 more are let
+    // go too soon later in the dive, once more ("Hold it all the way."). At most two per dive, so it never nags.
+    const warm = plan.sections[0] && plan.sections[0].id === 'warm' ? plan.sections[0] : null;
+    let warmShort = 0, laterShort = 0, holdTips = 0;
+    function holdReminder(again) {
+      holdTips++;
+      holdTitle.textContent = again ? 'Keep holding' : 'Press and HOLD';
+      holdTip.classList.remove('on'); void holdTip.offsetWidth; holdTip.classList.add('on');
+      clearTimeout(holdReminder.h); holdReminder.h = setTimeout(() => holdTip.classList.remove('on'), 6000);
+      Voice.say(again ? 'Hold it all the way.' : 'Hold the quarter notes!', { interrupt: false });
+    }
     const TIER_NAMES = Survey.LAMP_NAMES.concat(['MEGA LAMP', 'ULTRA LAMP']);
     let megaBars = 0, ultraBars = 0, bestTier = 0, tierSaid = null;
     const cheered = {};   // Topside cheers each new level once per dive
@@ -11795,6 +11827,8 @@ Game.screen('dive', {
             const el = cur && hold.note.local != null ? cur.layout.noteEl(hold.note.local, 0) : null;
             if (el) { el.classList.remove('is-read'); el.classList.add('is-short'); }
             const b = bars[hold.note.bar]; if (b) b.short++;
+            if (warm && hold.note.bar < warm.bar0 + warm.bars) { if (++warmShort === 2 && !holdTips) holdReminder(false); }
+            else if (holdTips === 1 && ++laterShort === 3) holdReminder(true);
             const pad = partPads.get(hold.note); if (pad) { try { pad.stop(); } catch (e) {} }
             dim();
           } else hold.rect.setAttribute('width', Math.max(0, hold.x1 - hold.x0));
