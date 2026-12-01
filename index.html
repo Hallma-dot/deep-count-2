@@ -8327,7 +8327,9 @@ const Bed = (() => {
     // pursuit_twilight: was 0.5965, heard half a beat early (beat 1 on the "and" of 4); bass entrances 6.72 s, 23.06 s.
     pursuit_twilight: { beat: 0.81696, first: 0.18802, loopFrom: 2, loopTo: 10, key: 43, gain: 0.9 },
     hush: { beat: 0.8218, first: 0.214, loopFrom: 2, loopTo: 10, key: 43, gain: 1.05 },
-    storm: { beat: 0.82174, first: 0.592, loopFrom: 2, loopTo: 10, key: 43, gain: 0.9 },
+    // storm: the teacher hears it at 146 BPM (each game beat = two storm beats). Was 0.592: "beat 1 as shown is beat 2 as
+    // heard", so beat 1 moved one 146-beat earlier; the big bass drop at 13.33 s is now beat 1 of game bar 4.
+    storm: { beat: 0.82174, first: 0.18113, loopFrom: 2, loopTo: 10, key: 43, gain: 0.9 },
     curious: { beat: 0.81869, first: 0.0095, loopFrom: 2, loopTo: 10, key: 43, gain: 0.95 },
   };
   const ZONE_TRACK = { shelf: 'shelf', twilight: 'twilight', midnight: 'midnight', floor: 'floor' };
