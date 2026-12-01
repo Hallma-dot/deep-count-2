@@ -568,6 +568,83 @@ body[data-screen="tuning"] .screen { display: flex; flex-direction: column; alig
 .g2-tunecall b { display: block; font: 600 18px var(--font-display); color: #f3dc9a; margin-bottom: 4px; } .g2-tunecall span { font-size: 14px; color: var(--text-2); }
 .g2-tunecall:not(.phone) { background: linear-gradient(135deg, rgba(127, 240, 216, .12), rgba(10, 14, 32, .7)); box-shadow: inset 0 0 0 1px rgba(127, 240, 216, .45); }
 .g2-tunecall:not(.phone) b { color: #bff5e8; }
+/* the Shallows (practice mode): the sunlit backdrop stays bright, edges barely darkened */
+body[data-screen="practice"] .oc-back, body[data-screen="shallows"] .oc-back { filter: brightness(1) saturate(1.06); }
+body[data-screen="practice"] .oc-vignette, body[data-screen="shallows"] .oc-vignette { opacity: .35; }
+
+/* ---------------------------------------------------------------- practice mode: the Shallows (2026-11-30) */
+.t2-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.g2-practice { background: linear-gradient(135deg, rgba(255, 226, 154, .22), rgba(127, 240, 216, .12)) !important; box-shadow: inset 0 0 0 1px rgba(255, 226, 154, .55) !important; color: #fff3cf !important; }
+.pr-screen .g2-glass, .pr-screen .g2-head { background: rgba(6, 36, 48, .62); box-shadow: inset 0 0 0 1px rgba(200, 245, 235, .28), 0 16px 50px rgba(0, 30, 40, .35); }
+.pr-head { grid-template-columns: auto 1fr auto !important; }
+.pr-skipper { width: 92px; height: 92px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px rgba(247, 200, 115, .7), 0 0 30px rgba(247, 200, 115, .35); background: #000; }
+.pr-skipper img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.25); }
+.pr-title small { font: 11px var(--font-mono); letter-spacing: .2em; text-transform: uppercase; color: #bff5e8; }
+.pr-title h1 { margin: 2px 0 4px; font: 700 clamp(30px, 5vw, 46px)/1 var(--font-display); color: #fff8e6; text-shadow: 0 2px 20px rgba(0, 40, 50, .6); }
+.pr-title span { font-size: 14px; color: #d7efe9; }
+.pr-sand { display: flex; flex-direction: column; align-items: flex-end; } .pr-sand b { font: 700 32px var(--font-mono); color: #ffe29a; text-shadow: 0 0 16px rgba(255, 226, 154, .5); }
+.pr-sand span { font: 11px var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: #d7efe9; } .pr-sand small { font-size: 12px; color: #a9d6cc; }
+.pr-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.pr-fams { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; margin-top: 8px; }
+.pr-fam { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 8px 10px 10px; border: 0; border-radius: 14px; cursor: pointer; text-align: left; color: #f2fbf8;
+  background: rgba(2, 20, 28, .55); box-shadow: inset 0 0 0 1px rgba(200, 245, 235, .18); transition: box-shadow .2s, transform .2s, background .2s; }
+.pr-fam:hover { transform: translateY(-2px); }
+.pr-fam.on { background: linear-gradient(160deg, color-mix(in srgb, var(--glow) 28%, rgba(2, 20, 28, .7)), rgba(2, 20, 28, .7)); box-shadow: inset 0 0 0 2px var(--glow), 0 0 22px color-mix(in srgb, var(--glow) 40%, transparent); }
+.pr-fam.part { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--glow) 55%, transparent); }
+.pr-fam.on::after { content: '✓'; position: absolute; top: 8px; right: 10px; font: 700 16px var(--font-mono); color: var(--glow); }
+.pr-fam-art { height: 70px; display: grid; place-items: center; } .pr-fam-art img { max-height: 70px; max-width: 100%; object-fit: contain; mix-blend-mode: screen; }
+.pr-fam b { font: 600 15px var(--font-display); }
+.pr-fam-cells { display: flex; gap: 6px; flex-wrap: wrap; min-height: 26px; background: rgba(247, 240, 226, .92); border-radius: 8px; padding: 2px 6px; color: #1a1408; }
+.pr-fam-cells svg { height: 24px; width: auto; }
+.pr-fam-foot { display: flex; justify-content: space-between; font: 11px var(--font-mono); color: #a9d6cc; }
+.pr-finebox { margin-top: 10px; } .pr-finebox summary { cursor: pointer; font: 600 14px var(--font-mono); color: #bff5e8; }
+.pr-fine { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.pr-fine-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .pr-fine-name { width: 100%; font: 11px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: #a9d6cc; }
+.pr-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 8px; border: 0; border-radius: 10px; cursor: pointer; background: rgba(247, 240, 226, .5); color: #1a1408; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .1); opacity: .6; }
+.pr-cell svg { height: 26px; width: auto; } .pr-cell small { font-size: 10px; max-width: 120px; text-align: center; line-height: 1.15; }
+.pr-cell.on { opacity: 1; background: #f7f0e2; box-shadow: inset 0 0 0 2px #2bb39a, 0 0 12px rgba(127, 240, 216, .5); }
+.pr-opts, .pr-more { display: flex; flex-direction: column; gap: 14px; }
+.pr-more summary { display: flex; align-items: baseline; gap: 12px; cursor: pointer; list-style: none; } .pr-more summary h2 { margin: 0; font: 600 22px var(--font-display); }
+.pr-more summary span { font: 12px var(--font-mono); color: var(--muted); } .pr-more[open] summary { margin-bottom: 6px; }
+.pr-more summary::before { content: '▸'; color: #bff5e8; } .pr-more[open] summary::before { content: '▾'; }
+.pr-opt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; } .pr-opt .g2-ch-label { min-width: 92px; }
+.pr-note { width: 100%; font-size: 12px; color: var(--muted); padding-left: 104px; }
+.g2-ch-group.wrap { flex-wrap: wrap; }
+.pr-tempo { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 260px; } .pr-tempo input[type=range] { flex: 1; min-width: 140px; accent-color: #ffe29a; }
+.pr-bpm { font: 700 20px var(--font-mono); color: #ffe29a; }
+.pr-check { display: flex; gap: 10px; align-items: center; font-size: 14px; color: var(--text-2); cursor: pointer; } .pr-check input { width: 18px; height: 18px; accent-color: #2bb39a; }
+.pr-checks { display: flex; flex-direction: column; gap: 8px; }
+.pr-go { display: flex; justify-content: center; padding-top: 4px; } .pr-go .btn2 small { display: block; font-size: 12px; opacity: .8; }
+.pr-pool { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.pr-res { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 14px; border-radius: 14px; background: rgba(2, 20, 28, .55); box-shadow: inset 0 0 0 1px rgba(200, 245, 235, .14); overflow: hidden; }
+.pr-res-art { height: 64px; display: grid; place-items: center; } .pr-res-art img { max-height: 64px; max-width: 100%; object-fit: contain; mix-blend-mode: screen; }
+.pr-res.lv0 .pr-res-art img { filter: brightness(0) drop-shadow(0 0 1px rgba(200, 245, 235, .6)); opacity: .55; }
+.pr-res.lv3, .pr-res.lv4 { box-shadow: inset 0 0 0 1px var(--glow), 0 0 18px color-mix(in srgb, var(--glow) 30%, transparent); }
+.pr-res b { font: 600 14px var(--font-display); color: #fff8e6; } .pr-res span { font: 11px var(--font-mono); color: var(--glow); } .pr-res small { font-size: 11px; color: #a9d6cc; }
+.pr-res i { position: absolute; left: 0; bottom: 0; height: 3px; width: calc(var(--p) * 100%); background: var(--glow); box-shadow: 0 0 8px var(--glow); }
+/* the practice run */
+.sh-screen .d2-hud { background: rgba(6, 36, 48, .55); }
+.sh-sun .d2-segs i.on { background: linear-gradient(90deg, #ffd27a, #fff3c4); box-shadow: 0 0 12px rgba(255, 210, 122, .8); }
+.sh-sun b { color: #fff0c4; }
+.sh-screen.golden .d2-tape::before { background: linear-gradient(100deg, #FFD27A, #FFF3C4 40%, #7FF0D8 70%, #FFD27A); opacity: .75; animation: d2-aurora 3.2s ease-in-out infinite alternate; }
+.sh-screen.golden .rg-svg .rg-note.is-read { color: #8a5a00; filter: drop-shadow(0 0 3px rgba(255, 210, 122, 1)); }
+.sh-sand b { color: #ffe29a !important; text-shadow: 0 0 12px rgba(255, 226, 154, .5) !important; }
+.sh-done { align-items: stretch !important; padding: max(18px, var(--safe-t)) 14px 40px !important; overflow: auto; }
+.sh-sheet { max-width: 900px; }
+.sh-verdict .r2-keel img { object-fit: cover; transform: scale(1.3); }
+.r2-tile.sand b { color: #b07800; }
+.sh-fams { display: flex; flex-direction: column; gap: 8px; }
+.sh-fam { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: center; padding: 8px 12px; border-radius: 12px; background: rgba(122, 90, 38, .07); box-shadow: inset 0 0 0 1px rgba(122, 90, 38, .18); }
+.sh-fam img { width: 64px; height: 48px; object-fit: contain; background: #0b1420; border-radius: 8px; }
+.sh-fam b { font: 600 16px var(--font-display); color: var(--ink-dark); } .sh-fam small { font: 12px var(--font-mono); color: var(--sepia); }
+.sh-bar { height: 8px; border-radius: 4px; background: rgba(122, 90, 38, .15); margin: 4px 0; overflow: hidden; } .sh-bar i { display: block; height: 100%; width: calc(var(--p) * 100%); background: linear-gradient(90deg, #2bb39a, #7ff0d8); }
+.sh-lv { display: flex; flex-direction: column; align-items: flex-end; font: 12px var(--font-mono); color: var(--sepia); } .sh-lv span { color: var(--ink-dark); font-weight: 700; }
+.sh-lv em { font-style: normal; font-weight: 700; font-size: 10px; letter-spacing: .14em; padding: 1px 6px; border-radius: 5px; color: #fff; background: linear-gradient(90deg, #ffb347, #2bb39a); }
+.sh-actions { flex-wrap: wrap; gap: 10px; justify-content: center; }
+@media (max-width: 720px) { .pr-head { grid-template-columns: auto 1fr !important; } .pr-sand { grid-column: 1 / -1; flex-direction: row; gap: 8px; align-items: baseline; } .pr-skipper { width: 64px; height: 64px; }
+  .pr-note { padding-left: 0; } .pr-fams { grid-template-columns: repeat(2, 1fr); } .sh-fam { grid-template-columns: 48px 1fr; } .sh-lv { grid-column: 2; align-items: flex-start; } }
+.pr-fam-art, .pr-res-art { background: radial-gradient(ellipse at 50% 60%, #0d1a22, #000 75%); border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(200, 245, 235, .12); }
+.pr-fam-art img, .pr-res-art img { mix-blend-mode: normal; }
 /* Soundtrack screen: a sticky player (painting, count lamp, seek, controls) beside the track list; on phones the
    player is a compact bar stuck to the top while the list scrolls under it. */
 body[data-screen="soundtrack"] .oc-vignette { background: radial-gradient(ellipse 120% 90% at 50% 30%, transparent 30%, rgba(2, 3, 10, .82) 100%), rgba(2, 3, 10, .42); }
@@ -675,7 +752,7 @@ body[data-screen="line"] .screen.is-on, body[data-screen="report"] .screen.is-on
 </style></head><body data-screen="title">
 <div id="ocean" aria-hidden="true"></div><div id="app"></div>
 <script>
-window.DC_BUILD = 'Nov 30, 2026 9:37 PM';
+window.DC_BUILD = 'Nov 30, 2026 10:00 PM';
 /*
  * RT: the rhythm model ("rhythm theory").
  *
@@ -8443,6 +8520,7 @@ const Media = (() => {
     // the rarity radio (2026-11-30): more Pell and Keel, four unlockable voices, and sounds for the sightings
     pell3: 'voice/pell3.mp3', pell4: 'voice/pell4.mp3', pell5: 'voice/pell5.mp3', pell6: 'voice/pell6.mp3', keel3: 'voice/keel3.mp3', keel4: 'voice/keel4.mp3',
     wren: 'voice/wren.m4a', lux: 'voice/lux.m4a', sphere: 'voice/sphere.mp3', choir: 'voice/choir.mp3',
+    skipper: 'voice/skipper.mp3', skipper2: 'voice/skipper2.mp3',   // practice mode's coach
     ev_milky: 'sfx/ev_milky.m4a', ev_sub: 'sfx/ev_sub.m4a', ev_duck: 'sfx/ev_duck.m4a', ev_tentacle: 'sfx/ev_tentacle.m4a', ev_snore: 'sfx/ev_snore.m4a',
     ev_lightning: 'sfx/ev_lightning.m4a', ev_chime: 'sfx/ev_chime.m4a', ev_wink: 'sfx/ev_wink.m4a',
     ambience: 'sfx/ambience.m4a', divestart: 'sfx/divestart.m4a', pursuit: 'sfx/pursuit.m4a', eye: 'sfx/eye.m4a',
@@ -8451,7 +8529,10 @@ const Media = (() => {
   const CREATURES = ['lanternfish', 'ghostshrimp', 'octotwins', 'belljelly', 'tophatray', 'barreleye', 'moonjelly', 'vampiresquid', 'commashrimp', 'fullstopkrill',
     // Midnight and the Floor (src/05_deep_creatures.js, 2026-11-30)
     'hammerhead', 'viperfish', 'salp', 'anglerfish', 'gulper', 'sedecipede', 'seahorse', 'seapig', 'tripodfish', 'snappingshrimp', 'trilobite'];
-  const IMAGES = Object.assign({ title: 'art/title.jpg', bg_shelf: 'art/bg_shelf.jpg', bg_twilight: 'art/bg_twilight.jpg', keel: 'art/keel.jpg' },
+  // practice mode (the Shallows, 2026-11-30): its backdrop, Skipper the otter and the tide pool creatures (one per rhythm family)
+  const PRACTICE_ART = ['skipper', 'p_seastar', 'p_garibaldi', 'p_seal', 'p_hermit', 'p_leopard', 'p_otters', 'p_nudibranch', 'p_urchin', 'p_sandcrab', 'p_anemone', 'p_batray', 'p_sealion', 'p_anchovy'];
+  const IMAGES = Object.assign({ title: 'art/title.jpg', bg_shelf: 'art/bg_shelf.jpg', bg_twilight: 'art/bg_twilight.jpg', keel: 'art/keel.jpg', bg_shallows: 'art/bg_shallows.jpg' },
+    ...PRACTICE_ART.map(c => ({ [c]: 'art/' + c + '.jpg' })),
     ...CREATURES.map(c => ({ ['c_' + c]: 'art/c_' + c + '.jpg' })));
   const buf = {}, imgs = {}, sprites = {}, waits = {}, failed = {};
   let started = false;
@@ -8993,6 +9074,8 @@ const Radio = (() => {
       unlock: st => (st.lampBest || 0) >= 5 || Survey.depth(st) >= 550, hint: 'Light a Mega Lamp, or reach Midnight.' },
     { id: 'choir', name: 'The Choir', role: 'A whale made of notes', tag: 'THE CHOIR', color: '#7FF0D8', w: 0.22,
       unlock: st => (st.lampBest || 0) >= 6, hint: 'Light the Ultra Lamp.' },
+    // practice mode only (the Shallows): never on the dive radio
+    { id: 'skipper', name: 'Skipper', role: 'Sea otter · Tide Pool Practice Station', tag: 'SKIPPER', color: '#F7C873', w: 1, practice: true },
   ];
   const castOf = id => CAST.find(c => c.id === id);
   // The first lines (src/content/20_lines.js, recorded in Voice.SETS pell/keel/pell2/keel2) join as the common pool.
@@ -9070,7 +9153,7 @@ const Radio = (() => {
     r.unlocked = r.unlocked || []; r.intro = r.intro || []; r.enc = r.enc || {};
     return r;
   }
-  const available = st => CAST.filter(c => !c.unlock || radio(st).unlocked.indexOf(c.id) >= 0).map(c => c.id);
+  const available = st => CAST.filter(c => !c.practice && (!c.unlock || radio(st).unlocked.indexOf(c.id) >= 0)).map(c => c.id);
   function unlock(st) {
     const r = radio(st), out = [];
     CAST.forEach(c => { if (c.unlock && r.unlocked.indexOf(c.id) < 0 && c.unlock(st)) { r.unlocked.push(c.id); r.intro.push(c.id); out.push(c); } });
@@ -9301,6 +9384,48 @@ Voice.addSets({
       "You read us into being. Thank you."],
     seg: [[0.11, 3.94], [4.89, 9.13], [10.03, 13.2], [14.15, 18.91], [19.8, 24.18], [25.1, 27.77], [28.69, 33.04], [33.97, 36.84]],
     lg: [1.599, 1.676, 1.781, 2.281, 1.988, 1.984, 1.952, 2.016] },
+  skipper: { gain: 1,   // take b; per-line gains level every line to -18.6 dB (whispers -4), peaks under -1.5 dBFS
+    lines: [
+      "Welcome to the Shallows, little buddy. Sun is out, notes are out. Let us paddle.",
+      "Skipper here. Tide Pool Practice Station is open. No sharks, just rhythms.",
+      "You came up to practice. Smart move. The deep gets easy when the shallows are easy.",
+      "Grab a rock, find the beat. I will be over here cracking clams in time.",
+      "I have been practicing my clam shell drumming. Mostly quarter notes. Mostly.",
+      "Fun fact. Otters hold paws when we sleep so we do not drift apart. Ties work the same way.",
+      "Quarter notes are the heartbeat. One tap on every beat. A quarter rest is a beat you keep quiet.",
+      "Two eighth notes share one beat. Say one and, and tap on both.",
+      "Half notes ride two beats. Whole notes ride four. Press, hold, and keep counting.",
+      "Off-beats land on the and. Feel the beat go by, then tap in between.",
+      "A dot adds half again. A dotted quarter is a beat and a half, then the eighth catches up.",
+      "A tie glues two notes into one. Tap once, and hold through both.",
+      "Syncopation is the surprise. The long note starts on the and and rides right over the beat.",
+      "Four sixteenths fill one beat. One e and a. Keep your hand loose, like kelp.",
+      "Dotted eighth, sixteenth. Long, short, like a gallop. The short one sits right before the next beat.",
+      "Three even notes in one beat. Trip, uh, let. Keep them even, not a gallop.",
+      "Quarter note triplets put three notes across two beats. They float over the beat. Feel the middle one land between."],
+    seg: [[0.13, 5.14], [6.19, 11.59], [12.57, 17.87], [18.82, 23.01], [24.02, 28.42], [29.38, 35.52], [36.47, 42.44], [43.37, 47.75], [48.68, 54.22], [55.15, 59.73], [60.72, 66.22], [67.18, 71.7], [72.64, 78.05], [79, 84.97], [85.92, 92.16], [93.12, 99.03], [99.98, 106.84]],
+    lg: [0.746, 0.747, 1.307, 0.747, 1.073, 1.23, 1.247, 1.053, 1.099, 1.246, 1.049, 1.167, 1.058, 1.25, 1.068, 1.172, 1.136] },
+  skipper2: { gain: 1,   // take b; per-line gains level every line to -18.6 dB (whispers -4), peaks under -1.5 dBFS
+    lines: [
+      "Nice and easy. Eyes on the next bar, not the last one.",
+      "That is the stuff. Smooth as a kelp frond.",
+      "Rest bar. Float. Breathe. You are doing great.",
+      "Lose your place? Find beat one and jump back on. The wave always comes around.",
+      "A seagull just stole my clam. I am choosing to be zen about it.",
+      "Keel says hi. Keel does not say hi. I am saying hi for Keel.",
+      "Between us otters, Doctor Pell has never actually been in the water.",
+      "Sometimes I count the waves. They come in six eight. Do not tell anyone yet.",
+      "Gnarly reading! Every note right where it lives.",
+      "That was clean, buddy. The tide pool is throwing you a party.",
+      "Solid set. A few wipeouts, lots of good rides.",
+      "Getting there. Run it again and it will click.",
+      "Rough water today. Try it slower. Slow is how you get fast.",
+      "Totally fine. Pick one rhythm, slow the tempo down, and we will ride it out.",
+      "Whoa, a new friend just moved into your tide pool!",
+      "Look at that. Your tide pool is getting crowded. In a good way.",
+      "I peeked at your logbook. These rhythms could use a little sunshine."],
+    seg: [[0.13, 4.21], [4.91, 9.03], [9.84, 14.8], [15.58, 20.56], [21.43, 25.83], [26.63, 27.54], [28, 31.37], [32.19, 36.44], [37.17, 42.46], [43.17, 46.77], [47.34, 50.74], [51.22, 54.79], [55.32, 57.74], [58.33, 62.7], [63.16, 71.19], [71.66, 75.23], [75.75, 79.28]],
+    lg: [0.815, 1.285, 0.981, 0.816, 1.142, 0.697, 0.902, 1.403, 1.406, 0.591, 0.601, 0.798, 0.658, 1.286, 0.768, 0.862, 0.958] },
 });
 Radio.addLines([
   { id: "p.any.1", who: "pell", ctx: "any", rarity: "uncommon", text: "Reminder from Topside! A rest is a beat that holds its breath!" },
@@ -9413,6 +9538,40 @@ Radio.addLines([
   { id: "c.5", who: "choir", ctx: "guest", rarity: "uncommon", text: "Read on. The ocean is listening." },
   { id: "c.6", who: "choir", ctx: "guest", rarity: "legendary", text: "When you leave, we will keep your rhythm. We keep every rhythm." },
   { id: "c.7", who: "choir", ctx: "guest", rarity: "legendary", text: "You read us into being. Thank you." },
+  { id: "sk.intro.1", who: "skipper", ctx: "practice.intro", rarity: "common", text: "Welcome to the Shallows, little buddy. Sun is out, notes are out. Let us paddle." },
+  { id: "sk.intro.2", who: "skipper", ctx: "practice.intro", rarity: "common", text: "Skipper here. Tide Pool Practice Station is open. No sharks, just rhythms." },
+  { id: "sk.intro.3", who: "skipper", ctx: "practice.intro", rarity: "common", text: "You came up to practice. Smart move. The deep gets easy when the shallows are easy." },
+  { id: "sk.intro.4", who: "skipper", ctx: "practice.intro", rarity: "common", text: "Grab a rock, find the beat. I will be over here cracking clams in time." },
+  { id: "sk.intro.5", who: "skipper", ctx: "practice.intro", rarity: "uncommon", text: "I have been practicing my clam shell drumming. Mostly quarter notes. Mostly." },
+  { id: "sk.intro.6", who: "skipper", ctx: "practice.intro", rarity: "rare", text: "Fun fact. Otters hold paws when we sleep so we do not drift apart. Ties work the same way." },
+  { id: "sk.tip.quarters", who: "skipper", ctx: "tip.quarters", rarity: "common", text: "Quarter notes are the heartbeat. One tap on every beat. A quarter rest is a beat you keep quiet." },
+  { id: "sk.tip.eighths", who: "skipper", ctx: "tip.eighths", rarity: "common", text: "Two eighth notes share one beat. Say one and, and tap on both." },
+  { id: "sk.tip.long", who: "skipper", ctx: "tip.long", rarity: "common", text: "Half notes ride two beats. Whole notes ride four. Press, hold, and keep counting." },
+  { id: "sk.tip.offbeat", who: "skipper", ctx: "tip.offbeat", rarity: "common", text: "Off-beats land on the and. Feel the beat go by, then tap in between." },
+  { id: "sk.tip.dots", who: "skipper", ctx: "tip.dots", rarity: "common", text: "A dot adds half again. A dotted quarter is a beat and a half, then the eighth catches up." },
+  { id: "sk.tip.ties", who: "skipper", ctx: "tip.ties", rarity: "common", text: "A tie glues two notes into one. Tap once, and hold through both." },
+  { id: "sk.tip.sync", who: "skipper", ctx: "tip.sync", rarity: "common", text: "Syncopation is the surprise. The long note starts on the and and rides right over the beat." },
+  { id: "sk.tip.sixteenths", who: "skipper", ctx: "tip.sixteenths", rarity: "common", text: "Four sixteenths fill one beat. One e and a. Keep your hand loose, like kelp." },
+  { id: "sk.tip.sixteenths2", who: "skipper", ctx: "tip.sixteenths2", rarity: "common", text: "Dotted eighth, sixteenth. Long, short, like a gallop. The short one sits right before the next beat." },
+  { id: "sk.tip.triplets", who: "skipper", ctx: "tip.triplets", rarity: "common", text: "Three even notes in one beat. Trip, uh, let. Keep them even, not a gallop." },
+  { id: "sk.tip.qtriplets", who: "skipper", ctx: "tip.qtriplets", rarity: "common", text: "Quarter note triplets put three notes across two beats. They float over the beat. Feel the middle one land between." },
+  { id: "sk.mid.1", who: "skipper", ctx: "practice.mid", rarity: "uncommon", text: "Nice and easy. Eyes on the next bar, not the last one." },
+  { id: "sk.mid.2", who: "skipper", ctx: "practice.mid", rarity: "uncommon", text: "That is the stuff. Smooth as a kelp frond." },
+  { id: "sk.mid.3", who: "skipper", ctx: "practice.mid", rarity: "uncommon", text: "Rest bar. Float. Breathe. You are doing great." },
+  { id: "sk.mid.4", who: "skipper", ctx: "practice.mid", rarity: "uncommon", text: "Lose your place? Find beat one and jump back on. The wave always comes around." },
+  { id: "sk.mid.5", who: "skipper", ctx: "practice.mid", rarity: "rare", text: "A seagull just stole my clam. I am choosing to be zen about it." },
+  { id: "sk.mid.6", who: "skipper", ctx: "practice.mid", rarity: "rare", text: "Keel says hi. Keel does not say hi. I am saying hi for Keel." },
+  { id: "sk.mid.7", who: "skipper", ctx: "practice.mid", rarity: "legendary", text: "Between us otters, Doctor Pell has never actually been in the water." },
+  { id: "sk.mid.8", who: "skipper", ctx: "practice.mid", rarity: "legendary", text: "Sometimes I count the waves. They come in six eight. Do not tell anyone yet." },
+  { id: "sk.end.good.1", who: "skipper", ctx: "practice.end.good", rarity: "common", text: "Gnarly reading! Every note right where it lives." },
+  { id: "sk.end.good.2", who: "skipper", ctx: "practice.end.good", rarity: "common", text: "That was clean, buddy. The tide pool is throwing you a party." },
+  { id: "sk.end.ok.1", who: "skipper", ctx: "practice.end.ok", rarity: "common", text: "Solid set. A few wipeouts, lots of good rides." },
+  { id: "sk.end.ok.2", who: "skipper", ctx: "practice.end.ok", rarity: "common", text: "Getting there. Run it again and it will click." },
+  { id: "sk.end.rough.1", who: "skipper", ctx: "practice.end.rough", rarity: "common", text: "Rough water today. Try it slower. Slow is how you get fast." },
+  { id: "sk.end.rough.2", who: "skipper", ctx: "practice.end.rough", rarity: "common", text: "Totally fine. Pick one rhythm, slow the tempo down, and we will ride it out." },
+  { id: "sk.level.1", who: "skipper", ctx: "practice.levelup", rarity: "common", text: "Whoa, a new friend just moved into your tide pool!" },
+  { id: "sk.level.2", who: "skipper", ctx: "practice.levelup", rarity: "common", text: "Look at that. Your tide pool is getting crowded. In a good way." },
+  { id: "sk.suggest.1", who: "skipper", ctx: "practice.suggest", rarity: "common", text: "I peeked at your logbook. These rhythms could use a little sunshine." },
 ]);
 /*
  * Phones (teacher, 2026-11-30, after playing on a phone): "Phones require tuning the sonar. Please encourage it. Even after
@@ -9466,6 +9625,9 @@ const Phone = (() => {
  *       plankton, light shafts turn gold, the backdrop blooms), your Residents (Logged creatures) come out as a glowing
  *       school that swims with you while it lasts, and Keel does a slow flourish with her eye lit. Losing it fades
  *       everything back gently. Reduced motion: no flourish, no twinkle.
+ *   Ocean.scene('shallows')   practice mode: sunlit water, caustic light ripples, sand motes, rising bubbles
+ *   Ocean.keel(on, { y, who: 'skipper' })   Skipper the otter floats near the surface instead of Keel
+ *   Ocean.spawn(id, { sprite })   any painting as the swimmer (practice creatures are p_*)
  *   Ocean.beyond(0|1|2)   past Full Lamp (teacher, 2026-11-30: "Mega, and perhaps Ultra beyond. Each achievement level
  *       changes the look and feel"). 1 = MEGA LAMP: a bloom of bell jellies (magenta, violet, cyan) rises through the
  *       water, each one jetting upward on the beat; the plankton breathe with the beat; every beat sends a faint ring out
@@ -9477,7 +9639,7 @@ const Ocean = (() => {
   'use strict';
   let host, cv, g, W = 0, H = 0, dpr = 1, raf = 0, t0 = 0, last = 0;
   let bgs = [], sceneId = '', depthV = 0.3, lampV = 0, lampT = 0, dangerV = 0, dangerT = 0, eyeV = 0, eyeT = 0, flashV = 0, flashC = '#E4F25C';
-  let beatFn = null, keelOn = false, keelX = 0.7, keelY = 0.42, keelTo = 0.42, focus = 0.4;   // keelY glides to keelTo
+  let beatFn = null, keelOn = false, keelX = 0.7, keelY = 0.42, keelTo = 0.42, focus = 0.4, keelWho = 'keel', shallowV = 0;   // keelY glides to keelTo
   let fullV = 0, fullT = 0, flourish = 1, beyondT = 0, megaV = 0, ultraV = 0, lastBeatI = null, choirX = 0.62, choirT = 0, scatterT = -1;
   const snow = [], swim = [], rings = [], school = [], jellies = [], choir = [];
   const layers = { back: [], front: [] };   // extra drawing (src/11_events.js: the sightings)
@@ -9525,7 +9687,7 @@ const Ocean = (() => {
   const depth = x => { depthV = U.clamp(x, 0, 1); host.style.setProperty('--oc-depth', depthV.toFixed(2)); };
   const lamp = k => { lampT = k; };
   const beats = fn => { beatFn = fn; };
-  const keel = (on, o) => { if (o && o.y != null) { keelTo = o.y; if (!keelOn || o.snap) keelY = o.y; } keelOn = on; };
+  const keel = (on, o) => { if (o && o.y != null) { keelTo = o.y; if (!keelOn || o.snap) keelY = o.y; } keelWho = (o && o.who) || 'keel'; keelOn = on; };
   const danger = x => { dangerT = U.clamp(x, 0, 1); };
   const eye = x => { eyeT = U.clamp(x, 0, 1); };
   const flash = c => { if (RM()) return; flashV = 1; flashC = c || '#E4F25C'; };
@@ -9539,7 +9701,7 @@ const Ocean = (() => {
       const list = ((o && o.residents) || []).slice(0, 7);
       if (!school.length || school.every(r => r.gone)) {
         school.length = 0;
-        list.forEach((c, i) => { for (let k = 0; k < 2; k++) school.push({ id: c.id, glow: c.glow || '#E4F25C', sp: null,
+        list.forEach((c, i) => { for (let k = 0; k < 2; k++) school.push({ id: c.id, key: c.sprite || null, glow: c.glow || '#E4F25C', sp: null,
           dx: (Math.random() - 0.5) * 0.5, dy: (Math.random() - 0.5) * 0.22, s: 0.055 + Math.random() * 0.035,
           ph: Math.random() * 6, off: i * 0.13 + k * 0.06 }); });
       }
@@ -9627,10 +9789,10 @@ const Ocean = (() => {
   function spawn(id, o) {
     o = o || {};
     if (swim.length > 5) swim.shift();
-    const sp = Media.sprite('c_' + id);
+    const key = o.sprite || 'c_' + id, sp = Media.sprite(key);
     const fromRight = Math.random() < 0.75;
     swim.push({ id, sp, x: fromRight ? 1.04 : -0.04, y: focus - 0.14 + Math.random() * 0.28, dir: fromRight ? -1 : 1,
-      v: 0.09 + Math.random() * 0.06, s: 0.12 + Math.random() * 0.06, life: 0, glow: o.glow || '#E4F25C', lit: 1, wob: Math.random() * 6 });
+      v: 0.09 + Math.random() * 0.06, s: (o.size || 1) * (0.12 + Math.random() * 0.06), life: 0, glow: o.glow || '#E4F25C', lit: 1, wob: Math.random() * 6, key });
   }
 
   function frame(now) {
@@ -9644,6 +9806,7 @@ const Ocean = (() => {
     flashV = Math.max(0, flashV - dt * 3);
     fullV += (fullT - fullV) * Math.min(1, dt * (fullT > fullV ? 1.6 : 0.6));
     if (flourish < 1) flourish = Math.min(1, flourish + dt / 2.8);
+    shallowV += ((sceneId === 'shallows' ? 1 : 0) - shallowV) * Math.min(1, dt * 1.5);
     megaV += ((beyondT >= 1 ? 1 : 0) - megaV) * Math.min(1, dt * (beyondT >= 1 ? 1.2 : 0.6));
     ultraV += ((beyondT >= 2 ? 1 : 0) - ultraV) * Math.min(1, dt * (beyondT >= 2 ? 0.9 : 0.6));
     const mv = megaV.toFixed(3), uv = ultraV.toFixed(3);
@@ -9699,6 +9862,30 @@ const Ocean = (() => {
         grd.addColorStop(1, sc + '0)');
         g.fillStyle = grd;
         g.beginPath(); g.moveTo(x - w * 0.5, 0); g.lineTo(x + w * 0.5, 0); g.lineTo(x + w * 1.6 + lean, H); g.lineTo(x - w * 1.6 + lean, H); g.closePath(); g.fill();
+      }
+      g.restore();
+    }
+
+    // the Shallows (practice): caustic light ripples near the surface and bubbles rising past
+    if (shallowV > 0.01) {
+      g.save(); g.globalCompositeOperation = 'lighter';
+      const rows = RM() ? 4 : 7;
+      for (let j = 0; j < rows; j++) {
+        const y0 = H * (0.02 + j * 0.055), a = shallowV * (0.11 - j * 0.012);
+        g.strokeStyle = 'rgba(235,255,250,' + Math.max(0, a).toFixed(3) + ')'; g.lineWidth = 2.2 - j * 0.2;
+        g.beginPath();
+        for (let x = 0; x <= W; x += 18) {
+          const y = y0 + Math.sin(x * 0.012 + t * (0.9 + j * 0.15) + j * 1.7) * 9 + Math.sin(x * 0.031 - t * 1.3 + j) * 5;
+          if (x) g.lineTo(x, y); else g.moveTo(x, y);
+        }
+        g.stroke();
+      }
+      if (!RM()) {
+        for (let i = 0; i < 14; i++) {
+          const bx = ((i * 0.137 + 0.05) % 1) * W + Math.sin(t * 1.4 + i) * 8, by = H * (1.05 - ((t * (0.05 + (i % 5) * 0.012) + i * 0.29) % 1.1)), br = 1.5 + (i % 4);
+          g.strokeStyle = 'rgba(230,250,255,' + (0.35 * shallowV).toFixed(3) + ')'; g.lineWidth = 1;
+          g.beginPath(); g.arc(bx, by, br, 0, 6.283); g.stroke();
+        }
       }
       g.restore();
     }
@@ -9799,7 +9986,7 @@ const Ocean = (() => {
         g.fillStyle = col(1, a * 0.22 * k); g.beginPath(); g.arc(x, y, fr * (2.5 + 2.5 * k), 0, 6.283); g.fill();
         g.fillStyle = col(1, Math.min(1, a * (1 + 0.8 * k))); g.beginPath(); g.arc(x, y, fr * (1 + 0.4 * k), 0, 6.283); g.fill();
       } else {
-        g.fillStyle = 'rgba(220,230,255,' + a.toFixed(3) + ')';
+        g.fillStyle = shallowV > 0.5 ? 'rgba(255,246,214,' + (a * 0.8).toFixed(3) + ')' : 'rgba(220,230,255,' + a.toFixed(3) + ')';
         g.beginPath(); g.arc(x, y, f.r, 0, 6.283); g.fill();
       }
     });
@@ -9812,7 +9999,7 @@ const Ocean = (() => {
       const cy = focus - 0.06 + 0.07 * Math.sin(t * 0.35);
       g.save();
       for (const r of school) {
-        const sp = r.sp || (r.sp = Media.sprite('c_' + r.id)); if (!sp) continue;
+        const sp = r.sp || (r.sp = Media.sprite(r.key || 'c_' + r.id)); if (!sp) continue;
         const x = (schoolX + r.dx + r.off * 0.3) * W, y = (cy + r.dy + 0.02 * Math.sin(t * 1.1 + r.ph)) * H;
         if (x < -W * 0.2 || x > W * 1.2) continue;
         const size = Math.min(W, H * 1.4) * r.s, al = fullV;
@@ -9832,11 +10019,11 @@ const Ocean = (() => {
 
     // Keel: swims slowly across, bobbing on every beat
     if (keelOn) {
-      const sp = Media.sprite('keel', 700);
+      const otter = keelWho === 'skipper', sp = Media.sprite(otter ? 'skipper' : 'keel', 700);
       if (sp) {
-        keelX -= dt * 0.018; if (keelX < -0.45) keelX = 1.35;
-        const ph = bt % 1, bob = Math.sin(ph * Math.PI * 2) * 0.006 + (1 - Math.min(1, ph * 4)) * 0.004;
-        const w = Math.min(W * 0.62, 620), k = w / sp.width;
+        keelX -= dt * (otter ? 0.008 : 0.018); if (keelX < -0.45) keelX = 1.35;
+        const ph = bt % 1, bob = Math.sin(ph * Math.PI * 2) * (otter ? 0.012 : 0.006) + (1 - Math.min(1, ph * 4)) * 0.004;
+        const w = otter ? Math.min(W * 0.3, 280) : Math.min(W * 0.62, 620), k = w / sp.width;
         const fl = Math.sin(Math.PI * flourish);   // 0 → 1 → 0 over 2.8 s: a slow, satisfied roll
         g.save();
         g.globalAlpha = 0.9;
@@ -9844,7 +10031,7 @@ const Ocean = (() => {
         g.rotate(Math.sin(bt * Math.PI) * 0.015 - 0.2 * fl);
         g.scale(1 + 0.07 * fl, 1 + 0.07 * fl);
         g.drawImage(sp, -w / 2, -sp.height * k / 2, w, sp.height * k);
-        if (fullV > 0.01) {   // her eye lights up
+        if (fullV > 0.01 && !otter) {   // her eye lights up
           const ex = (KEEL_EYE[0] - 0.5) * w, ey = (KEEL_EYE[1] - 0.5) * sp.height * k, er = w * 0.05;
           g.globalCompositeOperation = 'lighter';
           g.globalAlpha = fullV * (RM() ? 0.8 : 0.65 + 0.25 * Math.sin(t * 2.4));
@@ -9862,7 +10049,7 @@ const Ocean = (() => {
       const c = swim[i];
       c.life += dt; c.x += c.dir * c.v * dt; c.lit = Math.max(0.35, c.lit - dt * 0.5);
       if (c.x < -0.2 || c.x > 1.2 || c.life > 18) { swim.splice(i, 1); continue; }
-      const sp = c.sp || (c.sp = Media.sprite('c_' + c.id));
+      const sp = c.sp || (c.sp = Media.sprite(c.key || 'c_' + c.id));
       const size = Math.min(W, H * 1.4) * c.s;
       const x = c.x * W, y = (c.y + 0.012 * Math.sin(t * 1.5 + c.wob)) * H;
       const fade = Math.min(1, c.life * 2);
@@ -10244,10 +10431,11 @@ Game.screen('title', {
     const speech = U.el('div.t2-speech', { attrs: { 'aria-live': 'polite' } });
     const go = U.el('button.btn2.primary.big', { type: 'button', text: st.dives ? 'Report for duty' : 'Begin your first dive', on: { click: () => { Snd.init(); Game.go('line'); } } });
     const tracks = U.el('button.btn2.ghost.small.t2-tracks', { type: 'button', text: '♪ Soundtrack', on: { click: () => Game.go('soundtrack') } });
+    const practice = U.el('button.btn2.ghost.small.t2-tracks', { type: 'button', text: '🏖 Practice', on: { click: () => { Snd.init(); Game.go('practice'); } } });
     const sub = U.el('div.t2-sub', { text: 'Pacific Rhythm Survey · RV Quarter Rest · est. 1911, or earlier' });
     const meta = U.el('div.t2-meta', { text: st.dives ? st.dives + ' dives logged · licensed to ' + Survey.depth(st) + ' fathoms' : 'A rhythm-reading expedition for EV Guitar' });
     const sound = U.el('div.t2-sound', { text: Snd.ready ? '' : '🔊 Tap anywhere for sound' });
-    root.append(U.el('div.t2', U.el('div.t2-top', logo, sub), U.el('div.t2-bottom', speech, go, tracks, meta, sound)));
+    root.append(U.el('div.t2', U.el('div.t2-top', logo, sub), U.el('div.t2-bottom', speech, go, U.el('div.t2-row', tracks, practice), meta, sound)));
     root.classList.add('t2-screen');
 
     const first = () => { sound.textContent = ''; startMusic(); };
@@ -10310,7 +10498,8 @@ Game.screen('line', {
     root.appendChild(U.el('header.g2-head',
       U.el('div.g2-depth', U.el('small', { text: 'Licensed depth' }), U.el('b', { text: String(depth) }), U.el('span', { text: 'fathoms · ' + zone.name })),
       U.el('div.g2-count', U.el('b', { text: logged + ' / ' + all.length }), U.el('span', { text: 'specimens logged' })),
-      U.el('div.g2-actions', dive, U.el('button.btn2.ghost.small', { type: 'button', text: 'Tune the sonar', title: 'Optional: only if your taps seem to land in the wrong place', on: { click: () => Game.go('tuning', { then: 'line' }) } }), U.el('button.btn2.ghost.small', { type: 'button', text: '♪ Soundtrack', on: { click: () => Game.go('soundtrack') } }), tuned)));
+      U.el('div.g2-actions', dive, U.el('button.btn2.ghost.small', { type: 'button', text: 'Tune the sonar', title: 'Optional: only if your taps seem to land in the wrong place', on: { click: () => Game.go('tuning', { then: 'line' }) } }), U.el('button.btn2.ghost.small', { type: 'button', text: '♪ Soundtrack', on: { click: () => Game.go('soundtrack') } }),
+        U.el('button.btn2.small.g2-practice', { type: 'button', text: '🏖 Practice in the Shallows', title: 'Pick any rhythms, meter and tempo to practice', on: { click: () => { Snd.init(); Game.go('practice'); } } }), tuned)));
 
     // Tune the sonar (teacher, 2026-11-30: "promote tuning for all devices, but especially phones"): a banner on every device until
     // it is tuned, worded more strongly on phones (src/07_phone.js also asks before diving)
@@ -10660,6 +10849,279 @@ Game.screen('soundtrack', {
   },
 });
 /*
+ * Practice mode, part 1: the Tide Pool Practice Station (NEXT-UPGRADES item 7; teacher 2026-11-30: "Create a practice mode
+ * that allows students to select several parameters: 8ths, dots, 16ths, triplet 8ths, triplet quarters, ties... the works.
+ * This way students can use the game to target their weakness. Different vocals, rewards, sealife for this version. Lighter
+ * surface waters indicating practice at shallow depths." Then: "Practice mode should enable maximum user customizability,
+ * whereas depth mode should act as the 'story mode'.")
+ *
+ * Everything is the student's choice:
+ *   meter (2/4, 3/4, 4/4, 6/8, 9/8, 12/8) · rhythm families, or single rhythms (Fine-tune) · tempo 40-140 BPM ·
+ *   length 4/8/16/32 bars · shape (Gen flavors: plain, call and response, mimic, build, thin out, hush, storm, motif,
+ *   retrograde, or mixed) · rests (few / some / lots) · plain beats mixed in or not · band (5 styles, or click only) ·
+ *   click track (off / beats / subdivisions) · count-in 1 or 2 bars · counting under the notes (none, 1 e & a, takadimi,
+ *   Kodaly, Eastman, Gordon) · hold long notes or just tap · warm-up bars on or off.
+ *   "Suggest my weak spots": Skipper picks the families with the lowest mastery among the rhythms this student has met.
+ * The band is the Ghost Band (src/core/groove.js), which plays any meter at any tempo: no Suno tracks needed here.
+ * Practice counts toward MASTERY (a rhythm moves up only when practiced at 90% of the slowest dive tempo or faster) but NOT
+ * toward depth, creatures logged, or Lost Property. Its own rewards: sand dollars (one per clean bar) and the Tide Pool.
+ * The practice run: src/45_shallows.js. Save: st.practice = { fam: { id: { clean, notes, hit } }, sets, sand, last }.
+ */
+const Practice = (() => {
+  'use strict';
+  const FAMILIES = [
+    { id: 'quarters', name: 'Quarters & rests', cells: ['q', 'rq'], art: 'p_seastar', cname: 'Ochre Sea Star', glow: '#FFB36A', kind: 's' },
+    { id: 'eighths', name: 'Eighth notes', cells: ['ee'], art: 'p_garibaldi', cname: 'Garibaldi', glow: '#FF8A3D', kind: 's' },
+    { id: 'long', name: 'Long notes', cells: ['h', 'rh', 'hd', 'w'], art: 'p_seal', cname: 'Harbor Seal', glow: '#D9C8A8', kind: 's' },
+    { id: 'offbeat', name: 'Off-beats', cells: ['re_e', 'e_re'], art: 'p_hermit', cname: 'Hermit Crab', glow: '#F2A07B', kind: 's' },
+    { id: 'dots', name: 'Dotted notes', cells: ['qd_e', 'e_qd', 'hd'], art: 'p_leopard', cname: 'Leopard Shark', glow: '#CFE3E8', kind: 's' },
+    { id: 'ties', name: 'Ties', cells: ['qt_ee', 'et_e'], art: 'p_otters', cname: 'Otter Raft', glow: '#E8C46A', kind: 's' },
+    { id: 'sync', name: 'Syncopation', cells: ['eqe', 'et_e', 'qhq'], art: 'p_nudibranch', cname: 'Spanish Shawl', glow: '#C58CFF', kind: 's' },
+    { id: 'sixteenths', name: 'Sixteenths', cells: ['ssss', 'ess', 'sse'], art: 'p_urchin', cname: 'Purple Urchin', glow: '#B48CFF', kind: 's' },
+    { id: 'sixteenths2', name: 'Dotted 16ths & 16th rests', cells: ['eds', 'sed', 'ses', 'rsss', 'ress', 'ssre'], art: 'p_sandcrab', cname: 'Sand Crab', glow: '#E8D2A0', kind: 's' },
+    { id: 'triplets', name: 'Eighth-note triplets', cells: ['trip', 'trip_mid', 'trip_r1', 'trip_qe'], art: 'p_anemone', cname: 'Green Anemone', glow: '#7FF0A8', kind: 's' },
+    { id: 'qtriplets', name: 'Quarter-note triplets', cells: ['qtrip'], art: 'p_batray', cname: 'Bat Ray', glow: '#C9B98A', kind: 's' },
+    { id: 'compound', name: 'Compound beats', cells: ['c_qd', 'c_eee', 'c_qe', 'c_eq', 'c_rqd', 'c_rqe', 'c_ree', 'c_hd'], art: 'p_sealion', cname: 'Sea Lion', glow: '#E0B88A', kind: 'c' },
+    { id: 'compound2', name: 'Compound sixteenths & duplets', cells: ['c_ssee', 'c_esse', 'c_eess', 'c_6s', 'c_sic', 'c_duo'], art: 'p_anchovy', cname: 'Anchovy Bait Ball', glow: '#CFE6F2', kind: 'c' },
+  ];
+  const METERS = [{ id: '2/4', name: '2/4', kind: 's' }, { id: '3/4', name: '3/4', kind: 's' }, { id: '4/4', name: '4/4', kind: 's' },
+    { id: '6/8', name: '6/8', kind: 'c' }, { id: '9/8', name: '9/8', kind: 'c' }, { id: '12/8', name: '12/8', kind: 'c' }];
+  const BANDS = [{ id: 'reggae', name: 'Kelp Skank' }, { id: 'surf', name: 'Surf Noir' }, { id: 'pulse', name: 'Pulse' },
+    { id: 'funk', name: 'Funk' }, { id: 'march', name: 'March' }, { id: 'click', name: 'Click only' }];
+  const SHAPES = [{ id: 'mixed', name: 'Mixed' }, { id: 'plain', name: 'Plain' }, { id: 'call', name: 'Call & response' }, { id: 'mimic', name: 'Mimic' },
+    { id: 'build', name: 'Build' }, { id: 'thin', name: 'Thin out' }, { id: 'hush', name: 'Hush' }, { id: 'storm', name: 'Storm' }, { id: 'motif', name: 'Motif' }, { id: 'retro', name: 'Retrograde' }];
+  const COUNTS = [{ id: '', name: 'None' }, { id: 'numbers', name: '1 e & a' }, { id: 'takadimi', name: 'Takadimi' }, { id: 'kodaly', name: 'Kodály' },
+    { id: 'eastman', name: 'Eastman' }, { id: 'gordon', name: 'Gordon' }];
+  const LEVELS = [{ at: 0, name: 'Not seen yet' }, { at: 1, name: 'Spotted' }, { at: 12, name: 'Visitor' }, { at: 40, name: 'Resident' }, { at: 100, name: 'Star' }];
+  const DEFAULTS = { meter: '4/4', cells: ['ee'], bpm: 72, bars: 16, shape: 'mixed', rests: 'some', filler: true, band: 'reggae', click: 'off',
+    countIn: 1, counts: '', holds: true, warm: true };
+  const fam = id => FAMILIES.find(f => f.id === id);
+  const meterKind = m => (METERS.find(x => x.id === m) || METERS[2]).kind;
+  const real = f => f.cells.filter(c => Gen.cell(c));
+  const familiesOf = cell => FAMILIES.filter(f => f.cells.indexOf(cell) >= 0);
+  function state(st) {
+    const p = st.practice || (st.practice = {});
+    p.fam = p.fam || {}; p.sets = p.sets || 0; p.sand = p.sand || 0;
+    p.last = Object.assign({}, DEFAULTS, p.last || {});
+    if (p.last.fams && !p.last.cells) { p.last.cells = []; p.last.fams.forEach(id => { const f = fam(id); if (f) real(f).forEach(c => p.last.cells.push(c)); }); }
+    return p;
+  }
+  function level(clean) { let k = 0; LEVELS.forEach((l, i) => { if (clean >= l.at) k = i; }); return k; }
+  function famStars(st, f) { const ls = real(f).map(c => Mastery.level(st.mastery, c)); return ls.length ? ls.reduce((a, b) => a + b, 0) / ls.length : 0; }
+  // weak spots: families (of this meter kind) whose rhythms the student has played, lowest mastery first
+  function suggest(st, kind) {
+    const played = f => f.cells.some(c => { const m = st.mastery && st.mastery.cells && st.mastery.cells[c]; return !!(m && m.n > 0); });   // (Mastery.stat would create empty records)
+    const list = FAMILIES.filter(f => f.kind === kind && f.id !== 'quarters').map(f => ({ f, s: famStars(st, f), p: played(f) }));
+    const met = list.filter(x => x.p).sort((a, b) => a.s - b.s);
+    const pick = (met.length ? met : list.slice(0, 2)).slice(0, met.length >= 3 ? 3 : 2).map(x => x.f);
+    return pick.length ? pick : [FAMILIES.find(f => f.kind === kind)];
+  }
+  const beatsOf = m => RT.meter(m).beats.length;
+  // a practice set: optional warm-up (plain beats; the sonar learns the player's delay there, not scored), then sections of
+  // up to 8 bars, each after a whole-bar rest
+  function plan(st, o) {
+    const day = Store.today(), kind = meterKind(o.meter), filler = kind === 'c' ? 'c_qd' : 'q';
+    let cells = o.cells.filter(c => { const g = Gen.cell(c); return g && (kind === 'c' ? /^c_/.test(c) : !/^c_/.test(c)); });
+    if (o.filler && cells.indexOf(filler) < 0) cells.push(filler);
+    if (!cells.length) cells = [filler];
+    const weights = Mastery.weights(st.mastery, cells, day, []);
+    if (o.filler && o.cells.indexOf(filler) < 0) weights[filler] = Math.min(weights[filler] || 0.4, 0.35);
+    const seed = 'practice:' + Date.now().toString(36);
+    const total = Math.max(4, o.bars || 16), secLen = Math.min(8, total), nSec = Math.max(1, Math.round(total / secLen));
+    const flavors = o.shape === 'mixed' ? ['plain', 'call', 'mimic', 'build', 'motif'] : [o.shape];
+    const rest = o.rests === 'few' ? 0.12 : o.rests === 'lots' ? 0.7 : 0.4;
+    const plainBar = Array(beatsOf(o.meter)).fill(kind === 'c' ? 'q.' : 'q').join(' ');
+    const bars = [], sections = [], breathers = [];
+    if (o.warm !== false) { bars.push(plainBar, plainBar); sections.push({ id: 'warm', name: 'Warm-up', bar0: 0, bars: 2 }); }
+    // one or two of each picked family per section, so every choice really shows up
+    const famsPicked = FAMILIES.filter(f => f.cells.some(c => cells.indexOf(c) >= 0 && c !== filler));
+    for (let i = 0; i < nSec; i++) {
+      const bar0 = bars.length; breathers.push(bar0); bars.push('R');
+      const require = {};
+      famsPicked.forEach(f => { const own = f.cells.filter(c => cells.indexOf(c) >= 0); if (own.length && famsPicked.length <= 5) require[own[(i + bar0) % own.length]] = 1; });
+      let ex = null;
+      for (let k = 0; k < 4 && !ex; k++) {
+        try { ex = Gen.exercise({ meter: o.meter, bars: secLen, pool: weights, seed: seed + ':' + i + ':' + k, flavor: flavors[(i + k) % flavors.length], rest, require: k < 2 ? require : undefined }); }
+        catch (e) { if (k === 3) throw e; }
+      }
+      ex.text.split('|').slice(1, -1).map(x => x.trim()).filter(Boolean).forEach(b => bars.push(b));
+      sections.push({ id: 'set', name: nSec > 1 ? 'Set ' + (i + 1) + ' of ' + nSec : 'The set', bar0, bars: bars.length - bar0, breather: true });
+    }
+    const text = o.meter + ' | ' + bars.join(' | ') + ' |';
+    const names = famsPicked.map(f => f.name);
+    return { seed, text, bars: bars.length, sections, breathers, meter: o.meter, bpm: o.bpm, cells, fams: famsPicked.map(f => f.id),
+      title: names.length === 1 ? names[0] : names.length ? names.length + ' rhythm families' : 'Plain beats',
+      pageText: s => o.meter + ' | ' + bars.slice(s.bar0, s.bar0 + s.bars).join(' | ') + ' |' };
+  }
+  return { FAMILIES, METERS, BANDS, SHAPES, COUNTS, LEVELS, DEFAULTS, fam, real, meterKind, familiesOf, state, level, famStars, suggest, plan };
+})();
+
+Game.screen('practice', {
+  back: 'line',
+  mount(root) {
+    const st = Game.state, p = Practice.state(st), opt = Object.assign({}, p.last), sel = new Set(opt.cells);
+    root.classList.add('g2-screen', 'pr-screen');
+    Ocean.scene('shallows'); Ocean.keel(true, { who: 'skipper', y: 0.2 }); Ocean.depth(0); Ocean.lamp(2); Ocean.danger(0); Ocean.eye(0); Ocean.beats(null);
+    if (Snd.ctx) { Music.play('menu'); Ambience.set(0.08, { menu: true }); }
+    let stopHear = null;
+    const start = U.el('button.btn2.primary.big', { type: 'button' }, U.el('span', { text: 'Wade in' }), U.el('small', { text: '' }));
+    const startSub = start.querySelector('small');
+    root.appendChild(U.el('header.g2-head.pr-head',
+      U.el('div.pr-skipper', U.el('img', { attrs: { src: 'assets/art/skipper.jpg', alt: 'Skipper the sea otter' } })),
+      U.el('div.pr-title', U.el('small', { text: 'Tide Pool Practice Station' }), U.el('h1', { text: 'The Shallows' }),
+        U.el('span', { text: 'Your practice, your way: pick the meter, the rhythms, the tempo and everything else. Practice builds mastery; dives tell the story.' })),
+      U.el('div.pr-sand', U.el('b', { text: String(p.sand) }), U.el('span', { text: 'sand dollars' }), U.el('small', { text: p.sets + (p.sets === 1 ? ' set' : ' sets') + ' practiced' }))));
+
+    // ---------------------------------------------------------------- choice helpers
+    const chips = (items, get, set, cls) => {
+      const btns = items.map(it => U.el('button.g2-ch-btn', { type: 'button', text: it.name, attrs: { 'aria-pressed': String(it.id === get()) } }));
+      btns.forEach((b, i) => { b.onclick = () => { set(items[i].id); btns.forEach((x, j) => x.setAttribute('aria-pressed', String(items[j].id === get()))); refresh(); }; });
+      return U.el('div.g2-ch-group' + (cls ? '.' + cls : ''), btns);
+    };
+    const opt1 = (label, ctl, note) => U.el('div.pr-opt', U.el('span.g2-ch-label', { text: label }), ctl, note ? U.el('small.pr-note', { text: note }) : null);
+
+    // ---------------------------------------------------------------- meter + rhythms
+    const meterRow = opt1('Meter', chips(Practice.METERS, () => opt.meter, v => { const was = Practice.meterKind(opt.meter); opt.meter = v; if (Practice.meterKind(v) !== was) { sel.clear(); Practice.real(Practice.FAMILIES.find(f => f.kind === Practice.meterKind(v) && f.id !== 'quarters' && f.id !== 'compound2') || Practice.FAMILIES[0]).forEach(c => sel.add(c)); } buildFams(); }), 'compound meters (6/8, 9/8, 12/8) use the compound rhythms');
+    const grid = U.el('div.pr-fams'), fine = U.el('div.pr-fine');
+    const stars = n => '★'.repeat(Math.round(n)) + '☆'.repeat(Math.max(0, 5 - Math.round(n)));
+    function buildFams() {
+      grid.replaceChildren(); fine.replaceChildren();
+      const kind = Practice.meterKind(opt.meter);
+      Practice.FAMILIES.filter(f => f.kind === kind).forEach(f => {
+        const cells = Practice.real(f), lv = Practice.level(((p.fam[f.id] || {}).clean) || 0);
+        const card = U.el('button.pr-fam', { type: 'button', style: { '--glow': f.glow }, data: { fam: f.id } },
+          U.el('div.pr-fam-art', U.el('img', { attrs: { src: 'assets/art/' + f.art + '.jpg', alt: '', draggable: 'false' } })),
+          U.el('b', { text: f.name }), U.el('div.pr-fam-cells', { html: cells.slice(0, 4).map(c => Engrave.cell(Gen.cell(c).text, { space: 6 })).join('') }),
+          U.el('div.pr-fam-foot', U.el('span.g2-stars', { text: stars(Practice.famStars(st, f)) }), U.el('span', { text: lv ? Practice.LEVELS[lv].name : '' })));
+        card.onclick = () => { const all = cells.every(c => sel.has(c)); cells.forEach(c => { if (all) sel.delete(c); else sel.add(c); }); refresh(); };
+        grid.appendChild(card);
+        // Fine-tune: every single rhythm of the family, with its name, to switch on or off
+        const row = U.el('div.pr-fine-row', U.el('span.pr-fine-name', { text: f.name }));
+        cells.forEach(c => {
+          const g = Gen.cell(c), chip = U.el('button.pr-cell', { type: 'button', data: { cell: c }, attrs: { title: g.name, 'aria-label': g.name } },
+            U.el('span', { html: Engrave.cell(g.text, { space: 6.5 }) }), U.el('small', { text: g.name }));
+          chip.onclick = () => { if (sel.has(c)) sel.delete(c); else sel.add(c); refresh(); };
+          row.appendChild(chip);
+        });
+        fine.appendChild(row);
+      });
+      refresh();
+    }
+    const suggestBtn = U.el('button.btn2.small', { type: 'button', text: '🦦 Suggest my weak spots' });
+    suggestBtn.onclick = () => {
+      Snd.init(); sel.clear(); Practice.suggest(st, Practice.meterKind(opt.meter)).forEach(f => Practice.real(f).forEach(c => sel.add(c))); refresh();
+      const l = Radio.pick(st, { speaker: 'skipper', ctx: ['practice.suggest'] });
+      if (l) { Music.duck(true); const d = Voice.say(l.text); Radio.heard(st, l); clearTimeout(stopHear); stopHear = setTimeout(() => Music.duck(false), ((d || 1) + 0.4) * 1000); }
+    };
+    const clearBtn = U.el('button.btn2.ghost.small', { type: 'button', text: 'Clear', on: { click: () => { sel.clear(); refresh(); } } });
+    const fineBox = U.el('details.pr-finebox', U.el('summary', { text: 'Fine-tune: pick single rhythms' }), fine);
+    root.appendChild(U.el('section.g2-zone.g2-glass.pr-pick', U.el('div.g2-zone-head', U.el('h2', { text: 'Pick your rhythms' }), U.el('span', { text: 'tap a family for all of it, or fine-tune below' })),
+      meterRow, U.el('div.pr-row', suggestBtn, clearBtn), grid, fineBox));
+
+    // ---------------------------------------------------------------- tempo, length, start
+    const tempoVal = U.el('b.pr-bpm', { text: '' });
+    const tempo = U.el('input', { attrs: { type: 'range', min: 40, max: 140, step: 1, value: opt.bpm, 'aria-label': 'Tempo' } });
+    const showBpm = () => { tempoVal.textContent = opt.bpm + ' BPM' + (Practice.meterKind(opt.meter) === 'c' ? ' (dotted-quarter beat)' : ''); };
+    tempo.oninput = () => { opt.bpm = +tempo.value; showBpm(); refresh(); };
+    const quick = [['Slow', 56], ['Medium', 72], ['Dive', 84], ['Fast', 104]].map(([n, v]) => U.el('button.btn2.ghost.small', { type: 'button', text: n + ' ' + v, on: { click: () => { opt.bpm = v; tempo.value = v; showBpm(); refresh(); } } }));
+    const nudge = d => U.el('button.btn2.ghost.small', { type: 'button', text: (d > 0 ? '+' : '−') + Math.abs(d), on: { click: () => { opt.bpm = Math.max(40, Math.min(140, opt.bpm + d)); tempo.value = opt.bpm; showBpm(); refresh(); } } });
+    root.appendChild(U.el('section.g2-zone.g2-glass.pr-opts',
+      opt1('Tempo', U.el('div.pr-tempo', tempoVal, U.el('div.pr-row', nudge(-5), nudge(-1), tempo, nudge(1), nudge(5)), U.el('div.pr-row', quick)),
+        'beats per minute; anything from 65 up counts toward mastery'),
+      opt1('Length', chips([{ id: 4, name: '4 bars' }, { id: 8, name: '8 bars' }, { id: 16, name: '16 bars' }, { id: 32, name: '32 bars' }], () => opt.bars, v => { opt.bars = v; })),
+      U.el('div.pr-go', start)));
+
+    // ---------------------------------------------------------------- more options
+    const toggle = (label, key) => { const cb = U.el('input', { attrs: { type: 'checkbox' } }); cb.checked = opt[key] !== false; cb.onchange = () => { opt[key] = cb.checked; refresh(); }; return U.el('label.pr-check', cb, U.el('span', { text: label })); };
+    root.appendChild(U.el('details.g2-zone.g2-glass.pr-more', U.el('summary', U.el('h2', { text: 'More options' }), U.el('span', { text: 'shape, rests, band, click, counting, holds' })),
+      opt1('Shape', chips(Practice.SHAPES, () => opt.shape, v => { opt.shape = v; }, 'wrap'), 'how the bars relate to each other (the same shapes the dives use)'),
+      opt1('Rests', chips([{ id: 'few', name: 'Few' }, { id: 'some', name: 'Some' }, { id: 'lots', name: 'Lots' }], () => opt.rests, v => { opt.rests = v; })),
+      opt1('Band', chips(Practice.BANDS, () => opt.band, v => { opt.band = v; }, 'wrap')),
+      opt1('Click track', chips([{ id: 'off', name: 'Off' }, { id: 'beats', name: 'Every beat' }, { id: 'subdiv', name: 'Subdivisions' }], () => opt.click, v => { opt.click = v; })),
+      opt1('Count-in', chips([{ id: 1, name: '1 bar' }, { id: 2, name: '2 bars' }], () => opt.countIn, v => { opt.countIn = v; })),
+      opt1('Counting under the notes', chips(Practice.COUNTS, () => opt.counts, v => { opt.counts = v; }, 'wrap')),
+      U.el('div.pr-checks', toggle('Mix in plain beats (quarters, or dotted quarters in compound meters)', 'filler'), toggle('Hold notes a quarter long or longer (off: just tap)', 'holds'),
+        toggle('Two warm-up bars first (the sonar learns your timing there)', 'warm'))));
+    start.onclick = () => {
+      if (!sel.size) return;
+      Snd.init();
+      opt.cells = Array.from(sel);
+      p.last = Object.assign({}, opt); Game.save();
+      Game.go('shallows', { settings: p.last });
+    };
+
+    // ---------------------------------------------------------------- the Tide Pool
+    const pool = U.el('div.pr-pool');
+    Practice.FAMILIES.forEach(f => {
+      const d = p.fam[f.id] || {}, clean = d.clean || 0, lv = Practice.level(clean), next = Practice.LEVELS[lv + 1];
+      pool.appendChild(U.el('div.pr-res.lv' + lv, { style: { '--glow': f.glow, '--p': next ? Math.min(1, clean / next.at) : 1 } },
+        U.el('div.pr-res-art', U.el('img', { attrs: { src: 'assets/art/' + f.art + '.jpg', alt: '' } })),
+        U.el('b', { text: lv ? f.cname : '???' }), U.el('span', { text: Practice.LEVELS[lv].name + (lv ? ' · ' + '★'.repeat(lv) : '') }),
+        U.el('small', { text: next ? clean + ' / ' + next.at + ' clean bars of ' + f.name.toLowerCase() : 'Star of the tide pool' }), U.el('i')));
+    });
+    root.appendChild(U.el('section.g2-zone.g2-glass', U.el('div.g2-zone-head', U.el('h2', { text: 'Your Tide Pool' }),
+      U.el('span', { text: 'clean bars of a rhythm bring its creature to live here' })), pool));
+
+    function refresh() {
+      const kind = Practice.meterKind(opt.meter);
+      grid.querySelectorAll('.pr-fam').forEach(card => {
+        const cells = Practice.real(Practice.fam(card.dataset.fam)), n = cells.filter(c => sel.has(c)).length;
+        card.classList.toggle('on', n === cells.length && n > 0); card.classList.toggle('part', n > 0 && n < cells.length);
+        card.setAttribute('aria-pressed', String(n > 0));
+      });
+      fine.querySelectorAll('.pr-cell').forEach(ch => { const on = sel.has(ch.dataset.cell); ch.classList.toggle('on', on); ch.setAttribute('aria-pressed', String(on)); });
+      const mine = Array.from(sel).filter(c => kind === 'c' ? /^c_/.test(c) : !/^c_/.test(c));
+      start.disabled = !mine.length;
+      startSub.textContent = mine.length ? mine.length + (mine.length === 1 ? ' rhythm' : ' rhythms') + ' · ' + opt.meter + ' · ' + opt.bpm + ' BPM · ' + opt.bars + ' bars' : 'pick at least one rhythm';
+    }
+    showBpm(); buildFams();
+    return () => { root.classList.remove('g2-screen', 'pr-screen'); clearTimeout(stopHear); };
+  },
+});
+/*
+ * NoteFit: how big the notation can be on this screen (shared by the Dive and the Shallows; see v2/README.md
+ * "bigger notation for busy rhythms"). Each page tries every bars-per-line from the most (5 / 3 / 2 by width) down to 1 at a
+ * target size, limited by the width and by the height left on screen, and keeps the biggest notation that still shows at
+ * least 3 bars (more bars win when they cost under 10% of the size). Busy pages (sixteenths, triplets, dotted-eighth
+ * figures) aim bigger, may leave the ocean only a 64 px window, and show three lines when the height allows.
+ *
+ *   NoteFit.busy(parsedRhythm) -> true for busy pages
+ *   NoteFit.fit({ root, hud, stage, radio, tape, page, hint, counts? }, parsedRhythm, width, nBars, busy) -> { k, vis, space, shown }
+ */
+const NoteFit = (() => {
+  'use strict';
+  const busy = r => r.voices.some(v => v.events.some(e => !e.rest && (e.d < 240 || e.tup)));
+  function room(el, isBusy) {
+    const H = el.root.clientHeight, cs = getComputedStyle(el.root);
+    const kids = [el.hud, el.stage, el.radio, el.tape, el.hint].filter(e => e && getComputedStyle(e).display !== 'none');
+    const fixed = [el.hud, el.radio, el.hint].filter(e => e && kids.indexOf(e) >= 0).reduce((a, e) => a + e.getBoundingClientRect().height, 0);
+    const chrome = el.tape.getBoundingClientRect().height - el.page.getBoundingClientRect().height;
+    const minStage = isBusy ? 64 : Math.max(110, H * 0.22);
+    return H - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (parseFloat(cs.rowGap) || 0) * (kids.length - 1) - fixed - chrome - minStage - 6;
+  }
+  function fit(el, r, w, nBars, isBusy) {
+    const counts = el.counts !== undefined ? el.counts || null : Game.setting('counts') || null;   // practice mode passes its own
+    const target = isBusy ? (w >= 1400 ? 21 : w >= 1000 ? 19 : w >= 700 ? 16 : 14) : (w >= 1400 ? 17 : w >= 1000 ? 15 : w >= 700 ? 12.5 : 12);
+    const H = Math.max(60, room(el, isBusy));
+    const cands = [];
+    for (let k = Math.min(nBars, w >= 1000 ? 5 : w >= 680 ? 3 : 2); k >= 1; k--) {
+      const L = Engrave.layout(r, { width: w, space: target, counts, barsPerLine: k });
+      const n = L.systems.length, perS = L.sysH / L.s;
+      (isBusy ? [2, 3] : [2]).forEach(want => {
+        const vis = Math.min(want, n);
+        if (want > 2 && vis < want) return;
+        const sz = Math.min(L.s, (H - 2 * L.pad) / (vis * perS));
+        cands.push({ k, vis, space: Math.max(5, Math.floor(sz * 10) / 10), shown: Math.min(nBars, k * vis) });
+      });
+    }
+    const enough = cands.filter(c => c.shown >= Math.min(3, nBars));
+    const pool = enough.length ? enough : cands;
+    const best = Math.max.apply(null, pool.map(c => c.space));
+    return pool.filter(c => c.space >= best * 0.9).sort((a, b) => b.shown - a.shown || b.space - a.space)[0];
+  }
+  return { busy, fit };
+})();
+/*
  * The Dive (Deep Count 2). Same reading rules as before (Survey.planDive, Run with reading windows, holds,
  * stamps), new presentation:
  *  - the zone's Suno track (Bed) is the band, locked to the notation's bar lines; the dive runs at its tempo.
@@ -10876,35 +11338,9 @@ Game.screen('dive', {
     // more bars when the size cost is under 10%). Busy pages (sixteenths, triplets, dotted-eighth figures) aim bigger and
     // may take most of the ocean (the ocean keeps at least 64 px); when there is height to spare they show three lines.
     // Simple pages keep about the old size and leave the ocean more room.
-    const isBusy = r => r.voices.some(v => v.events.some(e => !e.rest && (e.d < 240 || e.tup)));
-    function roomFor(busy) {
-      const H = root.clientHeight, cs = getComputedStyle(root);
-      const kids = [hud, stage, radio, tape, hintEl].filter(e => getComputedStyle(e).display !== 'none');
-      const fixed = [hud, radio, hintEl].filter(e => kids.indexOf(e) >= 0).reduce((a, e) => a + e.getBoundingClientRect().height, 0);
-      const chrome = tape.getBoundingClientRect().height - page.getBoundingClientRect().height;
-      const minStage = busy ? 64 : Math.max(110, H * 0.22);
-      return H - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (parseFloat(cs.rowGap) || 0) * (kids.length - 1) - fixed - chrome - minStage - 6;
-    }
-    function fitPage(r, w, nBars, busy) {
-      const counts = Game.setting('counts') || null;
-      const target = busy ? (w >= 1400 ? 21 : w >= 1000 ? 19 : w >= 700 ? 16 : 14) : (w >= 1400 ? 17 : w >= 1000 ? 15 : w >= 700 ? 12.5 : 12);
-      const H = Math.max(60, roomFor(busy));
-      const cands = [];
-      for (let k = Math.min(nBars, w >= 1000 ? 5 : w >= 680 ? 3 : 2); k >= 1; k--) {
-        const L = Engrave.layout(r, { width: w, space: target, counts, barsPerLine: k });
-        const n = L.systems.length, perS = L.sysH / L.s;
-        (busy ? [2, 3] : [2]).forEach(want => {
-          const vis = Math.min(want, n);
-          if (want > 2 && vis < want) return;
-          const sz = Math.min(L.s, (H - 2 * L.pad) / (vis * perS));
-          cands.push({ k, vis, space: Math.max(5, Math.floor(sz * 10) / 10), shown: Math.min(nBars, k * vis) });
-        });
-      }
-      const enough = cands.filter(c => c.shown >= Math.min(3, nBars));
-      const pool = enough.length ? enough : cands;
-      const best = Math.max.apply(null, pool.map(c => c.space));
-      return pool.filter(c => c.space >= best * 0.9).sort((a, b) => b.shown - a.shown || b.space - a.space)[0];
-    }
+    // (the sizing itself lives in src/38_fit.js, shared with the Shallows)
+    const isBusy = NoteFit.busy;
+    const fitPage = (r, w, nBars, busy) => NoteFit.fit({ root, hud, stage, radio, tape, page, hint: hintEl }, r, w, nBars, busy);
     // Keel and the swimmers stay in the window of ocean that is left
     function aimOcean() {
       const b = stage.getBoundingClientRect(), y = Math.max(0.12, Math.min(0.6, (b.top + b.height / 2) / (innerHeight || 1)));
@@ -11198,6 +11634,350 @@ Game.screen('dive', {
       try { Input.detach(); } catch (e) {}
       U.wake(false);
       Ocean.beats(null); Ocean.danger(0); Ocean.eye(0); Ocean.lamp(0); Ocean.full(false); Ocean.beyond(0); Sightings.clear();
+    };
+  },
+});
+/*
+ * Practice mode, part 2: the Shallows (the practice run and its log). Settings and the set come from src/36_practice.js.
+ * Same reading rules as a dive (reading windows, holds, your part on the beat, phones more forgiving), in sunlit water:
+ *  - the Ghost Band at the chosen tempo and meter (or a click only); the Counting Engine counts in; Skipper (sea otter coach)
+ *    talks before the set (a welcome, and a tip about one of the chosen rhythms) and now and then in a rest bar, never
+ *    over reading;
+ *  - the Lamp is the SUN here (Overcast, Hazy, Bright, Sunny, Golden Hour); at Golden Hour your Tide Pool creatures swim out;
+ *  - every rhythm you read sends its family's creature swimming past;
+ *  - the log: notes read, clean bars, each family's accuracy, sand dollars, Tide Pool growth; Skipper's verdict out loud;
+ *    "Same rhythms again", "New rhythms", "Change settings".
+ * Records mastery (mode 'practice'), never depth or creatures logged.
+ */
+Game.screen('shallows', {
+  back: 'practice',
+  mount(root, params) {
+    const st = Game.state, p = Practice.state(st);
+    const o = Object.assign({}, Practice.DEFAULTS, (params && params.settings) || p.last);
+    let plan;
+    try { plan = (params && params.plan) || Practice.plan(st, o); }
+    catch (e) { Game.toast('Could not build that set: ' + e.message); setTimeout(() => Game.go('practice', {}, { replace: true }), 0); return; }
+    const parsed = RT.parse(plan.text), meter = parsed.meter, barTicks = meter.barTicks, beatTicks = meter.beats[0].len;
+    const compound = Practice.meterKind(o.meter) === 'c';
+    root.classList.add('d2-screen', 'sh-screen');
+    Music.stop(0.8); Ambience.set(0.05);
+    Ocean.scene('shallows'); Ocean.keel(true, { who: 'skipper', y: 0.16 }); Ocean.focusY(0.32); Ocean.depth(0); Ocean.lamp(1); Ocean.danger(0); Ocean.eye(0); Ocean.beyond(0);
+
+    // ---------------------------------------------------------------- layout (the dive's parts, so NoteFit sizes the notation the same way)
+    const SUN = ['OVERCAST', 'HAZY', 'BRIGHT', 'SUNNY', 'GOLDEN HOUR'];
+    const segs = Array.from({ length: 5 }, (_, i) => U.el('i', { style: { '--i': i } }));
+    const sunName = U.el('b', { text: SUN[0] });
+    const sunEl = U.el('div.d2-lamp.sh-sun', { attrs: { 'aria-label': 'Sunlight' } }, U.el('div.d2-segs', segs), sunName);
+    const sectName = U.el('b', { text: plan.sections[0].name });
+    const sandNum = U.el('b', { text: '+0' });
+    const quit = U.el('button.d2-quit', { type: 'button', text: '✕', attrs: { 'aria-label': 'End practice' } });
+    const cap = U.el('div.d2-cap'), stage = U.el('div.d2-stage', cap);
+    const radio = U.el('div.d2-radio', { attrs: { 'aria-live': 'polite' } });
+    const page = U.el('div.d2-page'), playhead = U.el('div.d2-playhead'), stampEl = U.el('span.d2-stamp', { hidden: true }), barNo = U.el('span.d2-barno');
+    const hint = U.el('div.d2-hint', { text: 'Read ahead · tap anywhere, or Space / F / J' + (o.holds ? ' · hold quarter notes and longer' : '') + ' · Esc ends practice' });
+    const tape = U.el('div.d2-tape', U.el('div.d2-tape-meta', U.el('span', { text: plan.title + ' · ' + o.meter + ' · ' + o.bpm + ' BPM' }), barNo), page);
+    const hud = U.el('header.d2-hud', U.el('div.d2-sect', U.el('small', { text: 'The Shallows' }), sectName), sunEl,
+      U.el('div.d2-depth.sh-sand', U.el('small', { text: 'Sand $' }), sandNum), quit);
+    root.append(hud, stage, radio, tape, hint);
+
+    // ---------------------------------------------------------------- state
+    let run = null, cur = null, raf = 0, combo = 0, tier = 0, stamped = 0, ended = false, hold = null, lastSpawn = 0, misses = 0, talked = 0;
+    let partOpen = false, partNext = 0, partTimer = 0, maxCombo = 0, goldenBars = 0;
+    const strays = [], stamps = [], timers = [], partPads = new Map();
+    const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+    const bars = Array.from({ length: plan.bars }, () => ({ n: 0, perfect: 0, great: 0, good: 0, strays: 0, short: 0 }));
+    const styleKey = ((Groove.styles.find(x => x.id === o.band) || {}).key) || 45;
+    const residents = Practice.FAMILIES.filter(f => Practice.level(((p.fam[f.id] || {}).clean) || 0) >= 1).map(f => ({ id: f.id, sprite: f.art, glow: f.glow }));
+    const sectionAt = b => { let i = 0; plan.sections.forEach((s, k) => { if (b >= s.bar0) i = k; }); return i; };
+    function speak(line) {
+      if (!line) return 0;
+      radio.replaceChildren(U.el('span.d2-radio-who', { text: 'SKIPPER', style: { color: '#F7C873' } }), U.el('span', { text: line.text }));
+      radio.classList.remove('on'); void radio.offsetWidth; radio.classList.add('on');
+      const d = Voice.say(line.text);
+      if (d) { radio.classList.add('talking'); later(d * 1000, () => radio.classList.remove('talking')); }
+      Radio.heard(st, line);
+      return d;
+    }
+    function caption(text, sub, ms) {
+      cap.replaceChildren(U.el('b', { text }), sub ? U.el('span', { text: sub }) : null);
+      cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on');
+      clearTimeout(caption.h); caption.h = setTimeout(() => cap.classList.remove('on'), ms || 2200);
+    }
+    function setSun(n) {
+      const t = Survey.lampTier(n);
+      combo = n; if (n > maxCombo) maxCombo = n;
+      if (t === tier) return;
+      const up = t > tier; tier = t;
+      segs.forEach((d, i) => d.classList.toggle('on', i <= tier));
+      sunEl.classList.toggle('full', tier === 4); root.classList.toggle('golden', tier === 4);
+      sunName.textContent = SUN[tier];
+      Ocean.lamp(Math.max(1, tier)); Ocean.full(tier === 4, { residents });
+      if (run && run.band) run.band.setIntensity(tier);
+      if (up && tier === 4) { caption('GOLDEN HOUR', residents.length ? 'Your tide pool swims out to join you' : 'The whole cove lights up', 2600); if (!Sfx.play('fulllamp')) Groove.sting('lampfull', 0); Ocean.flash('#FFE29A'); }
+    }
+    segs[0].classList.add('on');
+
+    function showPage(i, redraw) {
+      const s = plan.sections[i], r = RT.parse(plan.pageText(s));
+      const w = Math.max(280, page.clientWidth || tape.clientWidth - 32), busy = NoteFit.busy(r);
+      const fit = NoteFit.fit({ root, hud, stage, radio, tape, page, hint, counts: o.counts || null }, r, w, s.bars, busy);
+      const res = Engrave.render(r, { width: w, space: fit.space, counts: o.counts || null, barsPerLine: fit.k });
+      const scroller = U.el('div.d2-scroll', res.svg, playhead);
+      page.replaceChildren(scroller, stampEl);
+      const sy = res.layout.systems, scrolls = sy.length > fit.vis;
+      page.classList.toggle('scrolls', scrolls);
+      page.style.height = scrolls ? Math.ceil(sy[fit.vis - 1].y + (res.layout.height - sy[sy.length - 1].y)) + 'px' : '';
+      cur = { i, s, layout: res.layout, tick0: s.bar0 * barTicks, scroller, scrolls, vis: fit.vis, line: 0 };
+      if (run) {
+        const local = RT.onsets(r).filter(x => x.voice === 0).sort((a, b) => a.t - b.t);
+        run.notes.filter(n => n.bar >= s.bar0 && n.bar < s.bar0 + s.bars).forEach((n, k) => { n.page = i; n.local = local[k] ? local[k].ev : null; });
+      }
+      requestAnimationFrame(() => { const b = stage.getBoundingClientRect(), y = Math.max(0.1, Math.min(0.5, (b.top + b.height * 0.35) / (innerHeight || 1))); Ocean.keel(true, { who: 'skipper', y }); Ocean.focusY(y + 0.08); });
+      if (redraw) return;
+      sectName.textContent = s.name;
+      tape.classList.remove('turn'); void tape.offsetWidth; tape.classList.add('turn');
+      if (i > 0) { Groove.sting('page', 0); caption(s.name, null, 1800); }
+      // Skipper, now and then, in the rest bar that opens a set (at most twice a practice)
+      if (s.breather && i > 1 && talked < 2 && Math.random() < 0.35) { speak(Radio.pick(st, { speaker: 'skipper', ctx: ['practice.mid'] })); talked++; }
+      else if (i > 0) { radio.classList.remove('on', 'talking'); }
+    }
+    function startHold(note) {
+      const L = cur.layout, p0 = L.tickToPos(note.tick - cur.tick0, 0), p1 = L.tickToPos(note.tick + note.durTicks - 1 - cur.tick0, 0);
+      const sys = L.systems[p0.system] || L.systems[0];
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('class', 'rg-sustain'); rect.setAttribute('x', p0.x); rect.setAttribute('y', sys.y - 0.4 * L.space);
+      rect.setAttribute('height', 0.8 * L.space); rect.setAttribute('width', 0); rect.setAttribute('rx', 0.4 * L.space);
+      const svg = page.querySelector('svg'); svg.insertBefore(rect, svg.firstChild);
+      hold = { note, rect, x0: p0.x, x1: Math.max(p0.x, p1.x), endTick: note.tick + note.durTicks, page: cur.i };
+    }
+    function finalizeBar(b) {
+      const t = bars[b], stamp = Survey.barStamp(t);
+      stamps[b] = stamp;
+      if (tier === 4) goldenBars++;
+      stampEl.hidden = false; stampEl.textContent = stamp;
+      stampEl.className = 'd2-stamp in ' + (stamp === 'LOGGED' || stamp === 'HELD' ? 'ink' : stamp === 'SMUDGED' ? 'sepia' : 'red');
+    }
+
+    // ---------------------------------------------------------------- the run
+    function begin() {
+      if (ended) return;
+      Input.attach(root); U.wake(true); Snd.init();
+      const holdMin = compound ? 480 / beatTicks : 1;   // a quarter note's length and longer, in any meter
+      const click = o.band === 'click' ? (o.click === 'subdiv' ? 'subdiv' : 'beats') : (o.click === 'off' ? 'countin' : o.click);
+      run = Run.start({
+        bpm: o.bpm, countIn: o.countIn || 1, lead: 1.1,
+        expect: { rhythm: plan.text, at: 0, lanes: 'one', windows: Phone.is() ? Phone.windows(o.bpm, meter) : 'reading', holds: o.holds ? 'long' : false, holdMin,
+          holdTolerance: Phone.is() ? 0.5 : 0.4 },
+        autoDelay: true,
+        metronome: { mode: click },
+        groove: o.band === 'click' ? null : { style: o.band, intensity: 1, adaptive: false, real: st.recovered.slice(), materialize: false, seed: plan.seed },
+        hitSound: null,
+        target: root,
+        hooks: {
+          onJudge(j, note) {
+            if (!note) return;
+            const b = bars[note.bar]; if (b) b[j.kind] = (b[j.kind] || 0) + 1;
+            if (cur && note.page === cur.i && note.local != null) {
+              const el = cur.layout.noteEl(note.local, 0);
+              if (el) { el.classList.add('is-read'); const q = FX.at(el); FX.burst(q.x, q.y, { n: 10, colors: ['#FFE29A', '#7FF0D8', '#FFFFFF'], shape: 'spark', speed: 120, life: 0.55, size: 3 }); Ocean.ping(q.x / innerWidth, q.y / innerHeight, '#FFF2B8', 0.16); }
+            }
+            if (note.dur > 0 && cur && note.page === cur.i) startHold(note);
+            partOpen = true;
+            const now = performance.now(), f = Practice.familiesOf(note.tag)[0];
+            if (f && now - lastSpawn > 1400) { lastSpawn = now; Ocean.spawn(f.id, { sprite: f.art, glow: f.glow, size: 0.85 }); }
+            setSun(combo + 1);
+          },
+          onMiss(note) {
+            if (cur && note && note.page === cur.i && note.local != null) { const el = cur.layout.noteEl(note.local, 0); if (el) el.classList.add('is-miss'); }
+            if (run && run.band) run.band.muffle && run.band.muffle(0.4);
+            partOpen = false; misses++;
+            setSun(Survey.lampAfter(combo));
+          },
+          onRelease(r) {
+            if (!hold || r.note !== hold.note) return;
+            if (r.kind === 'short') {
+              hold.rect.classList.add('is-short');
+              const el = cur && hold.note.local != null ? cur.layout.noteEl(hold.note.local, 0) : null;
+              if (el) { el.classList.remove('is-read'); el.classList.add('is-short'); }
+              const b = bars[hold.note.bar]; if (b) b.short++;
+              const pad = partPads.get(hold.note); if (pad) { try { pad.stop(); } catch (e) {} }
+              setSun(Survey.lampAfter(combo));
+            } else hold.rect.setAttribute('width', Math.max(0, hold.x1 - hold.x0));
+            hold = null;
+          },
+          onStray(evt) {
+            const tick = run.transport.timeToTick(evt.time - run.autoDelay());
+            strays.push(tick); partOpen = false;
+            const b = bars[Math.floor(tick / barTicks)]; if (b) b.strays++;
+            if (cur) cur.layout.mark(tick - cur.tick0, 'ink-stray');
+            setSun(Survey.lampAfter(combo));
+          },
+        },
+      });
+      // the Counting Engine counts in out loud (every beat of the count-in, up to four per bar)
+      const T = run.transport, nIn = o.countIn || 1;
+      for (let bi = 0; bi < nIn; bi++) for (let k = 0; k < meter.beats.length && k < 4; k++) {
+        const at = T.tickToTime(-(nIn - bi) * barTicks + meter.beats[k].start);
+        Voice.count(k, at - Voice.LEAD);
+        later(Math.max(0, (at - Snd.now()) * 1000 - 20), () => { cap.replaceChildren(U.el('b.d2-num', { text: String(k + 1) })); cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on', 'num'); });
+      }
+      later(Math.max(0, (T.tickToTime(0) - Snd.now()) * 1000), () => { cap.classList.remove('on', 'num'); });
+      run.notes.forEach(n => { if (bars[n.bar]) bars[n.bar].n++; });
+      showPage(0);
+      Ocean.beats(() => (run ? run.tickNow() / beatTicks : null));
+      function schedulePart() {
+        if (!run || ended) return;
+        const now = Snd.now();
+        while (partNext < run.notes.length && run.notes[partNext].time - now < 0.16) {
+          const n = run.notes[partNext++];
+          if (!partOpen || n.time < now - 0.005) continue;
+          Snd.play('chuck', n.time, { gain: 0.62 });
+          if (n.dur > 0) partPads.set(n, Snd.play('pad', n.time, { chord: [styleKey + 12, styleKey + 19, styleKey + 24], dur: n.dur, gain: 0.2, bus: 'sfx' }));
+        }
+      }
+      partTimer = setInterval(schedulePart, 40);
+      const loop = () => {
+        if (!run || ended) return;
+        const tick = run.tickNow(), bar = Math.max(0, Math.floor(tick / barTicks));
+        schedulePart();
+        const si = sectionAt(Math.min(plan.bars - 1, bar));
+        if (!cur || si !== cur.i) showPage(si);
+        if (tick >= cur.tick0 - barTicks && tick < (cur.s.bar0 + cur.s.bars) * barTicks) {
+          const q = cur.layout.tickToPos(Math.max(0, tick - cur.tick0), 0), sys = cur.layout.systems[q.system] || cur.layout.systems[0];
+          playhead.style.opacity = tick >= cur.tick0 ? 1 : 0.3;
+          playhead.style.transform = 'translate(' + (q.x - 2) + 'px,' + (sys.y - 3.4 * cur.layout.space) + 'px)';
+          playhead.style.height = (6.8 * cur.layout.space) + 'px';
+          if (cur.scrolls) {
+            const k = Math.min(q.system, cur.layout.systems.length - cur.vis);
+            if (k !== cur.line) { cur.line = k; cur.scroller.style.transform = 'translateY(' + -(cur.layout.systems[k].y - cur.layout.systems[0].y) + 'px)'; }
+          }
+        }
+        if (hold) {
+          if (hold.page !== cur.i) hold = null;
+          else {
+            const x = cur.layout.tickToPos(Math.min(tick, hold.endTick - 1) - cur.tick0, 0).x;
+            hold.rect.setAttribute('width', Math.max(0, Math.min(hold.x1, x) - hold.x0));
+            if (tick >= hold.endTick) { hold.rect.classList.add('is-held'); hold = null; }
+          }
+        }
+        barNo.textContent = tick < 0 ? 'count-in' : 'bar ' + Math.min(plan.bars, bar + 1) + ' of ' + plan.bars;
+        const grace = (0.26 + Math.max(0, run.autoDelay())) / run.transport.secPerTick;
+        while (stamped < plan.bars && tick > (stamped + 1) * barTicks + grace) { finalizeBar(stamped++); sandNum.textContent = '+' + cleanBars().length; }
+        raf = requestAnimationFrame(loop);
+      };
+      raf = requestAnimationFrame(loop);
+      run.done.then(res => {
+        ended = true;
+        if (Game.current && Game.current.id !== 'shallows') return;
+        if (!res || res.aborted) { Game.go('practice', {}, { replace: true }); return; }
+        while (stamped < plan.bars) finalizeBar(stamped++);
+        Voice.count(7);
+        later(900, () => results(res));
+      });
+    }
+    const gradeFrom = plan.sections[0].id === 'warm' ? plan.sections[1].bar0 : 0;
+    const cleanBars = () => { const out = []; for (let b = gradeFrom; b < stamped; b++) if (plan.breathers.indexOf(b) < 0 && (stamps[b] === 'LOGGED' || stamps[b] === 'HELD')) out.push(b); return out; };
+
+    // ---------------------------------------------------------------- the practice log
+    function results(res) {
+      const pn = (res.perNote || []).filter(q => { const n = res.notes && res.notes[q.i]; return !n || n.bar >= gradeFrom; });
+      const hit = q => q.kind !== 'miss' && !q.pending && !(q.hold && q.hold.kind === 'short');
+      const byTag = {}, famStat = {};
+      pn.forEach(q => {
+        if (!q.tag) return;
+        const t = byTag[q.tag] || (byTag[q.tag] = { n: 0, hit: 0, miss: 0, perfect: 0, great: 0, good: 0 });
+        t.n++; if (hit(q)) { t.hit++; t.perfect++; } else t.miss++;
+        Practice.familiesOf(q.tag).forEach(f => { const s = famStat[f.id] || (famStat[f.id] = { n: 0, hit: 0 }); s.n++; if (hit(q)) s.hit++; });
+      });
+      Object.keys(byTag).forEach(k => { byTag[k].accuracy = byTag[k].hit / byTag[k].n; });
+      const notes = pn.length, read = pn.filter(hit).length, extra = strays.filter(t => t >= gradeFrom * barTicks).length;
+      const clean = cleanBars(), playable = plan.bars - gradeFrom - plan.breathers.filter(b => b >= gradeFrom).length;
+      // which families each clean bar contained (the cells in it), for the Tide Pool
+      const tags = Gen.identify(parsed, 0) || [], perBar = meter.beats.length, famClean = {};
+      clean.forEach(b => {
+        const seen = new Set();
+        for (let k = 0; k < perBar; k++) { const id = tags[b * perBar + k] ? String(tags[b * perBar + k]).replace(/\+$/, '') : null; if (id) Practice.familiesOf(id).forEach(f => seen.add(f.id)); }
+        seen.forEach(id => { famClean[id] = (famClean[id] || 0) + 1; });
+      });
+      // save: mastery (not when mashing), the Tide Pool, sand dollars
+      const day = Store.today(), mashing = extra > Math.max(4, notes * 0.6);
+      if (!mashing && notes) Mastery.record(st.mastery, { byTag, byPos: res.byPos || {} }, { day, fresh: true, tempo: o.bpm / 72, mode: 'practice' });
+      const ups = [];
+      Practice.FAMILIES.forEach(f => {
+        const d = p.fam[f.id] || (p.fam[f.id] = { clean: 0, notes: 0, hit: 0 }), before = Practice.level(d.clean);
+        d.clean += famClean[f.id] || 0; d.notes += (famStat[f.id] || {}).n || 0; d.hit += (famStat[f.id] || {}).hit || 0;
+        const after = Practice.level(d.clean); if (after > before) ups.push({ f, lv: after });
+      });
+      const acc = notes ? read / notes : 0, sand = clean.length + (acc >= 0.9 && notes >= 8 ? 5 : 0);
+      p.sets++; p.sand += sand; Game.save();
+
+      // the page
+      [hud, stage, radio, tape, hint].forEach(e => e.remove());
+      root.classList.remove('d2-screen'); root.classList.add('sh-done');
+      const verdict = Radio.pick(st, { speaker: 'skipper', ctx: [acc >= 0.9 ? 'practice.end.good' : acc >= 0.7 ? 'practice.end.ok' : 'practice.end.rough'] });
+      const sheet = U.el('div.r2-sheet.sh-sheet');
+      sheet.appendChild(U.el('div.r2-head', U.el('div.r2-title', U.el('small', { text: 'Practice log · The Shallows · ' + o.meter + ' · ' + o.bpm + ' BPM' }), U.el('h2', { text: plan.title }))));
+      sheet.appendChild(U.el('div.r2-verdict.sh-verdict', U.el('div.r2-keel', U.el('img', { attrs: { src: 'assets/art/skipper.jpg', alt: 'Skipper' } })),
+        U.el('div', U.el('small', { text: 'Skipper, Tide Pool Practice Station' }), U.el('p', { text: '“' + (verdict ? verdict.text : acc >= 0.9 ? 'Gnarly reading!' : 'Nice paddling.') + '”' }))));
+      const tile = (n, of, what, cls) => U.el('div.r2-tile' + (cls ? '.' + cls : ''), U.el('b', { text: String(n) }), of != null ? U.el('i', { text: '/ ' + of }) : null, U.el('span', { text: what }));
+      sheet.appendChild(U.el('div.r2-tiles', tile(read, notes, 'notes read'), tile(clean.length, playable, 'clean bars'), tile(extra, null, extra === 1 ? 'extra tap' : 'extra taps', extra ? 'warn' : ''),
+        tile('+' + sand, null, 'sand dollars', 'sand'), goldenBars ? tile(goldenBars, null, 'bars of golden hour', 'full') : null));
+      const rows = U.el('div.sh-fams');
+      plan.fams.map(Practice.fam).filter(Boolean).forEach(f => {
+        const s = famStat[f.id] || { n: 0, hit: 0 }, d = p.fam[f.id] || { clean: 0 }, lv = Practice.level(d.clean), up = ups.find(u => u.f === f);
+        rows.appendChild(U.el('div.sh-fam', { style: { '--glow': f.glow, '--p': s.n ? s.hit / s.n : 0 } },
+          U.el('img', { attrs: { src: 'assets/art/' + f.art + '.jpg', alt: '' } }),
+          U.el('div', U.el('b', { text: f.name }), U.el('div.sh-bar', U.el('i')), U.el('small', { text: s.n ? Math.round(100 * s.hit / s.n) + '% read (' + s.hit + ' of ' + s.n + ' notes)' : 'did not come up this time' })),
+          U.el('div.sh-lv', U.el('span', { text: lv ? f.cname : '???' }), U.el('small', { text: Practice.LEVELS[lv].name }), up ? U.el('em', { text: 'LEVEL UP' }) : null)));
+      });
+      sheet.appendChild(rows);
+      if (ups.length) sheet.appendChild(U.el('div.r2-lampline.full', U.el('b', { text: 'Tide Pool: ' }), ups.map(u => u.f.cname + ' → ' + Practice.LEVELS[u.lv].name).join(' · ')));
+      sheet.appendChild(U.el('div.r2-note' + (o.bpm >= 65 && !mashing ? '.good' : ''), o.bpm < 65 ? 'Slow practice is how you get fast. At 65 BPM or more, practice can also raise a rhythm’s stars.'
+        : mashing ? 'Lots of extra taps: read first, then tap. Practice didn’t count toward mastery this time.' : 'This practice counts toward your mastery: weak rhythms show up more often in your dives until they are strong.'));
+      const again = U.el('button.btn2.primary.big', { type: 'button', text: 'Same rhythms again', on: { click: () => Game.go('shallows', { settings: o, plan }, { replace: true }) } });
+      const fresh = U.el('button.btn2', { type: 'button', text: 'New rhythms', on: { click: () => Game.go('shallows', { settings: o }, { replace: true }) } });
+      const change = U.el('button.btn2.ghost', { type: 'button', text: 'Change settings', on: { click: () => Game.go('practice', {}, { replace: true }) } });
+      const guide = U.el('button.btn2.ghost', { type: 'button', text: 'Field Guide', on: { click: () => Game.go('line', {}, { replace: true }) } });
+      sheet.appendChild(U.el('div.row.sh-actions', again, fresh, change, guide));
+      root.appendChild(sheet);
+      later(500, () => { const d = speak(verdict); if (ups.length) later(((d || 1) + 0.6) * 1000, () => speak(Radio.pick(st, { speaker: 'skipper', ctx: ['practice.levelup'] }))); });
+      if (ups.length || acc >= 0.9) later(700, () => { if (!Sfx.play('logged')) Groove.sting('levelup', 0); Ocean.flash('#FFE29A'); });
+      later(1800, () => { Music.play('menu', { fadeIn: 3 }); Ambience.set(0.08, { menu: true }); });
+      setTimeout(() => again.focus(), 80);
+    }
+
+    // ---------------------------------------------------------------- before the set: Skipper's welcome and a tip
+    const first = !Practice.welcomed;
+    Practice.welcomed = true;
+    caption('The Shallows', plan.title + ' · ' + o.meter + ' · ' + o.bpm + ' BPM', 3200);
+    const weakest = plan.fams.map(Practice.fam).filter(Boolean).sort((a, b) => Practice.famStars(st, a) - Practice.famStars(st, b))[0];
+    const lines = [];
+    if (first) lines.push(Radio.pick(st, { speaker: 'skipper', ctx: ['practice.intro'] }));
+    if (weakest && (first || Math.random() < 0.4)) lines.push(Radio.pick(st, { speaker: 'skipper', ctx: ['tip.' + weakest.id] }));
+    const say = k => {
+      if (ended) return;
+      const l = lines[k];
+      if (!l) { later(400, begin); return; }
+      const d = speak(l);
+      later(((d || 0) + (d ? 0.35 : 0)) * 1000, () => say(k + 1));
+    };
+    say(0);
+
+    const end = () => { if (run) run.stop(); else { ended = true; Game.go('practice', {}, { replace: true }); } };
+    quit.onclick = end;
+    const onKey = e => { if (e.key === 'Escape' && !root.classList.contains('sh-done')) end(); };
+    document.addEventListener('keydown', onKey);
+    const onResize = U.debounce(() => { if (cur && !ended) showPage(cur.i, true); }, 200);
+    window.addEventListener('resize', onResize);
+    return () => {
+      ended = true;
+      root.classList.remove('d2-screen', 'sh-screen', 'sh-done', 'golden');
+      cancelAnimationFrame(raf); clearInterval(partTimer); timers.forEach(clearTimeout);
+      document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize);
+      if (run && Run.current === run) run.stop();
+      try { Input.detach(); } catch (e) {}
+      U.wake(false);
+      Ocean.beats(null); Ocean.lamp(0); Ocean.full(false);
     };
   },
 });
