@@ -519,6 +519,49 @@ body[data-screen="tuning"] .screen { display: flex; flex-direction: column; alig
 .r2-tile.ultra b { color: #fff4cf; text-shadow: 0 0 10px rgba(127, 240, 216, .9), 0 0 22px rgba(255, 95, 210, .6); } .r2-tile.ultra span { color: #d8e4ff; }
 .r2-lampline.mega b { color: #7a1663; } .r2-lampline.ultra b { color: #2f2a8f; }
 .r2-first { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 6px; font: 700 11px var(--font-mono); letter-spacing: .14em; color: #fff; background: linear-gradient(90deg, #FF5FD2, #A98BFF, #3FE0C0); }
+
+/* ---------------------------------------------------------------- the rarity radio and the sightings (2026-11-30) */
+:root { --r-common: #cfd6e6; --r-uncommon: #7FF0D8; --r-rare: #B48CFF; --r-legendary: #FFC85C; --r-secret: #FF8FA3; }
+.d2-sight { position: absolute; left: 6px; top: 6px; display: flex; align-items: baseline; gap: 8px; padding: 5px 12px; border-radius: 10px; background: rgba(6, 10, 24, .62);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); font: 12px var(--font-mono); color: var(--text-2); opacity: 0; transform: translateY(-4px); transition: opacity .5s, transform .5s; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.d2-sight.on { opacity: 1; transform: none; }
+.d2-sight small { letter-spacing: .14em; text-transform: uppercase; font-size: 10px; color: var(--muted); }
+.d2-sight b { color: #fff; font-weight: 700; } .d2-sight span { font-weight: 700; font-size: 10px; letter-spacing: .14em; padding: 1px 6px; border-radius: 5px; background: var(--rc, #7FF0D8); color: #071018; }
+.d2-sight.uncommon { --rc: var(--r-uncommon); } .d2-sight.rare { --rc: var(--r-rare); } .d2-sight.legendary { --rc: var(--r-legendary); } .d2-sight.secret { --rc: var(--r-secret); }
+.d2-sight.on b { text-shadow: 0 0 12px var(--rc); }
+@container (max-height: 90px) { .d2-sight small { display: none; } }
+.r2-radio { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.r2-voice, .r2-sighting { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border-radius: 14px; background: linear-gradient(135deg, #0b1024, #1a2246); color: #e8ecf8;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+.r2-voice { box-shadow: inset 0 0 0 1px var(--c), 0 0 22px color-mix(in srgb, var(--c) 35%, transparent); }
+.r2-voice small, .r2-sighting small { font: 10px var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: #aab3cc; }
+.r2-voice b { font: 600 18px var(--font-display); color: var(--c); } .r2-voice span, .r2-sighting span { font-size: 13px; color: #c8cfe4; } .r2-voice button { align-self: flex-start; margin-top: 4px; }
+.r2-sighting b { font: 600 17px var(--font-display); color: var(--rc, #fff); }
+.r2-sighting.uncommon { --rc: var(--r-uncommon); } .r2-sighting.rare { --rc: var(--r-rare); } .r2-sighting.legendary { --rc: var(--r-legendary); } .r2-sighting.secret { --rc: var(--r-secret); }
+.r2-sighting { box-shadow: inset 0 0 0 1px var(--rc, rgba(255,255,255,.14)); }
+.r2-fresh { grid-column: 1 / -1; font: 13px var(--font-mono); color: var(--sepia); } .r2-fresh b { color: var(--ink-dark); }
+.g2-rarity { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+.g2-rar { position: relative; padding: 8px 10px 12px; border-radius: 10px; background: rgba(4, 6, 16, .45); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); overflow: hidden; }
+.g2-rar b { display: block; font: 700 16px var(--font-mono); color: var(--rc); } .g2-rar span { font: 10px var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.g2-rar i { position: absolute; left: 0; bottom: 0; height: 3px; width: calc(var(--p) * 100%); background: var(--rc); box-shadow: 0 0 10px var(--rc); }
+.g2-rar.common { --rc: var(--r-common); } .g2-rar.uncommon { --rc: var(--r-uncommon); } .g2-rar.rare { --rc: var(--r-rare); } .g2-rar.legendary { --rc: var(--r-legendary); }
+.g2-voices { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.g2-voice { text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border: 0; border-radius: 14px; cursor: pointer; color: var(--text);
+  background: rgba(4, 6, 16, .5); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 55%, transparent); transition: box-shadow .2s, transform .2s; }
+.g2-voice:hover:not(.locked) { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--c), 0 0 20px color-mix(in srgb, var(--c) 30%, transparent); }
+.g2-voice b { font: 600 17px var(--font-display); color: var(--c); } .g2-voice span { font-size: 13px; color: var(--text-2); } .g2-voice small { font: 11px var(--font-mono); color: var(--muted); }
+.g2-voice.locked { cursor: default; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); } .g2-voice.locked b { color: var(--muted); letter-spacing: .2em; }
+.g2-loglines { display: flex; flex-direction: column; gap: 6px; max-height: 60vh; overflow: auto; }
+.g2-logline { display: grid; grid-template-columns: 92px 1fr auto; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; background: rgba(255, 255, 255, .04); font-size: 14px; }
+.g2-logline.unheard .g2-ltext { color: var(--muted); letter-spacing: .2em; }
+.g2-rtag { font: 10px var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--rc); }
+.g2-logline.common { --rc: var(--r-common); } .g2-logline.uncommon { --rc: var(--r-uncommon); } .g2-logline.rare { --rc: var(--r-rare); } .g2-logline.legendary { --rc: var(--r-legendary); }
+.g2-sightings { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.g2-sight { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border-radius: 14px; background: rgba(4, 6, 16, .5); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rc) 60%, transparent); }
+.g2-sight small { font: 10px var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--rc); } .g2-sight b { font: 600 16px var(--font-display); color: #fff; } .g2-sight span { font-size: 13px; color: var(--text-2); }
+.g2-sight.unseen { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); } .g2-sight.unseen b { color: var(--muted); letter-spacing: .2em; }
+.g2-sight.uncommon { --rc: var(--r-uncommon); } .g2-sight.rare { --rc: var(--r-rare); } .g2-sight.legendary { --rc: var(--r-legendary); } .g2-sight.secret { --rc: var(--r-secret); }
+@media (max-width: 720px) { .g2-rarity { grid-template-columns: repeat(2, 1fr); } .g2-logline { grid-template-columns: 70px 1fr auto; font-size: 13px; } }
 /* Soundtrack screen: a sticky player (painting, count lamp, seek, controls) beside the track list; on phones the
    player is a compact bar stuck to the top while the list scrolls under it. */
 body[data-screen="soundtrack"] .oc-vignette { background: radial-gradient(ellipse 120% 90% at 50% 30%, transparent 30%, rgba(2, 3, 10, .82) 100%), rgba(2, 3, 10, .42); }
@@ -626,7 +669,7 @@ body[data-screen="line"] .screen.is-on, body[data-screen="report"] .screen.is-on
 </style></head><body data-screen="title">
 <div id="ocean" aria-hidden="true"></div><div id="app"></div>
 <script>
-window.DC_BUILD = 'Nov 30, 2026 8:50 PM';
+window.DC_BUILD = 'Nov 30, 2026 9:30 PM';
 /*
  * RT: the rhythm model ("rhythm theory").
  *
@@ -8391,6 +8434,11 @@ const Media = (() => {
     hush: 'music/hush.m4a', storm: 'music/storm.m4a', curious: 'music/curious.m4a', logged: 'sfx/logged.m4a', find: 'sfx/find.m4a',
     pell: 'voice/pell.mp3', keel: 'voice/keel.mp3', count: 'voice/count.mp3',
     pell2: 'voice/pell2.mp3', keel2: 'voice/keel2.mp3', count2: 'voice/count2.mp3', megalamp: 'sfx/megalamp.m4a', ultralamp: 'sfx/ultralamp.m4a',
+    // the rarity radio (2026-11-30): more Pell and Keel, four unlockable voices, and sounds for the sightings
+    pell3: 'voice/pell3.mp3', pell4: 'voice/pell4.mp3', pell5: 'voice/pell5.mp3', pell6: 'voice/pell6.mp3', keel3: 'voice/keel3.mp3', keel4: 'voice/keel4.mp3',
+    wren: 'voice/wren.m4a', lux: 'voice/lux.m4a', sphere: 'voice/sphere.mp3', choir: 'voice/choir.mp3',
+    ev_milky: 'sfx/ev_milky.m4a', ev_sub: 'sfx/ev_sub.m4a', ev_duck: 'sfx/ev_duck.m4a', ev_tentacle: 'sfx/ev_tentacle.m4a', ev_snore: 'sfx/ev_snore.m4a',
+    ev_lightning: 'sfx/ev_lightning.m4a', ev_chime: 'sfx/ev_chime.m4a', ev_wink: 'sfx/ev_wink.m4a',
     ambience: 'sfx/ambience.m4a', divestart: 'sfx/divestart.m4a', pursuit: 'sfx/pursuit.m4a', eye: 'sfx/eye.m4a',
     fulllamp: 'sfx/fulllamp.m4a', typewriter: 'sfx/typewriter.m4a',
   };
@@ -8417,6 +8465,8 @@ const Media = (() => {
     // the dive beds and voices first, then the rest
     const order = ['shelf', 'twilight', 'count', 'pell', 'keel', 'menu', 'title', 'pursuit_shelf', 'pursuit_twilight', 'hush', 'storm', 'curious',
       'ambience', 'fulllamp', 'logged', 'find', 'divestart', 'pursuit', 'eye', 'typewriter', 'midnight', 'floor'];
+    // everything else in AUDIO after those (2026-11-30: the Mega/Ultra sounds were left off this list and never loaded)
+    Object.keys(AUDIO).forEach(id => { if (order.indexOf(id) < 0) order.push(id); });
     order.reduce((p, id) => p.then(() => fetch(url(AUDIO[id])).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
       .then(decode).then(b => { buf[id] = b; if (Bed.TRACKS[id]) Bed.align(id, b); (waits['a:' + id] || []).forEach(f => f(b)); delete waits['a:' + id]; })
       .catch(e => { failed[id] = true; console.warn('[Media] ' + id + ' not loaded:', e && e.message); })), Promise.resolve());
@@ -8700,18 +8750,44 @@ const Voice = (() => {
     // Mega and Ultra Lamp (2026-11-30): same voices, flow O5Jz2K3DgEq8ZFXOINys, take b. Gains matched by loudness:
     // the new Pell take is about 2 dB hotter than his first one, so it plays 2 dB lower.
     count2: { count: true, gain: 0.78, lines: ['Mega lamp.', 'Ultra lamp.'], seg: [[0.01, 1.09], [2.55, 3.59]] },
-    pell2: { radio: true, gain: 0.52, lines: [
+    pell2: { radio: true, gain: 0.46, lines: [   // 0.52 → 0.46 after measuring speech loudness the same way as the rest
       'Mega lamp! The whole canyon is lit up! Is that you? That is you!', 'Topside! Our instruments say mega! We did not know they said mega!',
       'The jellies are rising! They only do that for good readers! I made that up! It is true now!',
       'Ultra lamp! Something enormous is singing! Keep reading! Do not stop!', 'I can see you from up here! Through a mile of water! Ultra!',
       'That is not a whale! That is a choir! It is made of notes! Read on!'],
       seg: [[0, 5.45], [6.21, 11.38], [12.27, 18.48], [19.4, 25.15], [25.98, 30.78], [31.66, 37.08]] },
-    keel2: { gain: 0.84, lines: ['Mega. I will allow it.', 'The canyon lit up. I did not tell it to.',
+    keel2: { gain: 0.97, lines: ['Mega. I will allow it.', 'The canyon lit up. I did not tell it to.',
       'Ultra. I have run out of corrections. I will invent some.', 'The Choir came to listen. It does not come for everyone.'],
       seg: [[0.08, 2.6], [3.64, 6.94], [7.88, 12.44], [13.47, 17.35]] },
   };
   const index = {};
   for (const [set, v] of Object.entries(SETS)) v.lines.forEach((l, i) => { index[l] = { set, i }; });
+  // more sets from other files (src/06_radio_lines.js): { name: { lines, seg, gain, radio, tape, deep, count } }
+  function addSets(more) { for (const [set, v] of Object.entries(more)) { SETS[set] = v; v.lines.forEach((l, i) => { index[l] = { set, i }; }); } }
+  // Wren's tape logs: a band-limited cassette tone, no static, no distortion
+  let tapeChain = null;
+  function tape(c) {
+    if (tapeChain && tapeChain.ctx === c) return tapeChain.input;
+    const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 180;
+    const pk = c.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = 2200; pk.gain.value = 2; pk.Q.value = 0.7;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200;
+    hp.connect(pk).connect(lp).connect(MediaOut());
+    tapeChain = { ctx: c, input: hp };
+    return hp;
+  }
+  // the Choir: slowed a little (deeper) and sent into a long, dark reverb, like a voice the size of a whale
+  let hall = null;
+  function reverb(c) {
+    if (hall && hall.ctx === c) return hall.input;
+    const len = Math.round(c.sampleRate * 3.2), ir = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+    const cv = c.createConvolver(); cv.buffer = ir;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400;
+    const wet = c.createGain(); wet.gain.value = 0.45;
+    cv.connect(lp).connect(wet).connect(MediaOut());
+    hall = { ctx: c, input: cv };
+    return cv;
+  }
   let radioChain = null, last = null;
   function radio(c) {
     if (radioChain && radioChain.ctx === c) return radioChain.input;
@@ -8739,32 +8815,38 @@ const Voice = (() => {
     Snd.init();
     const c = Snd.ctx, [a, z] = v.seg[i], at = Math.max(c.currentTime + 0.02, o.at || 0);
     const isCount = !!v.count || set === 'count';   // counting-engine lines never interrupt or duck anything
+    const rate = v.rate || 1;
     if (o.interrupt !== false && last && !isCount) { try { last.stop(); } catch (e) {} }
     const s = c.createBufferSource(); s.buffer = b;
-    const g = c.createGain(); g.gain.value = v.gain * (o.gain || 1) * (Snd.levels.voice / 0.9);
-    s.connect(g).connect(v.radio ? radio(c) : MediaOut());
+    const g = c.createGain(); g.gain.value = v.gain * (v.lg ? v.lg[i] || 1 : 1) * (o.gain || 1) * (Snd.levels.voice / 0.9);   // lg: per-line level
+    s.playbackRate.value = rate;
+    s.connect(g).connect(v.radio ? radio(c) : v.tape ? tape(c) : MediaOut());
+    if (v.reverb) g.connect(reverb(c));
     if (v.radio) squelch(c, at, 0.12);
     s.start(at + (v.radio ? 0.1 : 0), a, z - a);
     if (!isCount) {
       last = s;
-      const dur = z - a + (v.radio ? 0.1 : 0);
+      const dur = (z - a) / rate + (v.radio ? 0.1 : 0) + (v.reverb ? 1 : 0);
       Music.duck(true); Bed.duck(true);
       setTimeout(() => { if (last === s) { Music.duck(false); Bed.duck(false); } }, (at - c.currentTime + dur) * 1000);
       return dur;
     }
-    return z - a;
+    return (z - a) / rate;
   }
   function say(text, o) { const k = index[text]; return k ? play(k.set, k.i, o) : 0; }
   function count(i, at) { return play('count', i, { at, interrupt: false }); }
   // The count-in word should land on the beat: the line starts 60 ms (its padding) plus the attack earlier.
   const LEAD = 0.075;
-  return { say, count, play, has: text => !!index[text], LEAD, SETS };
+  return { say, count, play, has: text => !!index[text], LEAD, SETS, addSets };
 })();
 
 // ------------------------------------------------------------------------------------------------ Sfx
 const Sfx = (() => {
   const GAIN = { divestart: 0.55, pursuit: 0.9, eye: 0.8, fulllamp: 0.55, typewriter: 0.45, ambience: 0.3, logged: 0.7, find: 0.7,
-    megalamp: 1.0, ultralamp: 0.55 };   // ElevenLabs sound effects (2026-11-30), levelled to the Full Lamp shimmer by loudness
+    megalamp: 1.0, ultralamp: 0.55,
+    // sightings (2026-11-30): quiet, under the band, never rhythmic; levelled by loudness (README "rarity radio")
+    // takes: chime b, duck a, lightning a, milky a, snore b, sub b, tentacle a, wink a (about -27 dB effective; snore/tentacle -25)
+    ev_milky: 1.68, ev_sub: 0.64, ev_duck: 0.34, ev_tentacle: 0.66, ev_snore: 1.0, ev_lightning: 0.77, ev_chime: 1.13, ev_wink: 0.29 };   // ElevenLabs sound effects (2026-11-30), levelled to the Full Lamp shimmer by loudness
   function play(name, o) {
     o = o || {};
     const b = Media.buffer(name); if (!b) return null;
@@ -8798,6 +8880,23 @@ const Ambience = (() => {
   }
   function refresh() { if (g) g.gain.setTargetAtTime(want * (menu ? Music.levelGain : 1) * (Snd.levels.sfx / 0.9), g.context.currentTime, 0.1); }
   return { set, refresh };
+})();
+/*
+ * Deep Count 2 only: U.el also sets CSS custom properties given in `style` (e.g. { '--glow': '#7FD8CE' }).
+ * The shared helper uses Object.assign(node.style, …), which silently ignores names starting with "--", so the plates'
+ * glow colours, the Lamp segments' --i and the radio's colours never applied. Patched here (not in src/game/00_util.js)
+ * so Deep Count 1 stays exactly as it is.
+ */
+(function () {
+  'use strict';
+  const base = U.el;
+  U.el = function (spec, props) {
+    const node = base.apply(this, arguments);
+    if (props && typeof props === 'object' && !(props instanceof Node) && !Array.isArray(props) && props.style && typeof props.style === 'object') {
+      for (const k of Object.keys(props.style)) if (k.slice(0, 2) === '--' && props.style[k] != null) node.style.setProperty(k, String(props.style[k]));
+    }
+    return node;
+  };
 })();
 /*
  * Deeper creatures (Deep Count 2 only; teacher, 2026-11-30: "not much increase in complexity", and a difficulty
@@ -8847,6 +8946,469 @@ Game.add('creatures', [
     note: 'Officially extinct. Nobody told it. Three even notes squeezed into one beat: a triplet.' },
 ]);
 /*
+ * The rarity radio and the sightings (Deep Count 2; NEXT-UPGRADES items 1 and 6, teacher 2026-11-30:
+ *   "More vocal audio cues/japes, but more infrequent overall. Maximize variety over time. LOTS of cues with
+ *    uncommon/rare/legendary frequency. Unlock a few rare/unique vocal characters as rewards."
+ *   "I loved the giant eye emerging. Other easter egg events are most welcome.")
+ *
+ * One rarity system for both:
+ *  - every voice line and every sighting has a rarity: common (weight 1), uncommon (0.3), rare (0.08), legendary (0.02);
+ *  - each student's save remembers what they have heard and seen (st.radio). Within one speaker and one rarity, a line
+ *    does not come back until the others that fit the moment have played (the pool cycles), and the last few lines
+ *    never repeat;
+ *  - who speaks is chosen first (Pell most, Keel now and then, unlocked guests sometimes), then which line.
+ * Fewer lines per dive: the dive (src/40_dive.js) speaks in a breather only when it has a reason (a teaching line the
+ * first times an encounter appears, a new creature, a sighting, Mega/Ultra) or, otherwise, about one breather in three.
+ *
+ * Unlockable voices (rewards): Wren Alvarado (Intern No. 6, tape logs), the Bathysphere, Lux Lumen (WDEEP late-night
+ * radio) and the Choir. Each introduces itself in the first breather of the next dive after it unlocks.
+ *
+ *   Radio.CAST, Radio.LINES, Radio.EVENTS, Radio.W
+ *   Radio.addLines([{ id, who, ctx, rarity, text }])     (src/06_radio_lines.js adds the recorded ones)
+ *   Radio.pick(st, { ctx: [..], speaker?, speakers? }) -> line or null   (does not mark it; call Radio.heard)
+ *   Radio.heard(st, line) -> true if this student had never heard it
+ *   Radio.available(st) -> cast ids this student can hear;  Radio.unlock(st) -> newly unlocked cast (also queues intros)
+ *   Radio.rollEvent(st, zone) -> event id or null;  Radio.saw(st, id) -> true if new
+ *   Radio.stats(st) -> { heard, total, byRarity: { r: [heard, total] } }
+ */
+const Radio = (() => {
+  'use strict';
+  const W = { common: 1, uncommon: 0.3, rare: 0.08, legendary: 0.02 };
+  const RARITIES = ['common', 'uncommon', 'rare', 'legendary'];
+  const logged = st => Survey.creatures(st).filter(c => c.tier >= 2).length;
+  const CAST = [
+    { id: 'pell', name: 'Dr. Pell', role: 'Topside radio', tag: 'TOPSIDE', color: '#E8C46A', w: 1 },
+    { id: 'keel', name: 'Keel', role: 'Metronome of the Survey', tag: 'KEEL', color: '#7FD8CE', w: 0.22 },
+    { id: 'wren', name: 'Wren Alvarado', role: 'Intern No. 6 · tape logs', tag: 'TAPE · WREN', color: '#F2A07B', w: 0.32,
+      unlock: st => logged(st) >= 4, hint: 'Log four specimens.' },
+    { id: 'sphere', name: 'The Bathysphere', role: 'Your vessel, since 1911', tag: 'THE SPHERE', color: '#D9B46A', w: 0.3,
+      unlock: st => (st.dives || 0) >= 10, hint: 'Make ten dives.' },
+    { id: 'lux', name: 'Lux Lumen', role: 'WDEEP · 1,100 fathoms on your dial', tag: 'WDEEP · LUX', color: '#B48CFF', w: 0.32,
+      unlock: st => (st.lampBest || 0) >= 5 || Survey.depth(st) >= 550, hint: 'Light a Mega Lamp, or reach Midnight.' },
+    { id: 'choir', name: 'The Choir', role: 'A whale made of notes', tag: 'THE CHOIR', color: '#7FF0D8', w: 0.22,
+      unlock: st => (st.lampBest || 0) >= 6, hint: 'Light the Ultra Lamp.' },
+  ];
+  const castOf = id => CAST.find(c => c.id === id);
+  // The first lines (src/content/20_lines.js, recorded in Voice.SETS pell/keel/pell2/keel2) join as the common pool.
+  const P = (id, ctx, rarity, text) => ({ id, who: 'pell', ctx, rarity, text });
+  const K = (id, ctx, rarity, text) => ({ id, who: 'keel', ctx, rarity, text });
+  const LINES = [
+    P('p.shoal.1', 'shoal', 'common', 'Big sonar return! Probably fish! Possibly fish!'),
+    P('p.shoal.2', 'shoal', 'common', 'A shoal! Read it before it reads you! Ha!'),
+    P('p.shoal.3', 'shoal', 'common', 'Contacts ahead! Count them out loud, inside your head!'),
+    P('p.new.1', 'newcomer', 'common', 'Unknown contact in the Shoal! How exciting! Read it carefully!'),
+    P('p.new.2', 'newcomer', 'common', 'New creature on sonar! Listen to its call, then read it!'),
+    P('p.hush.1', 'hush', 'common', 'Shh! Something the size of a building is sleeping! Rests matter!'),
+    P('p.hush.2', 'hush', 'common', 'Whisper mode! Every stray tap is a pebble on a giant!'),
+    P('p.chain.1', 'chain', 'common', 'The same shape keeps coming back! Spot the links!'),
+    P('p.chain.2', 'chain', 'common', 'A chain creature! It repeats itself! Like me! Ha!'),
+    P('p.eel.1', 'eel', 'common', 'That eel is swimming backwards! Rhythms reversed! Love it!'),
+    P('p.eel.2', 'eel', 'common', 'Retrograde! Each second bar is the one before, backwards!'),
+    P('p.storm.1', 'storm', 'common', 'Ink storm! Dense water! Keep your eyes moving!'),
+    P('p.storm.2', 'storm', 'common', 'Visibility poor! Notes plentiful! Read fast!'),
+    P('p.pursuit.1', 'pursuit', 'common', 'Something large is following you! Clean bars, please!'),
+    P('p.pursuit.2', 'pursuit', 'common', 'Do not look behind you! Read forward! Faster is fine!'),
+    P('p.ascent.1', 'ascent', 'common', 'Bring her up nice and easy! Two calm bars!'),
+    P('p.ascent.2', 'ascent', 'common', 'Ascent! The surface misses you! Probably!'),
+    P('p.rest.1', 'any', 'common', 'Rest bar! Hold still! The shrimp are watching!'),
+    P('p.rest.2', 'any', 'common', 'Whole bar of rest! Do absolutely nothing! Beautifully!'),
+    P('p.won.1', 'pursuit.won', 'common', 'It lost interest! You read it right off your tail!'),
+    P('p.lost.1', 'pursuit.lost', 'common', 'It got close! Very close! Anyway!'),
+    P('p.woke.1', 'hush.woke', 'common', 'It woke up a little! It is fine! Probably!'),
+    P('p.slept.1', 'hush.slept', 'common', 'It slept through the whole thing! Wonderful!'),
+    P('p.mega.1', 'lamp.mega', 'rare', 'Mega lamp! The whole canyon is lit up! Is that you? That is you!'),
+    P('p.mega.2', 'lamp.mega', 'rare', 'Topside! Our instruments say mega! We did not know they said mega!'),
+    P('p.mega.3', 'lamp.mega', 'rare', 'The jellies are rising! They only do that for good readers! I made that up! It is true now!'),
+    P('p.ultra.1', 'lamp.ultra', 'legendary', 'Ultra lamp! Something enormous is singing! Keep reading! Do not stop!'),
+    P('p.ultra.2', 'lamp.ultra', 'legendary', 'I can see you from up here! Through a mile of water! Ultra!'),
+    P('p.ultra.3', 'lamp.ultra', 'legendary', 'That is not a whale! That is a choir! It is made of notes! Read on!'),
+    K('k.fair.1', 'verdict.FAIR COPY', 'common', 'Acceptable.'), K('k.fair.2', 'verdict.FAIR COPY', 'common', 'Acceptable. Do not let it go to your head.'),
+    K('k.fair.3', 'verdict.FAIR COPY', 'common', 'I have nothing to correct. Unsettling.'), K('k.fair.4', 'verdict.FAIR COPY', 'common', 'A fair copy. I wrote it down.'),
+    K('k.logged.1', 'verdict.LOGGED', 'common', 'Close to acceptable.'), K('k.logged.2', 'verdict.LOGGED', 'common', 'You read it. That is the job.'),
+    K('k.logged.3', 'verdict.LOGGED', 'common', 'Tidy. Mostly.'), K('k.logged.4', 'verdict.LOGGED', 'common', 'The Survey accepts this, with notes.'),
+    K('k.smudged.1', 'verdict.SMUDGED', 'common', 'Some beats arrived. Others were tourists.'), K('k.smudged.2', 'verdict.SMUDGED', 'common', 'Readable. Barely. Again.'),
+    K('k.smudged.3', 'verdict.SMUDGED', 'common', 'The rhythm was there. You were nearby.'), K('k.smudged.4', 'verdict.SMUDGED', 'common', 'Logged, with a smudge or two.'),
+    K('k.reread.1', 'verdict.REREAD', 'common', 'The ink ran. Breathe, then read.'), K('k.reread.2', 'verdict.REREAD', 'common', 'Slower eyes. One bar ahead.'),
+    K('k.reread.3', 'verdict.REREAD', 'common', 'We go again. That is the job.'), K('k.reread.4', 'verdict.REREAD', 'common', 'Read the page, not the panic.'),
+    K('k.flooded.1', 'verdict.FLOODED', 'common', 'Tapping everything is not reading.'), K('k.flooded.2', 'verdict.FLOODED', 'common', 'Fewer taps. More looking.'),
+    K('k.flooded.3', 'verdict.FLOODED', 'common', 'The ocean is full of noise. Do not add to it.'), K('k.flooded.4', 'verdict.FLOODED', 'common', 'Mashing scares the specimens.'),
+    K('k.good', 'verdict.good', 'rare', 'Good.'),
+    K('k.mega.1', 'report.mega', 'rare', 'Mega. I will allow it.'), K('k.mega.2', 'report.mega', 'rare', 'The canyon lit up. I did not tell it to.'),
+    K('k.ultra.1', 'report.ultra', 'legendary', 'Ultra. I have run out of corrections. I will invent some.'),
+    K('k.ultra.2', 'report.ultra', 'legendary', 'The Choir came to listen. It does not come for everyone.'),
+  ];
+  function addLines(list) { list.forEach(l => { if (!LINES.some(x => x.id === l.id)) LINES.push(l); }); }
+
+  // Sightings. Random ones are rolled once per dive (about 45% of dives see one); secrets are earned by reading.
+  const EVENTS = [
+    { id: 'lanterns', name: 'Lanternfish swarm', rarity: 'uncommon', sfx: 'ev_chime', desc: 'More lanternfish live in the sea than any other fish on Earth.' },
+    { id: 'milky', name: 'Milky sea', rarity: 'uncommon', sfx: 'ev_milky', desc: 'Billions of glowing bacteria lit the water at once. Sailors have seen it from ships.' },
+    { id: 'sub', name: 'Another submarine', rarity: 'uncommon', sfx: 'ev_sub', desc: 'Orange. Blinking. Not ours. It did not call.' },
+    { id: 'bottle', name: 'Message in a bottle', rarity: 'uncommon', sfx: 'ev_chime', desc: 'The note inside says: COUNT THE RESTS.' },
+    { id: 'comb', name: 'Comb jelly', rarity: 'rare', sfx: 'ev_chime', desc: 'Its rainbow is rows of tiny beating hairs that scatter the light.' },
+    { id: 'siphon', name: 'Siphonophore', rarity: 'rare', sfx: 'ev_chime', desc: 'A colony up to 40 meters long, pretending to be one animal. A chain creature, like the Chain.',
+      hint: 'Rare. Or read a Chain without a slip.' },
+    { id: 'duck', name: 'A sinking rubber duck', rarity: 'rare', zones: ['shelf', 'twilight'], sfx: 'ev_duck', desc: 'That is not how ducks work.' },
+    { id: 'hammer', name: 'Hammerhead school', rarity: 'rare', zones: ['twilight', 'midnight', 'floor'], sfx: null, desc: 'Hammerheads gather in schools by day. Keel says they are show-offs.' },
+    { id: 'tentacle', name: 'The tentacle', rarity: 'legendary', sfx: 'ev_tentacle', desc: 'Something under the canyon kept time with you. Perfect time.' },
+    { id: 'wink', name: 'The far wink', rarity: 'legendary', sfx: 'ev_wink', desc: 'Something very far away opened one eye and winked.' },
+    { id: 'snore', name: 'The giant snores', secret: true, sfx: 'ev_snore', desc: 'It snored on the beat.', hint: 'Let the sleeper sleep: a Hush with no stray taps.' },
+    { id: 'backeel', name: 'The backwards eel', secret: true, sfx: 'ev_chime', desc: 'It swam tail first through the whole canyon.', hint: 'Read a Retrograde Eel without a slip.' },
+    { id: 'lightning', name: 'Ink lightning', secret: true, sfx: 'ev_lightning', desc: 'The Ink Storm applauded.', hint: 'Read an Ink Storm without a slip.' },
+  ];
+  const EW = { uncommon: 1, rare: 0.3, legendary: 0.07 };
+
+  function radio(st) {
+    const r = st.radio || (st.radio = {});
+    r.heard = r.heard || {}; r.cyc = r.cyc || {}; r.recent = r.recent || []; r.seen = r.seen || {}; r.ecyc = r.ecyc || [];
+    r.unlocked = r.unlocked || []; r.intro = r.intro || []; r.enc = r.enc || {};
+    return r;
+  }
+  const available = st => CAST.filter(c => !c.unlock || radio(st).unlocked.indexOf(c.id) >= 0).map(c => c.id);
+  function unlock(st) {
+    const r = radio(st), out = [];
+    CAST.forEach(c => { if (c.unlock && r.unlocked.indexOf(c.id) < 0 && c.unlock(st)) { r.unlocked.push(c.id); r.intro.push(c.id); out.push(c); } });
+    return out;
+  }
+  const rnd = a => a[Math.floor(Math.random() * a.length)];
+  function weighted(items, w) {
+    const tot = items.reduce((s, x) => s + w(x), 0); if (!(tot > 0)) return null;
+    let k = Math.random() * tot;
+    for (const x of items) { k -= w(x); if (k <= 0) return x; }
+    return items[items.length - 1];
+  }
+  // lines for this speaker that fit the moment (Pell and Keel by context; guests have their own 'guest' pool)
+  function fits(st, who, ctx) {
+    const guest = !!castOf(who).unlock;
+    return LINES.filter(l => l.who === who && (guest ? l.ctx === 'guest' && ctx.indexOf('guest') >= 0 || ctx.indexOf(l.ctx) >= 0 && l.ctx !== 'guest' : ctx.indexOf(l.ctx) >= 0) && Voice.has(l.text));
+  }
+  function pick(st, o) {
+    const r = radio(st), ctx = o.ctx || ['any'];
+    const can = o.speaker ? [o.speaker] : (o.speakers || available(st));
+    const speakers = can.filter(w => castOf(w) && fits(st, w, ctx).length);
+    const who = weighted(speakers, w => castOf(w).w); if (!who) return null;
+    const pool = fits(st, who, ctx).filter(l => r.recent.indexOf(l.id) < 0);
+    if (!pool.length) return null;
+    // within each rarity, lines already played in this cycle wait until the rest have had their turn
+    const live = [];
+    RARITIES.forEach(rar => {
+      const tier = pool.filter(l => l.rarity === rar); if (!tier.length) return;
+      const key = who + ':' + rar, done = r.cyc[key] || (r.cyc[key] = []);
+      let fresh = tier.filter(l => done.indexOf(l.id) < 0);
+      if (!fresh.length) { r.cyc[key] = done.filter(id => !tier.some(l => l.id === id)); fresh = tier; }
+      fresh.forEach(l => live.push(l));
+    });
+    return weighted(live, l => W[l.rarity]);
+  }
+  function heard(st, line) {
+    if (!line) return false;
+    const r = radio(st), isNew = !r.heard[line.id];
+    r.heard[line.id] = (r.heard[line.id] || 0) + 1;
+    const key = line.who + ':' + line.rarity; (r.cyc[key] || (r.cyc[key] = [])).push(line.id);
+    r.recent.push(line.id); if (r.recent.length > 6) r.recent.shift();
+    return isNew;
+  }
+  const byText = text => LINES.find(l => l.text === text) || null;
+
+  function rollEvent(st, zone, chance) {
+    if (Math.random() > (chance == null ? 0.45 : chance)) return null;
+    const r = radio(st);
+    const pool = EVENTS.filter(e => !e.secret && (!e.zones || e.zones.indexOf(zone) >= 0)), live = [];
+    // like the lines: within each rarity, a sighting waits until the others of that rarity have been seen (so rarity still means rare)
+    ['uncommon', 'rare', 'legendary'].forEach(rar => {
+      const tier = pool.filter(e => e.rarity === rar); if (!tier.length) return;
+      let fresh = tier.filter(e => r.ecyc.indexOf(e.id) < 0);
+      if (!fresh.length) { r.ecyc = r.ecyc.filter(id => !tier.some(e => e.id === id)); fresh = tier; }
+      fresh.forEach(e => live.push(e));
+    });
+    const e = weighted(live, x => EW[x.rarity] || 0.5);
+    return e ? e.id : null;
+  }
+  function saw(st, id) {
+    const r = radio(st), isNew = !r.seen[id];
+    r.seen[id] = (r.seen[id] || 0) + 1;
+    const e = EVENTS.find(x => x.id === id); if (e && !e.secret) r.ecyc.push(id);
+    return isNew;
+  }
+  function stats(st) {
+    const r = radio(st), voiced = LINES.filter(l => Voice.has(l.text)), out = { heard: 0, total: voiced.length, byRarity: {} };
+    RARITIES.forEach(k => { out.byRarity[k] = [0, 0]; });
+    voiced.forEach(l => { const h = r.heard[l.id] ? 1 : 0; out.heard += h; out.byRarity[l.rarity][0] += h; out.byRarity[l.rarity][1]++; });
+    return out;
+  }
+  return { CAST, LINES, EVENTS, W, RARITIES, castOf, addLines, radio, available, unlock, pick, heard, byText, rollEvent, saw, stats, rnd };
+})();
+/*
+ * GENERATED (v2/tools/radio-build.py; texts in v2/tools/radio-lines.py; 2026-11-30). The recorded lines of the rarity radio:
+ * more Dr. Pell and Keel, and the four unlockable voices (Wren Alvarado, Lux Lumen, the Bathysphere, the Choir).
+ * ElevenLabs flow O5Jz2K3DgEq8ZFXOINys, take b of each batch (session ids in v2/voice-raw/_batch-2026-11-30-radio.json).
+ * To change a line: edit radio-lines.py, re-record that batch, split it (v2/tools/split.js), run radio-build.py again.
+ */
+Voice.addSets({
+  pell3: { radio: true, gain: 1,   // take b; per-line gains level every line to -21.0 dB (whispers -4), peaks under -1.5 dBFS
+    lines: [
+      "Reminder from Topside! A rest is a beat that holds its breath!",
+      "Fun fact! Two eighth notes fit in one beat! Like twins! Fast twins!",
+      "Eyes one bar ahead! Your hands will catch up! They always do!",
+      "If you lose your place, find beat one! Beat one is always home!",
+      "Topside! The coffee machine is counting in four! We are very proud of it!",
+      "Topside here! I named a barnacle after you! It is doing great!",
+      "Lovely reading! The sonar just went boop! That is its happy noise!",
+      "Topside! A seagull is sitting on the antenna! Reception is now seagull-based!",
+      "Personal update! I can whistle in six-eight now! Nobody asked! I am telling you!",
+      "Tip from my grandmother! Say the and inside your head! She was a tugboat captain!",
+      "Someone left a sandwich on the sonar! Every contact now reads as ham!",
+      "Topside! The ship's cat has learned Morse code! It only says: more fish.",
+      "Confession, intern! I have never actually been in the ocean! Carry on!",
+      "Good news! We found the end of the cable! It was attached to you!"],
+    seg: [[0.02, 4.25], [5.26, 10.82], [11.65, 15.61], [16.43, 20.95], [21.86, 26.47], [27.26, 31.55], [32.38, 36.9], [37.71, 42.79], [43.56, 48.8], [49.63, 54.8], [55.52, 60.01], [60.82, 65.82], [66.57, 71.15], [71.92, 75.74]],
+    lg: [0.667, 0.725, 0.619, 0.931, 0.828, 0.756, 0.784, 0.829, 0.837, 0.985, 0.867, 0.864, 0.829, 0.885] },
+  pell4: { radio: true, gain: 1,   // take b; per-line gains level every line to -21.0 dB (whispers -4), peaks under -1.5 dBFS
+    lines: [
+      "The Shelf! Kelp, sunlight, and an alarming number of sea otters!",
+      "Twilight zone! Half the fish down there make their own light! Show-offs!",
+      "Midnight! No sunlight at all! Read by the glow of the creatures!",
+      "The Floor! The pressure is enormous! So is my pride! Keep reading!",
+      "Shh! Rests are silent beats! Count them just like notes!",
+      "It sleeps in four-four time! Do not wake it in any meter!",
+      "Chains repeat! Read the first link carefully and you know the rest!",
+      "Backwards eel! Still read left to right! Only the pattern flips!",
+      "Ink storm! Watch the beams! Each beamed group is one beat!",
+      "It follows the sound of mistakes! So, no pressure! Some pressure!",
+      "Do not be faster than it! Be steadier than it! Steady wins!",
+      "Ascent! Hold the long notes all the way to the next beat!",
+      "Coming up! Topside has cocoa! Topside always has cocoa!"],
+    seg: [[0.02, 4.72], [5.42, 10.47], [11.21, 15.75], [16.52, 21.58], [22.31, 26.94], [27.64, 31.68], [32.45, 36.51], [37.24, 41.59], [42.17, 46.24], [46.88, 50.7], [51.28, 55.44], [55.99, 59.47], [60.03, 64.23]],
+    lg: [0.626, 0.563, 0.684, 0.58, 0.848, 1.521, 0.661, 0.569, 0.581, 0.553, 0.536, 0.477, 0.549] },
+  pell5: { radio: true, gain: 1,   // take b; per-line gains level every line to -21.0 dB (whispers -4), peaks under -1.5 dBFS
+    lines: [
+      "Full lamp! I can see your glow from the ship! Sort of! It is foggy!",
+      "Your lamp is so bright the squid are filing complaints! Keep going!",
+      "Lamp is dim! Totally fine! Find beat one and start counting again!",
+      "Rough patch! Breathe on this rest bar! The next bar is brand new!",
+      "It turned around! I think it was embarrassed! Wonderful reading!",
+      "It got a good look at you! It looked impressed! Probably!",
+      "Not one stray tap! The giant is smiling in its sleep!",
+      "It opened one eye! It closed it again! We are fine! I think!"],
+    seg: [[0, 4.93], [5.97, 10.25], [11.78, 16.51], [18.04, 22.14], [23.71, 27.81], [29.17, 32.83], [34.11, 38.21], [39.54, 44.17]],
+    lg: [0.67, 0.625, 0.663, 0.793, 0.642, 0.827, 1.271, 0.996] },
+  pell6: { radio: true, gain: 1,   // take b; per-line gains level every line to -21.0 dB (whispers -4), peaks under -1.5 dBFS
+    lines: [
+      "Topside! The whole sea just glowed! That is called a milky sea! It is real!",
+      "That rainbow jelly is a comb jelly! The colors are tiny swimming hairs!",
+      "That chain was a siphonophore! Forty meters long! A colony pretending to be one animal!",
+      "Was that a rubber duck? Sinking? That is not how ducks work!",
+      "Another submarine? We are not alone down here? Do not wave! Read!",
+      "A message in a bottle! It says: count the rests! Rude, but correct!",
+      "A lanternfish swarm! There are more of them than any other fish on Earth!",
+      "Was that a tentacle? It was keeping time! Perfect time! I am fine!",
+      "Something very far away just winked at you! I am choosing to find that sweet!",
+      "Did the giant just snore? On the beat? Respect!",
+      "That eel swam backwards through the whole canyon! It read your retrograde!",
+      "A school of hammerheads! Heading to class! Same as you, technically!",
+      "Lightning? Underwater? That was the ink storm applauding you!"],
+    seg: [[0, 6.56], [7.9, 13.07], [14.31, 20.4], [21.34, 25.48], [26.49, 31.31], [32.34, 37.33], [38.15, 42.57], [43.53, 48.27], [49.08, 54.51], [55.47, 59.64], [60.63, 65.29], [65.94, 70.05], [70.59, 74.84]],
+    lg: [0.66, 0.849, 0.705, 0.786, 0.588, 0.611, 0.602, 0.654, 0.903, 1.233, 0.637, 0.663, 0.701] },
+  keel3: { gain: 1,   // take b; per-line gains level every line to -18.1 dB (whispers -4), peaks under -1.5 dBFS
+    lines: [
+      "Beat one. Find it. Keep it.",
+      "I am counting. You may also count.",
+      "Rests are not breaks. They are beats with their mouths closed.",
+      "The page does not move faster. Your eyes do.",
+      "Pell is talking again. Ignore Pell. Read.",
+      "I have kept time since nineteen eleven. Do not rush me.",
+      "A dot is a promise. Keep it.",
+      "I once swallowed a metronome. It is still ticking.",
+      "Fine. You are good at this. Tell no one.",
+      "Keel is not my real name. My real name is a time signature."],
+    seg: [[0.17, 3.62], [4.78, 7.76], [8.72, 13.08], [14.02, 17.55], [18.59, 22.33], [23.23, 27.33], [28.17, 30.8], [31.6, 34.95], [35.79, 38.97], [39.85, 44.31]],
+    lg: [1.334, 0.738, 1.226, 0.799, 0.772, 0.741, 1.035, 1.224, 1.073, 0.813] },
+  keel4: { gain: 1,   // take b; per-line gains level every line to -18.1 dB (whispers -4), peaks under -1.5 dBFS
+    lines: [
+      "Exemplary. I have filed a complaint about how little I had to do.",
+      "Every note where I left it. Suspicious.",
+      "Most of the beats arrived on time. The rest sent postcards.",
+      "Respectable. The ocean nodded.",
+      "Smudges dry. Come back.",
+      "Some of that was very good reading. Keep that part.",
+      "The page will still be here. So will I.",
+      "Read slower than you think. I will wait.",
+      "The taps outnumbered the notes. Let the rests rest.",
+      "Quieter hands. Louder eyes."],
+    seg: [[0.12, 5.01], [6.1, 9.52], [10.57, 14.73], [15.75, 18.25], [19.31, 21.7], [22.75, 25.93], [26.94, 29.57], [30.64, 33.61], [34.61, 38.4], [39.44, 42.17]],
+    lg: [1.132, 1.56, 0.879, 0.721, 0.859, 0.882, 1.052, 1.346, 1.025, 1.023] },
+  wren: { tape: true, gain: 1,   // take b; levelled and peak-limited in the file
+    lines: [
+      "tape log. intern six. if you found this, you got further than me. hi.",
+      "intern six again. the rest is the beat. ask me how i know.",
+      "count the and, even when nothing happens on it. especially then.",
+      "eyes one bar ahead. hands where they are. that's the whole trick.",
+      "if you can hear your own tapping, you're rushing. let the band carry you.",
+      "keel said good to me once. i missed it. i was getting a snack.",
+      "do not tap the vampire squid. it remembers.",
+      "the band gets louder when you read well. that was the only clue i ever got.",
+      "something down here is learning my rhythm. not yours, hopefully.",
+      "pell taped a note to my helmet. it said morale is mandatory. i still have it.",
+      "if you find a cassette labeled do not play... play it.",
+      "last log. the floor goes deeper than the charts. i'm going to count my way down."],
+    seg: [[0.03, 6.32], [7.51, 11.79], [13.05, 17.41], [18.54, 22.71], [23.88, 27.97], [29.26, 32.96], [34.01, 37.6], [38.67, 42.49], [43.69, 47.78], [49.08, 54.3], [55.39, 59.2], [60.36, 65.17]],
+    lg: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  lux: { radio: true, gain: 1,   // take b; levelled and peak-limited in the file
+    lines: [
+      "This is Lux Lumen on WDEEP, broadcasting from eleven hundred fathoms. Stay tuned, little light.",
+      "You're listening to WDEEP. Where the bass is deep, and so is everything else.",
+      "Next up, a slow jam in four-four. Rests included at no extra charge.",
+      "Smooth reading, intern. Smoother than a sea cucumber, and that's saying something.",
+      "Remember, listeners: the off-beat is where the cool notes hang out.",
+      "Dedication going out to the anglerfish. Thanks for keeping the lights on, friend.",
+      "WDEEP traffic: one whale, eastbound, moving at a very relaxed tempo.",
+      "WDEEP weather: dark. Tomorrow: also dark. Chance of glowing: high.",
+      "Caller on line two says syncopation is just rhythm that likes surprises. True.",
+      "This one goes out to the giant sleeping in the Hush. Sweet dreams, big fella.",
+      "WDEEP is brought to you by Pressure. Pressure: it's everywhere.",
+      "We never sign off here at WDEEP. There's no sun to sign off from."],
+    seg: [[0.02, 8.53], [10.66, 16.95], [18.08, 23.56], [24.54, 29.62], [30.64, 34.34], [35.44, 39.73], [40.79, 46.81], [47.72, 54.88], [55.77, 61.09], [62.02, 66.55], [67.53, 73.06], [73.98, 78.76]],
+    lg: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  sphere: { gain: 1,   // take b; per-line gains level every line to -18.3 dB (whispers -4), peaks under -1.5 dBFS
+    lines: [
+      "Creak. Hello, little one. I am the sphere. I have carried interns since nineteen eleven.",
+      "Mind the rivets. They were set to a waltz.",
+      "Sixty beats a minute. That has been my heartbeat for a century.",
+      "My portholes fog when you rush. Breathe, and they clear.",
+      "The cable hums when you read well. Listen.",
+      "Every intern taps a little differently. You tap like a good clock.",
+      "I have touched the bottom eleven times. It was always counting.",
+      "In nineteen thirty-one a trombonist rode down in me. Played the whole way. Perfect time.",
+      "Hear that? No? Good. Silence is a rest the ocean holds for you.",
+      "Between you and me, Keel was much smaller in nineteen eleven. And much louder."],
+    seg: [[0.02, 8.33], [9.1, 17.4], [18.15, 26.44], [27.21, 31.65], [32.36, 35.61], [36.73, 41.59], [42.31, 46.89], [47.7, 54.26], [54.95, 60.54], [61.27, 73.34]],
+    lg: [0.667, 0.689, 0.785, 0.687, 0.58, 0.732, 0.782, 0.594, 0.947, 1.188] },
+  choir: { reverb: true, rate: 0.86, gain: 1,   // take b; per-line gains level every line to -19.0 dB (whispers -4), peaks under -1.5 dBFS
+    lines: [
+      "We are the Choir. We heard you count.",
+      "Before the moon, we kept time. We are keeping it still.",
+      "Every song is a rhythm that learned to sing.",
+      "Small one. Your rests are beautiful. Most forget them.",
+      "For us, a bar is a year. A beat is a tide.",
+      "Read on. The ocean is listening.",
+      "When you leave, we will keep your rhythm. We keep every rhythm.",
+      "You read us into being. Thank you."],
+    seg: [[0.11, 3.94], [4.89, 9.13], [10.03, 13.2], [14.15, 18.91], [19.8, 24.18], [25.1, 27.77], [28.69, 33.04], [33.97, 36.84]],
+    lg: [1.599, 1.676, 1.781, 2.281, 1.988, 1.984, 1.952, 2.016] },
+});
+Radio.addLines([
+  { id: "p.any.1", who: "pell", ctx: "any", rarity: "uncommon", text: "Reminder from Topside! A rest is a beat that holds its breath!" },
+  { id: "p.any.2", who: "pell", ctx: "any", rarity: "uncommon", text: "Fun fact! Two eighth notes fit in one beat! Like twins! Fast twins!" },
+  { id: "p.any.3", who: "pell", ctx: "any", rarity: "uncommon", text: "Eyes one bar ahead! Your hands will catch up! They always do!" },
+  { id: "p.any.4", who: "pell", ctx: "any", rarity: "uncommon", text: "If you lose your place, find beat one! Beat one is always home!" },
+  { id: "p.any.5", who: "pell", ctx: "any", rarity: "uncommon", text: "Topside! The coffee machine is counting in four! We are very proud of it!" },
+  { id: "p.any.6", who: "pell", ctx: "any", rarity: "uncommon", text: "Topside here! I named a barnacle after you! It is doing great!" },
+  { id: "p.any.7", who: "pell", ctx: "any", rarity: "uncommon", text: "Lovely reading! The sonar just went boop! That is its happy noise!" },
+  { id: "p.any.8", who: "pell", ctx: "any", rarity: "rare", text: "Topside! A seagull is sitting on the antenna! Reception is now seagull-based!" },
+  { id: "p.any.9", who: "pell", ctx: "any", rarity: "rare", text: "Personal update! I can whistle in six-eight now! Nobody asked! I am telling you!" },
+  { id: "p.any.10", who: "pell", ctx: "any", rarity: "rare", text: "Tip from my grandmother! Say the and inside your head! She was a tugboat captain!" },
+  { id: "p.any.11", who: "pell", ctx: "any", rarity: "rare", text: "Someone left a sandwich on the sonar! Every contact now reads as ham!" },
+  { id: "p.any.12", who: "pell", ctx: "any", rarity: "legendary", text: "Topside! The ship's cat has learned Morse code! It only says: more fish." },
+  { id: "p.any.13", who: "pell", ctx: "any", rarity: "legendary", text: "Confession, intern! I have never actually been in the ocean! Carry on!" },
+  { id: "p.any.14", who: "pell", ctx: "any", rarity: "legendary", text: "Good news! We found the end of the cable! It was attached to you!" },
+  { id: "p.shelf.1", who: "pell", ctx: "zone.shelf", rarity: "uncommon", text: "The Shelf! Kelp, sunlight, and an alarming number of sea otters!" },
+  { id: "p.twilight.1", who: "pell", ctx: "zone.twilight", rarity: "uncommon", text: "Twilight zone! Half the fish down there make their own light! Show-offs!" },
+  { id: "p.midnight.1", who: "pell", ctx: "zone.midnight", rarity: "uncommon", text: "Midnight! No sunlight at all! Read by the glow of the creatures!" },
+  { id: "p.floor.1", who: "pell", ctx: "zone.floor", rarity: "uncommon", text: "The Floor! The pressure is enormous! So is my pride! Keep reading!" },
+  { id: "p.hush.3", who: "pell", ctx: "hush", rarity: "uncommon", text: "Shh! Rests are silent beats! Count them just like notes!" },
+  { id: "p.hush.4", who: "pell", ctx: "hush", rarity: "rare", text: "It sleeps in four-four time! Do not wake it in any meter!" },
+  { id: "p.chain.3", who: "pell", ctx: "chain", rarity: "uncommon", text: "Chains repeat! Read the first link carefully and you know the rest!" },
+  { id: "p.eel.3", who: "pell", ctx: "eel", rarity: "uncommon", text: "Backwards eel! Still read left to right! Only the pattern flips!" },
+  { id: "p.storm.3", who: "pell", ctx: "storm", rarity: "uncommon", text: "Ink storm! Watch the beams! Each beamed group is one beat!" },
+  { id: "p.pursuit.3", who: "pell", ctx: "pursuit", rarity: "uncommon", text: "It follows the sound of mistakes! So, no pressure! Some pressure!" },
+  { id: "p.pursuit.4", who: "pell", ctx: "pursuit", rarity: "rare", text: "Do not be faster than it! Be steadier than it! Steady wins!" },
+  { id: "p.ascent.3", who: "pell", ctx: "ascent", rarity: "uncommon", text: "Ascent! Hold the long notes all the way to the next beat!" },
+  { id: "p.ascent.4", who: "pell", ctx: "ascent", rarity: "rare", text: "Coming up! Topside has cocoa! Topside always has cocoa!" },
+  { id: "p.full.1", who: "pell", ctx: "lamp.full", rarity: "uncommon", text: "Full lamp! I can see your glow from the ship! Sort of! It is foggy!" },
+  { id: "p.full.2", who: "pell", ctx: "lamp.full", rarity: "rare", text: "Your lamp is so bright the squid are filing complaints! Keep going!" },
+  { id: "p.dim.1", who: "pell", ctx: "lamp.dim", rarity: "uncommon", text: "Lamp is dim! Totally fine! Find beat one and start counting again!" },
+  { id: "p.dim.2", who: "pell", ctx: "lamp.dim", rarity: "uncommon", text: "Rough patch! Breathe on this rest bar! The next bar is brand new!" },
+  { id: "p.won.3", who: "pell", ctx: "pursuit.won", rarity: "rare", text: "It turned around! I think it was embarrassed! Wonderful reading!" },
+  { id: "p.lost.3", who: "pell", ctx: "pursuit.lost", rarity: "uncommon", text: "It got a good look at you! It looked impressed! Probably!" },
+  { id: "p.slept.3", who: "pell", ctx: "hush.slept", rarity: "rare", text: "Not one stray tap! The giant is smiling in its sleep!" },
+  { id: "p.woke.3", who: "pell", ctx: "hush.woke", rarity: "uncommon", text: "It opened one eye! It closed it again! We are fine! I think!" },
+  { id: "p.ev.milky", who: "pell", ctx: "event.milky", rarity: "common", text: "Topside! The whole sea just glowed! That is called a milky sea! It is real!" },
+  { id: "p.ev.comb", who: "pell", ctx: "event.comb", rarity: "common", text: "That rainbow jelly is a comb jelly! The colors are tiny swimming hairs!" },
+  { id: "p.ev.siphon", who: "pell", ctx: "event.siphon", rarity: "common", text: "That chain was a siphonophore! Forty meters long! A colony pretending to be one animal!" },
+  { id: "p.ev.duck", who: "pell", ctx: "event.duck", rarity: "common", text: "Was that a rubber duck? Sinking? That is not how ducks work!" },
+  { id: "p.ev.sub", who: "pell", ctx: "event.sub", rarity: "common", text: "Another submarine? We are not alone down here? Do not wave! Read!" },
+  { id: "p.ev.bottle", who: "pell", ctx: "event.bottle", rarity: "common", text: "A message in a bottle! It says: count the rests! Rude, but correct!" },
+  { id: "p.ev.lanterns", who: "pell", ctx: "event.lanterns", rarity: "common", text: "A lanternfish swarm! There are more of them than any other fish on Earth!" },
+  { id: "p.ev.tentacle", who: "pell", ctx: "event.tentacle", rarity: "common", text: "Was that a tentacle? It was keeping time! Perfect time! I am fine!" },
+  { id: "p.ev.wink", who: "pell", ctx: "event.wink", rarity: "common", text: "Something very far away just winked at you! I am choosing to find that sweet!" },
+  { id: "p.ev.snore", who: "pell", ctx: "event.snore", rarity: "common", text: "Did the giant just snore? On the beat? Respect!" },
+  { id: "p.ev.backeel", who: "pell", ctx: "event.backeel", rarity: "common", text: "That eel swam backwards through the whole canyon! It read your retrograde!" },
+  { id: "p.ev.hammer", who: "pell", ctx: "event.hammer", rarity: "common", text: "A school of hammerheads! Heading to class! Same as you, technically!" },
+  { id: "p.ev.lightning", who: "pell", ctx: "event.lightning", rarity: "common", text: "Lightning? Underwater? That was the ink storm applauding you!" },
+  { id: "k.any.1", who: "keel", ctx: "any", rarity: "uncommon", text: "Beat one. Find it. Keep it." },
+  { id: "k.any.2", who: "keel", ctx: "any", rarity: "uncommon", text: "I am counting. You may also count." },
+  { id: "k.any.3", who: "keel", ctx: "any", rarity: "uncommon", text: "Rests are not breaks. They are beats with their mouths closed." },
+  { id: "k.any.4", who: "keel", ctx: "any", rarity: "uncommon", text: "The page does not move faster. Your eyes do." },
+  { id: "k.any.5", who: "keel", ctx: "any", rarity: "rare", text: "Pell is talking again. Ignore Pell. Read." },
+  { id: "k.any.6", who: "keel", ctx: "any", rarity: "rare", text: "I have kept time since nineteen eleven. Do not rush me." },
+  { id: "k.any.7", who: "keel", ctx: "any", rarity: "rare", text: "A dot is a promise. Keep it." },
+  { id: "k.any.8", who: "keel", ctx: "any", rarity: "rare", text: "I once swallowed a metronome. It is still ticking." },
+  { id: "k.any.9", who: "keel", ctx: "any", rarity: "legendary", text: "Fine. You are good at this. Tell no one." },
+  { id: "k.any.10", who: "keel", ctx: "any", rarity: "legendary", text: "Keel is not my real name. My real name is a time signature." },
+  { id: "k.v.fair.1", who: "keel", ctx: "verdict.FAIR COPY", rarity: "rare", text: "Exemplary. I have filed a complaint about how little I had to do." },
+  { id: "k.v.fair.2", who: "keel", ctx: "verdict.FAIR COPY", rarity: "rare", text: "Every note where I left it. Suspicious." },
+  { id: "k.v.logged.1", who: "keel", ctx: "verdict.LOGGED", rarity: "rare", text: "Most of the beats arrived on time. The rest sent postcards." },
+  { id: "k.v.logged.2", who: "keel", ctx: "verdict.LOGGED", rarity: "rare", text: "Respectable. The ocean nodded." },
+  { id: "k.v.smudged.1", who: "keel", ctx: "verdict.SMUDGED", rarity: "rare", text: "Smudges dry. Come back." },
+  { id: "k.v.smudged.2", who: "keel", ctx: "verdict.SMUDGED", rarity: "rare", text: "Some of that was very good reading. Keep that part." },
+  { id: "k.v.reread.1", who: "keel", ctx: "verdict.REREAD", rarity: "rare", text: "The page will still be here. So will I." },
+  { id: "k.v.reread.2", who: "keel", ctx: "verdict.REREAD", rarity: "rare", text: "Read slower than you think. I will wait." },
+  { id: "k.v.flooded.1", who: "keel", ctx: "verdict.FLOODED", rarity: "rare", text: "The taps outnumbered the notes. Let the rests rest." },
+  { id: "k.v.flooded.2", who: "keel", ctx: "verdict.FLOODED", rarity: "rare", text: "Quieter hands. Louder eyes." },
+  { id: "w.intro", who: "wren", ctx: "guest.intro", rarity: "common", text: "tape log. intern six. if you found this, you got further than me. hi." },
+  { id: "w.1", who: "wren", ctx: "guest", rarity: "common", text: "intern six again. the rest is the beat. ask me how i know." },
+  { id: "w.2", who: "wren", ctx: "guest", rarity: "common", text: "count the and, even when nothing happens on it. especially then." },
+  { id: "w.3", who: "wren", ctx: "guest", rarity: "common", text: "eyes one bar ahead. hands where they are. that's the whole trick." },
+  { id: "w.4", who: "wren", ctx: "guest", rarity: "common", text: "if you can hear your own tapping, you're rushing. let the band carry you." },
+  { id: "w.5", who: "wren", ctx: "guest", rarity: "uncommon", text: "keel said good to me once. i missed it. i was getting a snack." },
+  { id: "w.6", who: "wren", ctx: "guest", rarity: "uncommon", text: "do not tap the vampire squid. it remembers." },
+  { id: "w.7", who: "wren", ctx: "guest", rarity: "uncommon", text: "the band gets louder when you read well. that was the only clue i ever got." },
+  { id: "w.8", who: "wren", ctx: "guest", rarity: "rare", text: "something down here is learning my rhythm. not yours, hopefully." },
+  { id: "w.9", who: "wren", ctx: "guest", rarity: "rare", text: "pell taped a note to my helmet. it said morale is mandatory. i still have it." },
+  { id: "w.10", who: "wren", ctx: "guest", rarity: "legendary", text: "if you find a cassette labeled do not play... play it." },
+  { id: "w.11", who: "wren", ctx: "guest", rarity: "legendary", text: "last log. the floor goes deeper than the charts. i'm going to count my way down." },
+  { id: "l.intro", who: "lux", ctx: "guest.intro", rarity: "common", text: "This is Lux Lumen on WDEEP, broadcasting from eleven hundred fathoms. Stay tuned, little light." },
+  { id: "l.1", who: "lux", ctx: "guest", rarity: "common", text: "You're listening to WDEEP. Where the bass is deep, and so is everything else." },
+  { id: "l.2", who: "lux", ctx: "guest", rarity: "common", text: "Next up, a slow jam in four-four. Rests included at no extra charge." },
+  { id: "l.3", who: "lux", ctx: "guest", rarity: "common", text: "Smooth reading, intern. Smoother than a sea cucumber, and that's saying something." },
+  { id: "l.4", who: "lux", ctx: "guest", rarity: "common", text: "Remember, listeners: the off-beat is where the cool notes hang out." },
+  { id: "l.5", who: "lux", ctx: "guest", rarity: "uncommon", text: "Dedication going out to the anglerfish. Thanks for keeping the lights on, friend." },
+  { id: "l.6", who: "lux", ctx: "guest", rarity: "uncommon", text: "WDEEP traffic: one whale, eastbound, moving at a very relaxed tempo." },
+  { id: "l.7", who: "lux", ctx: "guest", rarity: "uncommon", text: "WDEEP weather: dark. Tomorrow: also dark. Chance of glowing: high." },
+  { id: "l.8", who: "lux", ctx: "guest", rarity: "rare", text: "Caller on line two says syncopation is just rhythm that likes surprises. True." },
+  { id: "l.9", who: "lux", ctx: "guest", rarity: "rare", text: "This one goes out to the giant sleeping in the Hush. Sweet dreams, big fella." },
+  { id: "l.10", who: "lux", ctx: "guest", rarity: "rare", text: "WDEEP is brought to you by Pressure. Pressure: it's everywhere." },
+  { id: "l.11", who: "lux", ctx: "guest", rarity: "legendary", text: "We never sign off here at WDEEP. There's no sun to sign off from." },
+  { id: "s.intro", who: "sphere", ctx: "guest.intro", rarity: "common", text: "Creak. Hello, little one. I am the sphere. I have carried interns since nineteen eleven." },
+  { id: "s.1", who: "sphere", ctx: "guest", rarity: "common", text: "Mind the rivets. They were set to a waltz." },
+  { id: "s.2", who: "sphere", ctx: "guest", rarity: "common", text: "Sixty beats a minute. That has been my heartbeat for a century." },
+  { id: "s.3", who: "sphere", ctx: "guest", rarity: "common", text: "My portholes fog when you rush. Breathe, and they clear." },
+  { id: "s.4", who: "sphere", ctx: "guest", rarity: "common", text: "The cable hums when you read well. Listen." },
+  { id: "s.5", who: "sphere", ctx: "guest", rarity: "uncommon", text: "Every intern taps a little differently. You tap like a good clock." },
+  { id: "s.6", who: "sphere", ctx: "guest", rarity: "uncommon", text: "I have touched the bottom eleven times. It was always counting." },
+  { id: "s.7", who: "sphere", ctx: "guest", rarity: "rare", text: "In nineteen thirty-one a trombonist rode down in me. Played the whole way. Perfect time." },
+  { id: "s.8", who: "sphere", ctx: "guest", rarity: "rare", text: "Hear that? No? Good. Silence is a rest the ocean holds for you." },
+  { id: "s.9", who: "sphere", ctx: "guest", rarity: "legendary", text: "Between you and me, Keel was much smaller in nineteen eleven. And much louder." },
+  { id: "c.intro", who: "choir", ctx: "guest.intro", rarity: "common", text: "We are the Choir. We heard you count." },
+  { id: "c.1", who: "choir", ctx: "guest", rarity: "common", text: "Before the moon, we kept time. We are keeping it still." },
+  { id: "c.2", who: "choir", ctx: "guest", rarity: "common", text: "Every song is a rhythm that learned to sing." },
+  { id: "c.3", who: "choir", ctx: "guest", rarity: "common", text: "Small one. Your rests are beautiful. Most forget them." },
+  { id: "c.4", who: "choir", ctx: "guest", rarity: "uncommon", text: "For us, a bar is a year. A beat is a tide." },
+  { id: "c.5", who: "choir", ctx: "guest", rarity: "uncommon", text: "Read on. The ocean is listening." },
+  { id: "c.6", who: "choir", ctx: "guest", rarity: "legendary", text: "When you leave, we will keep your rhythm. We keep every rhythm." },
+  { id: "c.7", who: "choir", ctx: "guest", rarity: "legendary", text: "You read us into being. Thank you." },
+]);
+/*
  * Ocean (Deep Count 2): the water behind every screen. Painted backdrops (CSS layers, slow drift), light shafts,
  * three depths of marine snow, Keel swimming and bobbing on the beat, creatures (the painted specimens) that
  * swim through and light up when you read them, sonar rings, the thing that follows you in Pursuit, and the
@@ -8874,6 +9436,7 @@ const Ocean = (() => {
   let beatFn = null, keelOn = false, keelX = 0.7, keelY = 0.42, keelTo = 0.42, focus = 0.4;   // keelY glides to keelTo
   let fullV = 0, fullT = 0, flourish = 1, beyondT = 0, megaV = 0, ultraV = 0, lastBeatI = null, choirX = 0.62, choirT = 0, scatterT = -1;
   const snow = [], swim = [], rings = [], school = [], jellies = [], choir = [];
+  const layers = { back: [], front: [] };   // extra drawing (src/11_events.js: the sightings)
   const KEEL_EYE = [0.163, 0.471];   // where her eye is in the painting (found by its pale-green glint)
   const RM = () => U.reducedMotion();
 
@@ -9147,6 +9710,9 @@ const Ocean = (() => {
       if (scatterT > 1.7) { choir.length = 0; scatterT = -1; }
     }
 
+    // the sightings, behind Keel and the creatures you read
+    if (layers.back.length) { const L = { g, W, H, t, dt, bt, pulse, focus, RM: RM(), hexA }; layers.back.forEach(f => f(L)); }
+
     // MEGA: the jelly bloom. Bell jellies rise through the water, jetting upward on each beat (bells squeeze, then glide).
     if (jellies.length) {
       g.save();
@@ -9297,8 +9863,10 @@ const Ocean = (() => {
       g.fillStyle = ir; g.beginPath(); g.arc(cx + Math.sin(t * 0.7) * rx * 0.08, cy, rx * 0.42, 0, 6.283); g.fill();
       g.restore();
     }
+    if (layers.front.length) { const L = { g, W, H, t, dt, bt, pulse, focus, RM: RM(), hexA }; layers.front.forEach(f => f(L)); }
     if (flashV > 0) { g.fillStyle = hexA(flashC, flashV * 0.12); g.fillRect(0, 0, W, H); }
   }
+  const layer = (where, fn) => { layers[where === 'front' ? 'front' : 'back'].push(fn); };
   let shadowCv = null;
   function shadow() {   // Keel's shape, solid black: the thing that follows you is shaped like a shark. Much bigger.
     if (shadowCv) return shadowCv;
@@ -9312,7 +9880,246 @@ const Ocean = (() => {
     return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + Math.max(0, Math.min(1, a)).toFixed(3) + ')';
   }
   function reset() { swim.length = 0; rings.length = 0; dangerT = 0; eyeT = 0; lampT = 0; beatFn = null; full(false); beyond(0); }
-  return { mount, scene, depth, lamp, beats, keel, spawn, ping, danger, eye, flash, focusY, full, beyond, reset };
+  return { mount, scene, depth, lamp, beats, keel, spawn, ping, danger, eye, flash, focusY, full, beyond, reset, layer, focus: () => focus };
+})();
+/*
+ * Sightings (NEXT-UPGRADES item 6, teacher 2026-11-30: "I loved the giant eye emerging. Other easter egg events are
+ * most welcome."). Rare surprises drawn in the ocean behind the notation (never over it), chosen by the rarity system
+ * (src/06_radio.js: Radio.EVENTS). All drawn in code, except creatures that already have paintings (lanternfish,
+ * hammerhead, gulper eel). Each lasts 4-18 s and fades in and out; reduced motion slows or stills them.
+ *
+ *   Sightings.start(id)   Sightings.active() -> ids now on screen   Sightings.clear()
+ */
+const Sightings = (() => {
+  'use strict';
+  const live = [];
+  const S = L => Math.min(L.W, L.H * 1.4);
+  const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+  const fadeIO = (k, inn, out) => Math.min(ease(k / inn), ease((1 - k) / out));   // k = 0..1 through the event
+  function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 100000) / 100000; }; }
+  function sprite(id) { return Media.sprite(id); }
+  function glowDot(g, x, y, r, col, a) {
+    const rg = g.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, col.replace('A', a.toFixed(3))); rg.addColorStop(1, col.replace('A', '0'));
+    g.fillStyle = rg; g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+
+  const DRAW = {
+    // a school of lanternfish swirling past, flashing
+    lanterns: { dur: 12, setup(e) { const R = rng(e.seed); e.fish = Array.from({ length: 34 }, () => ({ a: R() * 6.283, r: 0.2 + R() * 0.8, s: 0.6 + R() * 0.6, ph: R() * 6, w: 0.4 + R() * 0.6 })); },
+      draw(L, e, k, el) {
+        const g = L.g, sp = sprite('c_lanternfish'), cx = L.W * (1.25 - 1.5 * k), cy = L.H * (L.focus + 0.03 * Math.sin(el * 0.7)), R = S(L) * 0.13, f = fadeIO(k, 0.08, 0.1);
+        for (const p of e.fish) {
+          const a = p.a + el * 0.35 * p.w, x = cx + Math.cos(a) * R * 1.6 * p.r, y = cy + Math.sin(a) * R * 0.55 * p.r, sz = S(L) * 0.03 * p.s;
+          const flash = L.RM ? 0.5 : Math.max(0, Math.sin(el * 3 + p.ph * 3)) ** 8;
+          g.globalCompositeOperation = 'lighter'; glowDot(g, x - sz * 0.3, y, sz * (1 + flash), 'rgba(127,240,255,A)', 0.35 * f * (0.4 + flash));
+          g.globalCompositeOperation = 'source-over';
+          if (sp) { const kk = sz / Math.max(sp.width, sp.height); g.globalAlpha = 0.85 * f; g.drawImage(sp, x - sp.width * kk / 2, y - sp.height * kk / 2, sp.width * kk, sp.height * kk); g.globalAlpha = 1; }
+        }
+      } },
+    // a milky sea: a wave of blue-white light sweeps across the water
+    milky: { dur: 6, setup(e) { const R = rng(e.seed); e.sp = Array.from({ length: 90 }, () => ({ x: R(), y: R(), ph: R() * 6 })); },
+      draw(L, e, k, el) {
+        const g = L.g, bx = L.W * (-0.35 + 1.7 * ease(k)), w = L.W * 0.45, a = fadeIO(k, 0.15, 0.3);
+        g.globalCompositeOperation = 'lighter';
+        const gr = g.createLinearGradient(bx - w, 0, bx + w, 0);
+        gr.addColorStop(0, 'rgba(120,210,255,0)'); gr.addColorStop(0.5, 'rgba(150,230,255,' + (0.22 * a).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(120,210,255,0)');
+        g.fillStyle = gr; g.fillRect(bx - w, 0, w * 2, L.H);
+        for (const p of e.sp) { const x = p.x * L.W, d = Math.abs(x - bx) / w; if (d > 1) continue; const tw = L.RM ? 0.6 : 0.5 + 0.5 * Math.sin(el * 9 + p.ph * 5);
+          glowDot(g, x, p.y * L.H, 6 + 6 * tw, 'rgba(210,245,255,A)', (1 - d) * a * tw * 0.7); }
+        g.globalCompositeOperation = 'source-over';
+      } },
+    // another submarine, far off: orange, headlight on, a red light blinking on its tower
+    sub: { dur: 17,
+      draw(L, e, k, el) {
+        const g = L.g, Ls = Math.min(L.W * 0.13, 160), x = L.W * (1.15 - 1.3 * k), y = L.H * (L.focus - 0.09) + Math.sin(el * 0.8) * 4, f = fadeIO(k, 0.06, 0.06);
+        g.save(); g.translate(x, y); g.globalAlpha = 0.8 * f;
+        g.globalCompositeOperation = 'lighter';   // headlight cone ahead (it travels left)
+        const cone = g.createLinearGradient(-Ls * 0.5, 0, -Ls * 3, 0); cone.addColorStop(0, 'rgba(255,240,190,.35)'); cone.addColorStop(1, 'rgba(255,240,190,0)');
+        g.fillStyle = cone; g.beginPath(); g.moveTo(-Ls * 0.48, -Ls * 0.04); g.lineTo(-Ls * 3, -Ls * 0.55); g.lineTo(-Ls * 3, Ls * 0.55); g.lineTo(-Ls * 0.48, Ls * 0.04); g.closePath(); g.fill();
+        g.globalCompositeOperation = 'source-over';
+        const hull = g.createLinearGradient(0, -Ls * 0.2, 0, Ls * 0.2); hull.addColorStop(0, '#f2a24a'); hull.addColorStop(1, '#8a4a16');
+        g.fillStyle = hull; g.beginPath(); g.ellipse(0, 0, Ls * 0.5, Ls * 0.17, 0, 0, 6.283); g.fill();
+        g.fillStyle = '#c9762c'; g.fillRect(-Ls * 0.08, -Ls * 0.3, Ls * 0.2, Ls * 0.16);
+        g.fillStyle = '#7a3e12'; g.fillRect(-Ls * 0.02, -Ls * 0.42, Ls * 0.025, Ls * 0.14);
+        g.fillStyle = 'rgba(255,236,160,.9)'; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(-Ls * 0.22 + i * Ls * 0.15, -Ls * 0.01, Ls * 0.035, 0, 6.283); g.fill(); }
+        g.save(); g.translate(Ls * 0.52, 0); g.scale(1, Math.abs(Math.sin(el * 12))); g.fillStyle = '#5a3a20'; g.beginPath(); g.ellipse(0, 0, Ls * 0.03, Ls * 0.12, 0, 0, 6.283); g.fill(); g.restore();
+        if ((el % 1.1) < 0.18) { g.globalCompositeOperation = 'lighter'; glowDot(g, Ls * 0.02, -Ls * 0.33, Ls * 0.12, 'rgba(255,60,60,A)', 0.9); }
+        g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+      } },
+    // a message in a bottle, sinking and turning slowly
+    bottle: { dur: 14, setup(e) { e.x = 0.25 + rng(e.seed)() * 0.5; },
+      draw(L, e, k, el) {
+        const g = L.g, s = Math.min(L.W, L.H) * 0.07, y = L.H * (-0.1 + 1.2 * k), x = e.x * L.W + Math.sin(el * 0.6) * 20, f = fadeIO(k, 0.05, 0.05);
+        g.save(); g.translate(x, y); g.rotate(0.6 * Math.sin(el * 0.45) + 0.3); g.globalAlpha = f;
+        g.fillStyle = 'rgba(80,150,100,.55)'; g.beginPath(); g.roundRect ? g.roundRect(-s * 0.32, -s * 0.5, s * 0.64, s * 1.1, s * 0.18) : g.rect(-s * 0.32, -s * 0.5, s * 0.64, s * 1.1); g.fill();
+        g.fillRect(-s * 0.12, -s * 0.85, s * 0.24, s * 0.4);
+        g.fillStyle = '#8a5a30'; g.fillRect(-s * 0.13, -s * 0.98, s * 0.26, s * 0.16);
+        g.fillStyle = 'rgba(240,226,190,.95)'; g.fillRect(-s * 0.18, -s * 0.35, s * 0.36, s * 0.75);
+        g.strokeStyle = 'rgba(120,90,50,.7)'; g.lineWidth = 1; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(-s * 0.12, -s * 0.22 + i * s * 0.16); g.lineTo(s * 0.12, -s * 0.22 + i * s * 0.16); g.stroke(); }
+        g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-s * 0.22, -s * 0.35); g.lineTo(-s * 0.22, s * 0.4); g.stroke();
+        g.restore(); g.globalAlpha = 1;
+      } },
+    // a comb jelly: rainbow light running down its eight comb rows
+    comb: { dur: 15,
+      draw(L, e, k, el) {
+        const g = L.g, s = S(L) * 0.07, x = L.W * (-0.12 + 1.24 * k), y = L.H * (L.focus + 0.02) + Math.sin(el * 0.9) * s * 0.3, f = fadeIO(k, 0.08, 0.08);
+        g.save(); g.translate(x, y); g.rotate(0.25 * Math.sin(el * 0.5));
+        const body = g.createRadialGradient(0, -s * 0.3, s * 0.1, 0, 0, s * 1.3); body.addColorStop(0, 'rgba(230,245,255,' + (0.35 * f).toFixed(3) + ')'); body.addColorStop(1, 'rgba(160,200,255,0)');
+        g.fillStyle = body; g.beginPath(); g.ellipse(0, 0, s * 0.7, s, 0, 0, 6.283); g.fill();
+        g.strokeStyle = 'rgba(200,230,255,' + (0.18 * f).toFixed(3) + ')'; g.lineWidth = 1.5;
+        for (let side = -1; side <= 1; side += 2) { g.beginPath(); g.moveTo(side * s * 0.2, s * 0.9); for (let i = 1; i <= 10; i++) g.lineTo(side * s * (0.2 + 0.08 * i) + Math.sin(el * 1.5 + i) * 6, s * (0.9 + i * 0.18)); g.stroke(); }
+        g.globalCompositeOperation = 'lighter';
+        for (let row = 0; row < 8; row++) {
+          const u = Math.sin((row + 0.5) / 8 * Math.PI * 2 + el * 0.4), vis = Math.cos((row + 0.5) / 8 * Math.PI * 2 + el * 0.4) > -0.2 ? 1 : 0.35;
+          for (let j = 0; j < 9; j++) {
+            const v = -0.85 + j * 0.21, w = Math.sqrt(Math.max(0, 1 - v * v)), hue = (el * (L.RM ? 30 : 260) + j * 28 + row * 45) % 360;
+            g.fillStyle = 'hsla(' + hue + ',100%,65%,' + (0.75 * f * vis).toFixed(3) + ')'; g.beginPath(); g.arc(u * w * s * 0.68, v * s, s * 0.055, 0, 6.283); g.fill();
+          }
+        }
+        g.restore(); g.globalCompositeOperation = 'source-over';
+      } },
+    // a siphonophore: a glowing chain far longer than the screen, drifting through
+    siphon: { dur: 18,
+      draw(L, e, k, el) {
+        const g = L.g, n = 48, len = L.W * 1.7, head = L.W * (1.15 - (1.15 + 1.75) * k), f = fadeIO(k, 0.05, 0.05);
+        g.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < n; i++) {
+          const s = i / (n - 1), x = head + s * len, y = L.H * (L.focus + 0.05 * Math.sin(s * 7 - el * 1.4) + 0.02 * Math.sin(s * 19 + el)), r = S(L) * (i < 6 ? 0.016 : 0.009) * (1 + 0.3 * L.pulse);
+          if (x < -40 || x > L.W + 40) continue;
+          glowDot(g, x, y, r * 3, i < 6 ? 'rgba(255,155,230,A)' : 'rgba(127,240,216,A)', 0.55 * f);
+          g.strokeStyle = 'rgba(180,240,255,' + (0.25 * f).toFixed(3) + ')'; g.lineWidth = 1;
+          if (i % 2) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 6, y + r * 4, x - 4 + Math.sin(el * 2 + i) * 5, y + r * 9); g.stroke(); }
+        }
+        g.globalCompositeOperation = 'source-over';
+      } },
+    // a rubber duck, sinking (ducks do not do this)
+    duck: { dur: 12, setup(e) { e.x = 0.25 + rng(e.seed)() * 0.5; },
+      draw(L, e, k, el) {
+        const g = L.g, s = Math.min(L.W, L.H) * 0.06, x = e.x * L.W, y = L.H * (-0.08 + 1.16 * k), f = fadeIO(k, 0.04, 0.04);
+        g.save(); g.translate(x, y); g.rotate(0.35 * Math.sin(el * 1.3) + el * 0.15); g.globalAlpha = f;
+        g.fillStyle = '#FFD84A'; g.beginPath(); g.ellipse(0, s * 0.2, s * 0.7, s * 0.45, 0, 0, 6.283); g.fill();
+        g.beginPath(); g.arc(-s * 0.35, -s * 0.35, s * 0.33, 0, 6.283); g.fill();
+        g.fillStyle = '#E8B820'; g.beginPath(); g.ellipse(s * 0.15, s * 0.15, s * 0.32, s * 0.18, -0.3, 0, 6.283); g.fill();
+        g.fillStyle = '#FF8A1E'; g.beginPath(); g.ellipse(-s * 0.72, -s * 0.3, s * 0.2, s * 0.09, 0.1, 0, 6.283); g.fill();
+        g.fillStyle = '#1a1a1a'; g.beginPath(); g.arc(-s * 0.42, -s * 0.45, s * 0.06, 0, 6.283); g.fill();
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(-s * 0.44, -s * 0.47, s * 0.02, 0, 6.283); g.fill();
+        g.restore(); g.globalAlpha = 1;
+        if (!L.RM && (el % 1.6) < 0.05) e.bub.push({ x: x - s * 0.7, y: y - s * 0.3, r: 2 + Math.random() * 3 });
+        g.strokeStyle = 'rgba(220,240,255,.6)'; g.lineWidth = 1;
+        e.bub.forEach(b => { b.y -= L.dt * 40; g.beginPath(); g.arc(b.x, b.y, b.r, 0, 6.283); g.stroke(); });
+      }, setup2: e => { e.bub = []; } },
+    // a school of hammerheads in formation
+    hammer: { dur: 13,
+      draw(L, e, k, el) {
+        const g = L.g, sp = sprite('c_hammerhead'); if (!sp) return;
+        const lead = L.W * (1.2 - 1.6 * k), cy = L.H * (L.focus - 0.02), f = fadeIO(k, 0.06, 0.06), sz = S(L) * 0.09;
+        const spots = [[0, 0], [0.9, -0.5], [0.9, 0.5], [1.8, -1], [1.8, 1], [2.7, -1.4], [2.7, 1.3]];
+        spots.forEach(([dx, dy], i) => {
+          const x = lead + dx * sz * 1.2, y = cy + dy * sz * 0.7 + Math.sin(el * 1.2 + i) * 4, kk = sz / Math.max(sp.width, sp.height);
+          g.globalAlpha = 0.8 * f; g.drawImage(sp, x - sp.width * kk / 2, y - sp.height * kk / 2, sp.width * kk, sp.height * kk);
+        });
+        g.globalAlpha = 1;
+      } },
+    // the tentacle: rises from below the canyon, keeps time, sinks
+    tentacle: { dur: 11,
+      draw(L, e, k, el) {
+        const g = L.g, up = ease(k / 0.28) * ease((1 - k) / 0.28), n = 30, baseX = L.W * 0.8, baseY = L.H + 40;
+        const top = L.H * Math.max(0.08, L.focus - 0.08), len = (baseY - top) * up; if (len < 4) return;
+        const pts = []; let x = baseX, y = baseY, a = -Math.PI / 2 - 0.12;
+        for (let i = 0; i <= n; i++) {
+          pts.push([x, y]);
+          const s = i / n;
+          a += 0.035 * Math.sin(el * 1.4 - s * 4) * (1 + 0.4 * L.pulse) + (s > 0.72 ? -0.2 * (s - 0.72) / 0.28 : 0);   // sways on the beat, curls at the tip
+          x += Math.cos(a) * len / n; y += Math.sin(a) * len / n;
+        }
+        g.lineCap = 'round'; g.lineJoin = 'round';
+        const w0 = Math.min(L.W * 0.12, 110);
+        for (let pass = 0; pass < 2; pass++) for (let i = 0; i < n; i++) {
+          const s = i / n, w = w0 * (1 - s * 0.88) * (pass ? 0.35 : 1);
+          g.strokeStyle = pass ? 'rgba(255,190,215,.35)' : 'rgb(' + Math.round(120 + 70 * s) + ',' + Math.round(38 + 30 * s) + ',' + Math.round(78 + 40 * s) + ')';
+          g.lineWidth = w; g.beginPath(); g.moveTo(pts[i][0] - (pass ? w0 * 0.12 * (1 - s) : 0), pts[i][1]); g.lineTo(pts[i + 1][0] - (pass ? w0 * 0.12 * (1 - s) : 0), pts[i + 1][1]); g.stroke();
+        }
+        for (let i = 1; i < n - 1; i += 2) {   // suckers along the inner side
+          const s = i / n, w = w0 * (1 - s * 0.88), dx = pts[i + 1][1] - pts[i][1], dy = -(pts[i + 1][0] - pts[i][0]), d = Math.hypot(dx, dy) || 1;
+          g.fillStyle = 'rgba(255,214,226,.85)'; g.beginPath(); g.arc(pts[i][0] + dx / d * w * 0.38, pts[i][1] + dy / d * w * 0.38, Math.max(1.5, w * 0.14), 0, 6.283); g.fill();
+        }
+      } },
+    // something far away opens one eye, winks, and closes it
+    wink: { dur: 7.5, setup(e) { e.side = rng(e.seed)() < 0.5 ? 0.16 : 0.84; },
+      draw(L, e, k, el) {
+        const g = L.g, cx = L.W * e.side, cy = L.H * (L.focus - 0.06), rx = Math.min(L.W * 0.07, 70);
+        let open = ease(el / 1.4) * ease((7.5 - el) / 1.2);
+        if (el > 3.6 && el < 4.3) open *= Math.abs(Math.cos((el - 3.6) / 0.7 * Math.PI));   // the wink
+        if (open < 0.02) return;
+        g.save(); g.beginPath(); g.ellipse(cx, cy, rx, rx * 0.42 * open + 0.5, 0, 0, 6.283); g.clip();
+        g.fillStyle = '#0d0a0a'; g.fillRect(cx - rx, cy - rx, rx * 2, rx * 2);
+        const ir = g.createRadialGradient(cx, cy, 0, cx, cy, rx * 0.5); ir.addColorStop(0, '#000'); ir.addColorStop(0.2, '#000'); ir.addColorStop(0.24, '#7FF0D8'); ir.addColorStop(0.6, '#1d5a52'); ir.addColorStop(1, '#06120f');
+        g.fillStyle = ir; g.beginPath(); g.arc(cx + Math.sin(el) * rx * 0.1, cy, rx * 0.42, 0, 6.283); g.fill();
+        g.restore();
+      } },
+    // the giant snores: one enormous bubble rises, wobbling, with a trail of little ones
+    snore: { dur: 7,
+      draw(L, e, k, el) {
+        const g = L.g, R = Math.min(L.W, L.H) * 0.09, x = L.W * 0.5 + Math.sin(el * 1.1) * 18, y = L.H * (1.05 - 0.95 * ease(k / 0.9)), f = fadeIO(k, 0.05, 0.12);
+        const wob = L.RM ? 0 : 0.08 * Math.sin(el * 5);
+        g.save(); g.globalAlpha = f;
+        g.strokeStyle = 'rgba(220,245,255,.75)'; g.lineWidth = 2.5; g.beginPath(); g.ellipse(x, y, R * (1 + wob), R * (1 - wob), 0, 0, 6.283); g.stroke();
+        g.fillStyle = 'rgba(200,235,255,.08)'; g.fill();
+        g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3; g.beginPath(); g.arc(x - R * 0.3, y - R * 0.3, R * 0.45, 3.5, 4.4); g.stroke();
+        for (let i = 0; i < 9; i++) { const yy = y + R * (1.4 + i * 0.55), xx = x + Math.sin(el * 2 + i) * 10, rr = R * (0.18 - i * 0.015);
+          if (rr > 1) { g.lineWidth = 1.5; g.strokeStyle = 'rgba(220,245,255,.6)'; g.beginPath(); g.arc(xx, yy, rr, 0, 6.283); g.stroke(); } }
+        g.restore();
+      } },
+    // the backwards eel: tail first across the canyon
+    backeel: { dur: 12,
+      draw(L, e, k, el) {
+        const g = L.g, sp = sprite('c_gulper'); if (!sp) return;
+        const sz = S(L) * 0.32, x = L.W * (1.25 - 1.5 * k), y = L.H * L.focus + Math.sin(el * 2) * 8, kk = sz / Math.max(sp.width, sp.height), f = fadeIO(k, 0.06, 0.06);
+        g.save(); g.translate(x, y); g.scale(-1, 1); g.rotate(0.08 * Math.sin(el * 3));   // faces right, travels left
+        g.globalCompositeOperation = 'lighter'; glowDot(g, 0, 0, sz * 0.75, 'rgba(255,120,220,A)', 0.55 * f); glowDot(g, 0, 0, sz * 0.4, 'rgba(255,220,250,A)', 0.25 * f);
+        g.globalCompositeOperation = 'source-over'; g.globalAlpha = f; g.drawImage(sp, -sp.width * kk / 2, -sp.height * kk / 2, sp.width * kk, sp.height * kk);
+        g.restore(); g.globalAlpha = 1;
+      } },
+    // ink lightning: three glowing bolts on three beats
+    lightning: { dur: 4, front: true, setup(e) { const R = rng(e.seed); e.bolts = [0, 1, 2].map(i => { const x0 = 0.2 + R() * 0.6, pts = [[x0, 0]];
+        for (let j = 1; j <= 9; j++) pts.push([pts[j - 1][0] + (R() - 0.5) * 0.06, j / 9]); return { at: i * 1.1, pts }; }); },
+      draw(L, e, k, el) {
+        const g = L.g, bottom = L.H * (L.focus + 0.12);
+        e.bolts.forEach(b => {
+          const age = el - b.at; if (age < 0 || age > 0.35) return;
+          const a = 1 - age / 0.35;
+          if (!L.RM) { g.fillStyle = 'rgba(170,230,255,' + (0.08 * a).toFixed(3) + ')'; g.fillRect(0, 0, L.W, L.H); }
+          [[8, 'rgba(127,240,255,' + (0.35 * a).toFixed(3) + ')'], [2.5, 'rgba(255,255,255,' + a.toFixed(3) + ')']].forEach(([w, c]) => {
+            g.strokeStyle = c; g.lineWidth = w; g.beginPath();
+            b.pts.forEach(([px, py], j) => { const X = px * L.W, Y = py * bottom; if (j) g.lineTo(X, Y); else g.moveTo(X, Y); }); g.stroke();
+          });
+        });
+      } },
+  };
+
+  function start(id) {
+    const d = DRAW[id]; if (!d) return false;
+    const e = { id, t0: performance.now(), seed: (Math.random() * 1e9) | 0, d };
+    if (d.setup) d.setup(e);
+    if (d.setup2) d.setup2(e);
+    live.push(e);
+    return true;
+  }
+  function run(front) {
+    return L => {
+      const now = performance.now(), slow = L.RM ? 0.6 : 1;
+      for (let i = live.length - 1; i >= 0; i--) {
+        const e = live[i]; if (!!e.d.front !== front) continue;
+        const el = (now - e.t0) / 1000 * slow, k = el / e.d.dur;
+        if (k >= 1) { live.splice(i, 1); continue; }
+        L.g.save(); try { e.d.draw(L, e, k, el); } catch (err) { live.splice(i, 1); } L.g.restore();
+      }
+    };
+  }
+  Ocean.layer('back', run(false));
+  Ocean.layer('front', run(true));
+  return { start, active: () => live.map(e => e.id), clear: () => { live.length = 0; }, DRAW };
 })();
 /*
  * Menu music control (teacher, 2026-11-30: "an in-game volume/mute control. We don't want students to accidentally
@@ -9523,6 +10330,52 @@ Game.screen('line', {
       const bar = Array(n).fill(cell.text).concat(Array(rem).fill(Gen.cell('rq').text)).join(' ');
       return '4/4 | ' + bar + ' | ' + bar + ' |';
     }
+
+    // The rarity radio and the sightings (2026-11-30): collections that fill up over many dives
+    const newly = Radio.unlock(st);   // a student who already qualifies does not have to wait for the next dive's report
+    if (newly.length) { Game.save(); setTimeout(() => Game.toast('New on the radio: ' + newly.map(c => c.name).join(', ') + '. Listen for them on your next dive.', { icon: '📻', ms: 5500 }), 700); }
+    const rs = Radio.stats(st), rr = Radio.radio(st), on = Radio.available(st);
+    const radioSec = U.el('section.g2-zone.g2-glass.g2-radio', U.el('div.g2-zone-head', U.el('h2', { text: 'Radio Log' }),
+      U.el('span', { text: rs.heard + ' of ' + rs.total + ' transmissions heard · the rarer ones take many dives' })));
+    radioSec.appendChild(U.el('div.g2-rarity', Radio.RARITIES.map(k => U.el('div.g2-rar.' + k, { style: { '--p': rs.byRarity[k][1] ? rs.byRarity[k][0] / rs.byRarity[k][1] : 0 } },
+      U.el('b', { text: rs.byRarity[k][0] + ' / ' + rs.byRarity[k][1] }), U.el('span', { text: k }), U.el('i')))));
+    const voices = U.el('div.g2-voices');
+    Radio.CAST.forEach(c => {
+      const open = on.indexOf(c.id) >= 0, mine = Radio.LINES.filter(l => l.who === c.id && Voice.has(l.text)), got = mine.filter(l => rr.heard[l.id]).length;
+      const card = U.el('button.g2-voice' + (open ? '' : '.locked'), { type: 'button', style: { '--c': c.color } },
+        U.el('b', { text: open ? c.name : '???' }), U.el('span', { text: open ? c.role : 'Locked · ' + c.hint }), open ? U.el('small', { text: got + ' of ' + mine.length + ' heard' }) : null);
+      if (open) card.onclick = () => voiceLog(c, mine); else card.disabled = true;
+      voices.appendChild(card);
+    });
+    radioSec.appendChild(voices);
+    root.appendChild(radioSec);
+    let stopLine = null;
+    function voiceLog(c, mine) {
+      const list = U.el('div.g2-loglines');
+      Radio.RARITIES.forEach(k => mine.filter(l => l.rarity === k).forEach(l => {
+        const got = !!rr.heard[l.id];
+        const row = U.el('div.g2-logline.' + k + (got ? '' : '.unheard'), U.el('span.g2-rtag', { text: k }), U.el('span.g2-ltext', { text: got ? l.text : '???' }));
+        if (got) {
+          const b = U.el('button.btn2.small.ghost', { type: 'button', text: '▶', attrs: { 'aria-label': 'Play this line' } });
+          b.onclick = () => { Snd.init(); Music.duck(true); const d = Voice.say(l.text); clearTimeout(stopLine); stopLine = setTimeout(() => Music.duck(false), ((d || 1) + 0.4) * 1000); };
+          row.appendChild(b);
+        }
+        list.appendChild(row);
+      }));
+      Game.modal({ title: c.name, body: U.el('div', U.el('p.g2-muted', { text: c.role }), list), actions: [{ label: 'Close', value: 0, kind: 'ghost' }] });
+    }
+    const seenN = Radio.EVENTS.filter(e => rr.seen[e.id]).length;
+    const sightSec = U.el('section.g2-zone.g2-glass', U.el('div.g2-zone-head', U.el('h2', { text: 'Sightings' }),
+      U.el('span', { text: seenN + ' of ' + Radio.EVENTS.length + ' seen · some are rare, some are earned by reading' })));
+    const sgrid = U.el('div.g2-sightings');
+    Radio.EVENTS.forEach(e => {
+      const n = rr.seen[e.id] || 0, kind = e.rarity || 'secret';
+      sgrid.appendChild(U.el('div.g2-sight.' + kind + (n ? '' : '.unseen'),
+        U.el('small', { text: kind + (n > 1 ? ' · seen ' + n + ' times' : '') }), U.el('b', { text: n ? e.name : '???' }),
+        U.el('span', { text: n ? e.desc : e.hint || 'Not yet seen.' })));
+    });
+    sightSec.appendChild(sgrid);
+    root.appendChild(sightSec);
 
     // Lost Property
     const finds = Game.list('finds');
@@ -9794,6 +10647,7 @@ Game.screen('dive', {
     const quit = U.el('button.d2-quit', { type: 'button', text: '✕', attrs: { 'aria-label': 'End the dive' } });
     const cap = U.el('div.d2-cap');
     const stage = U.el('div.d2-stage', cap);
+    const sightEl = U.el('div.d2-sight', { attrs: { 'aria-live': 'polite' } });   // the sighting label (top-left of the ocean window)
     const radio = U.el('div.d2-radio', { attrs: { 'aria-live': 'polite' } });
     const page = U.el('div.d2-page');
     const playhead = U.el('div.d2-playhead');
@@ -9807,6 +10661,7 @@ Game.screen('dive', {
     const tape = U.el('div.d2-tape', U.el('div.d2-tape-meta', U.el('span', { text: plan.title }), barNo), page);
     const hud = U.el('header.d2-hud', U.el('div.d2-sect', U.el('small', { text: 'Section' }), sectName), lampEl,
         U.el('div.d2-depth', U.el('small', { text: 'Depth' }), depthNum, U.el('span', { text: 'fm' })), quit);
+    stage.appendChild(sightEl);
     root.append(hud, stage, radio, tape,
       hintEl);
 
@@ -9830,12 +10685,13 @@ Game.screen('dive', {
     const TIER_NAMES = Survey.LAMP_NAMES.concat(['MEGA LAMP', 'ULTRA LAMP']);
     let megaBars = 0, ultraBars = 0, bestTier = 0, tierSaid = null;
     const cheered = {};   // Topside cheers each new level once per dive
-    const PELL_TIER = {
-      mega: ['Mega lamp! The whole canyon is lit up! Is that you? That is you!', 'Topside! Our instruments say mega! We did not know they said mega!',
-        'The jellies are rising! They only do that for good readers! I made that up! It is true now!'],
-      ultra: ['Ultra lamp! Something enormous is singing! Keep reading! Do not stop!', 'I can see you from up here! Through a mile of water! Ultra!',
-        'That is not a whale! That is a choir! It is made of notes! Read on!'],
-    };
+    // The rarity radio (src/06_radio.js; teacher 2026-11-30: more cues, rarer, fewer per dive, unlockable voices) and
+    // the sightings (src/11_events.js): one random sighting in about 45% of dives, secret ones earned by reading.
+    const fresh = [], sighted = [];   // lines heard for the first time, sightings (for the report)
+    let spokenOptional = 0, reactTo = null, misses = 0, evFired = false;
+    const stamps = [];
+    const evId = Radio.rollEvent(st, plan.zone);
+    const evBar = evId ? (() => { const ok = []; for (let b = 4; b < plan.bars - 5; b++) if (plan.breathers.indexOf(b) < 0) ok.push(b); return ok.length ? ok[Math.floor(Math.random() * ok.length)] : -1; })() : -1;
     // Residents for Full Lamp: the creatures this student has Logged (or, before any are, the ones in this dive)
     const residents = (() => {
       const all = Survey.creatures(st), logged = all.filter(c => c.tier >= 2);
@@ -9849,6 +10705,54 @@ Game.screen('dive', {
       radio.replaceChildren(U.el('span.d2-radio-who', { text: who }), U.el('span', { text }));
       radio.classList.remove('on'); void radio.offsetWidth; radio.classList.add('on');
       if (speak) { const d = Voice.say(text); if (d) { radio.classList.add('talking'); later(d * 1000, () => radio.classList.remove('talking')); } }
+    }
+    // a recorded line from the rarity radio: the speaker's call sign, the words, the voice; remembered in the save
+    function speak(line) {
+      if (!line) return false;
+      const c = Radio.castOf(line.who) || {};
+      radio.replaceChildren(U.el('span.d2-radio-who', { text: c.tag || 'TOPSIDE', style: { color: c.color || '' } }), U.el('span', { text: line.text }));
+      radio.dataset.who = line.who;
+      radio.classList.remove('on'); void radio.offsetWidth; radio.classList.add('on');
+      const d = Voice.say(line.text);
+      if (d) { radio.classList.add('talking'); later(d * 1000, () => radio.classList.remove('talking')); }
+      if (Radio.heard(st, line)) fresh.push(line);
+      return true;
+    }
+    function quietRadio() { radio.classList.remove('on', 'talking'); radio.replaceChildren(); }
+    // Who talks in a breather, if anyone (fewer lines per dive than before, from far more lines):
+    function breatherLine(s, newest) {
+      const r = Radio.radio(st);
+      if (tierSaid && !s.encounter) {   // Mega / Ultra, once per level per dive
+        const l = Radio.pick(st, { speaker: 'pell', ctx: ['lamp.' + tierSaid] });
+        cheered[tierSaid] = true; if (tierSaid === 'ultra') cheered.mega = true; tierSaid = null;
+        if (speak(l)) return;
+      }
+      if (r.intro.length && !s.encounter && speak(Radio.pick(st, { speaker: r.intro.shift(), ctx: ['guest.intro'] }))) return;   // a voice unlocked since the last dive
+      if (reactTo && !s.encounter) { const id = reactTo; reactTo = null; if (Math.random() < 0.85 && speak(Radio.pick(st, { speaker: 'pell', ctx: ['event.' + id] }))) return; }
+      if (s.encounter) {   // the teaching line: always the first three times a student meets this encounter, then one time in three
+        const met = r.enc[s.id] = (r.enc[s.id] || 0) + 1;
+        if (!((met <= 3 || Math.random() < 0.35) && speak(Radio.pick(st, { speaker: 'pell', ctx: [s.id] })))) quietRadio();
+        return;
+      }
+      if (s.id === 'shoal' && newest && Math.random() < 0.6 && speak(Radio.pick(st, { speaker: 'pell', ctx: ['newcomer'] }))) return;
+      if (spokenOptional < 2 && Math.random() < (s.id === 'pursuit' ? 0.5 : 0.34)) {   // now and then, whoever is on the radio
+        const ctx = [s.id, 'zone.' + plan.zone, 'any', 'guest'];
+        if (tier >= 4) ctx.push('lamp.full'); else if (tier <= 1 && misses >= 3) ctx.push('lamp.dim');
+        if (speak(Radio.pick(st, { ctx }))) { spokenOptional++; return; }
+      }
+      quietRadio();
+    }
+    // a sighting: drawn in the water, a quiet sound, a label in the corner, remembered; Topside may mention it next breather
+    function sighting(id) {
+      if (!Sightings.start(id)) return;
+      const e = Radio.EVENTS.find(x => x.id === id) || { name: id };
+      if (e.sfx) Sfx.play(e.sfx);
+      const isNew = Radio.saw(st, id);
+      sighted.push({ id, isNew });
+      reactTo = id;
+      sightEl.replaceChildren(U.el('small', { text: 'Sighting' + (e.rarity ? ' · ' + e.rarity : e.secret ? ' · secret' : '') }), U.el('b', { text: e.name }), isNew ? U.el('span', { text: 'NEW' }) : null);
+      sightEl.className = 'd2-sight on ' + (e.rarity || 'secret');
+      clearTimeout(sighting.h); sighting.h = setTimeout(() => sightEl.classList.remove('on'), 5000);
     }
     function caption(text, sub, ms) {
       cap.replaceChildren(U.el('b', { text }), sub ? U.el('span', { text: sub }) : null);
@@ -9978,13 +10882,11 @@ Game.screen('dive', {
       const newest = plan.newest && Game.list('creatures').find(c => c.id === plan.newest);
       // Topside talks in the breather (the whole-bar rest that opens every section after the first)
       const talk = i > 0;
-      // Mega/Ultra reached: Topside reacts in this breather, unless it opens an encounter (its line teaches something)
-      const cheer = talk && PELL_TIER[tierSaid] && !s.encounter ? PELL_TIER[tierSaid] : null;
       const desc = s.id === 'pursuit' && tier === 6 ? 'Nothing follows you while the Choir sings.' : s.desc;
-      if (cheer) { say('TOPSIDE', cheer[Math.floor(Math.random() * cheer.length)], true); cheered[tierSaid] = true; if (tierSaid === 'ultra') cheered.mega = true; tierSaid = null; caption(s.name, desc, 2600); }
-      else if (s.id === 'shoal' && newest) { say('TOPSIDE', Lines.pick('pell.newcomer'), talk); caption('New contact', newest.tier ? newest.name : newest.name + '?', 3000); }
-      else if (s.encounter) { say('TOPSIDE', Lines.pick('pell.' + s.id), talk); caption(s.name, s.desc, 3200); }
-      else { say('TOPSIDE', Lines.pick('pell.' + s.id), talk); if (i > 0) caption(s.name, desc, 2600); }
+      if (s.id === 'shoal' && newest) caption('New contact', newest.tier ? newest.name : newest.name + '?', 3000);
+      else if (s.encounter) caption(s.name, s.desc, 3200);
+      else if (i > 0) caption(s.name, desc, 2600);
+      if (talk) breatherLine(s, newest);
       if (s.id === 'pursuit' && tier < 6) { Ocean.danger(0.35); pursuitSfx = Sfx.play('pursuit', { gain: 0.9 }); }   // at Ultra the Choir keeps it away
       else if (i > 0 && plan.sections[i - 1].id === 'pursuit') { Ocean.danger(0); if (pursuitSfx) { pursuitSfx.stop(1.5); pursuitSfx = null; } }
       if (s !== hush) Ocean.eye(0);
@@ -10002,6 +10904,7 @@ Game.screen('dive', {
 
     function finalizeBar(b) {
       const t = bars[b], stamp = Survey.barStamp(t);
+      stamps[b] = stamp;
       if (tier >= 4) {
         fullBars++; fullRun++; fullBest = Math.max(fullBest, fullRun);
         if (tier >= 5) megaBars++;
@@ -10017,9 +10920,19 @@ Game.screen('dive', {
         if (stamp === 'LOGGED') pursuitClean++;
         const into = b - pursuit.bar0 + 1;
         if (tier < 6) Ocean.danger(0.35 + (0.64 * into - 0.88 * pursuitClean) / pursuit.bars);   // scaled to the section length
-        if (b === pursuit.bar0 + pursuit.bars - 1) say('TOPSIDE', pursuitClean >= pursuit.bars - 2 ? 'It lost interest! You read it right off your tail!' : 'It got close! Very close! Anyway!', true);
+        if (b === pursuit.bar0 + pursuit.bars - 1 && Math.random() < 0.55) speak(Radio.pick(st, { speaker: 'pell', ctx: [pursuitClean >= pursuit.bars - 2 ? 'pursuit.won' : 'pursuit.lost'] }));
       }
-      if (hush && b === hush.bar0 + hush.bars - 1) say('TOPSIDE', hushStrays ? 'It woke up a little! It is fine! Probably!' : 'It slept through the whole thing! Wonderful!', true);
+      if (hush && b === hush.bar0 + hush.bars - 1) {
+        if (!hushStrays) sighting('snore');   // a secret: the sleeper snores when nobody taps during the Hush
+        else if (Math.random() < 0.55) speak(Radio.pick(st, { speaker: 'pell', ctx: ['hush.woke'] }));
+      }
+      // secrets: a Chain, a Retrograde Eel or an Ink Storm read without a slip
+      const sec = plan.sections.find(x => x.encounter && b === x.bar0 + x.bars - 1);
+      const SECRET = { chain: 'siphon', eel: 'backeel', storm: 'lightning' };
+      if (sec && SECRET[sec.id]) {
+        let clean = true; for (let k = sec.bar0; k <= b; k++) if (stamps[k] !== 'LOGGED' && stamps[k] !== 'HELD') clean = false;
+        if (clean) sighting(SECRET[sec.id]);
+      }
       depthNum.textContent = String(Math.round(zone.from + (zone.to - zone.from) * 0.6 * (b + 1) / plan.bars));
     }
 
@@ -10073,6 +10986,7 @@ Game.screen('dive', {
           if (cur && note && note.page === cur.i && note.local != null) { const el = cur.layout.noteEl(note.local, 0); if (el) el.classList.add('is-miss'); }
           const b = band(); if (b) b.muffle(0.5);
           partOpen = false;
+          misses++;
           dim();
         },
         onRelease(r) {
@@ -10163,6 +11077,7 @@ Game.screen('dive', {
         }
       }
       barNo.textContent = tick < 0 ? 'count-in' : 'bar ' + Math.min(plan.bars, bar + 1) + ' of ' + plan.bars;
+      if (evId && !evFired && evBar >= 0 && tick >= evBar * barTicks) { evFired = true; sighting(evId); }
       const grace = (0.26 + Math.max(0, run.autoDelay())) / run.transport.secPerTick;
       while (stamped < plan.bars && tick > (stamped + 1) * barTicks + grace) finalizeBar(stamped++);
       raf = requestAnimationFrame(loop);
@@ -10186,7 +11101,11 @@ Game.screen('dive', {
       }
       Voice.count(7);
       caption('Survey complete', out.grade, 1500);
-      setTimeout(() => Game.go('report', { res, plan, out, strays, bars, lamp: lampReport() }, { replace: true }), 1300);
+      setTimeout(() => {
+        const lamp = lampReport(), unlocked = Radio.unlock(st);   // unlocks after the lamp record and the dive count are in
+        Game.save();
+        Game.go('report', { res, plan, out, strays, bars, lamp, radio: { fresh, sighted, unlocked } }, { replace: true });
+      }, 1300);
     });
 
     }
@@ -10219,7 +11138,7 @@ Game.screen('dive', {
       if (pursuitSfx) pursuitSfx.stop(0.5);
       try { Input.detach(); } catch (e) {}
       U.wake(false);
-      Ocean.beats(null); Ocean.danger(0); Ocean.eye(0); Ocean.lamp(0); Ocean.full(false); Ocean.beyond(0);
+      Ocean.beats(null); Ocean.danger(0); Ocean.eye(0); Ocean.lamp(0); Ocean.full(false); Ocean.beyond(0); Sightings.clear();
     };
   },
 });
@@ -10244,7 +11163,10 @@ Game.screen('report', {
     if (lamp.bestTier >= 5) later(700, () => Ocean.beyond(lamp.bestTier - 4));   // a victory lap: the jellies (and the Choir) swim behind the report
     later(1600, () => { Music.play('menu', { fadeIn: 3 }); Ambience.set(0.1, { menu: true }); });
 
-    let verdict = Lines.pick('keel.' + g), good = false;
+    // Keel's verdict comes from the rarity radio: her four lines per grade, plus rarer ones (src/06_radio_lines.js)
+    const vline = Radio.pick(st, { speaker: 'keel', ctx: ['verdict.' + g] });
+    let verdict = vline ? vline.text : Lines.pick('keel.' + g), good = false;
+    const rinfo = (params && params.radio) || { fresh: [], sighted: [], unlocked: [] };
     // Mega/Ultra dives get one of Keel's rarer lines (only on a good grade: a Mega that ended in SMUDGED gets the honest one)
     const KEEL_TIER = { 5: ['Mega. I will allow it.', 'The canyon lit up. I did not tell it to.'],
       6: ['Ultra. I have run out of corrections. I will invent some.', 'The Choir came to listen. It does not come for everyone.'] };
@@ -10265,6 +11187,8 @@ Game.screen('report', {
       U.el('p', { text: '“' + verdict + '”' }),
       good ? U.el('span.r2-good', { text: 'Keel has said this ' + st.goods + ' of 12 times in recorded history.' }) : null)));
     later(250, () => { stamp.classList.add('in'); Groove.sting('stamp', 0); Sfx.play('typewriter', { gain: 0.7 }); });
+    const vHeard = Radio.byText(verdict); if (vHeard && Radio.heard(st, vHeard)) rinfo.fresh.push(vHeard);
+    Game.save();
     later(1100, () => { const d = Voice.say(verdict); if (d) { keel.classList.add('talking'); later(d * 1000, () => keel.classList.remove('talking')); } });
 
     const tile = (n, of, what, cls) => U.el('div.r2-tile' + (cls ? '.' + cls : ''), U.el('b', { text: String(n) }), of != null ? U.el('i', { text: '/ ' + of }) : null, U.el('span', { text: what }));
@@ -10289,6 +11213,31 @@ Game.screen('report', {
       sheet.appendChild(U.el('div.r2-lampline.' + (best === 6 ? 'ultra' : best === 5 ? 'mega' : 'full'), first,
         U.el('b', { text: (best === 6 ? 'ULTRA LAMP. ' : best === 5 ? 'MEGA LAMP. ' : '') + 'Full Lamp held ' + lamp.fullBars + (lamp.fullBars === 1 ? ' bar' : ' bars') + '. ' }),
         'Longest run: ' + lamp.maxCombo + ' notes in a row' + streak + '.' + next));
+    }
+
+    // the radio and the sightings: voices unlocked by this dive, what was seen, how many new transmissions were heard
+    if (rinfo.unlocked.length || rinfo.sighted.length || rinfo.fresh.length) {
+      const box = U.el('div.r2-radio');
+      rinfo.unlocked.forEach(c => {
+        const intro = Radio.LINES.find(l => l.who === c.id && l.ctx === 'guest.intro');
+        const hear = U.el('button.btn2.small', { type: 'button', text: '▶ Hear' });
+        hear.onclick = () => { Snd.init(); if (intro) Voice.say(intro.text); };
+        box.appendChild(U.el('div.r2-voice', { style: { '--c': c.color } }, U.el('small', { text: 'New voice on the radio' }), U.el('b', { text: c.name }),
+          U.el('span', { text: c.role + '. Listen for them on your dives.' }), intro ? hear : null));
+      });
+      rinfo.sighted.forEach(x => {
+        const e = Radio.EVENTS.find(y => y.id === x.id) || { name: x.id };
+        box.appendChild(U.el('div.r2-sighting.' + (e.rarity || 'secret'), U.el('small', { text: 'Sighted' + (e.rarity ? ' · ' + e.rarity : ' · secret') + (x.isNew ? ' · NEW' : '') }),
+          U.el('b', { text: e.name }), U.el('span', { text: e.desc || '' })));
+      });
+      if (rinfo.fresh.length) {
+        const rare = rinfo.fresh.filter(l => l.rarity === 'rare' || l.rarity === 'legendary');
+        box.appendChild(U.el('div.r2-fresh', U.el('b', { text: rinfo.fresh.length + (rinfo.fresh.length === 1 ? ' new transmission' : ' new transmissions') + ' heard' }),
+          rare.length ? U.el('span', { text: ' · ' + rare.map(l => l.rarity).join(', ') + '!' }) : null,
+          U.el('span', { text: ' · Radio Log: ' + Radio.stats(st).heard + ' of ' + Radio.stats(st).total })));
+      }
+      sheet.appendChild(box);
+      if (rinfo.unlocked.length || rinfo.sighted.some(x => x.isNew)) Game.save();
     }
 
     (out.diagnosis || []).forEach((d, i) => sheet.appendChild(U.el('div.r2-note' + (d.code === 'clean' ? '.good' : ''),
