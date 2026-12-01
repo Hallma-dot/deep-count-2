@@ -9420,8 +9420,8 @@ Radio.addLines([
  * for phone users."
  *  - Phone.is(): a touch-only device (coarse pointer, no hover: phones and tablets without a keyboard/trackpad).
  *  - Phone.tuned(): Sonar Tuning has been done on this device (in this game or in Deep Count 1: Ears profiles are per device).
- *  - Diving from an untuned phone asks first ("Tune the sonar first? 30 seconds"), until it is tuned; after three
- *    "Dive anyway" answers it stops asking (the Field Guide banner stays).
+ *  - Diving from an untuned device asks first ("Tune the sonar first?"): phones until tuned or three "Dive anyway"s,
+ *    other devices once (teacher: "promote tuning for all devices, but especially phones"). The Field Guide banner stays.
  *  - Phone.windows(bpm, meter): the reading window made about 35% wider on phones (max 0.27 s each side instead of 0.2),
  *    used by the dive (src/40_dive.js) with a little more slack for letting go of held notes.
  */
@@ -9438,10 +9438,12 @@ const Phone = (() => {
   const baseDive = Shell.dive;
   Shell.dive = async function (replace) {
     const st = Game.state;
-    if (is() && !tuned() && (st.tuneSkips || 0) < 3) {
+    // phones: ask until tuned (up to three "Dive anyway"s); other devices: ask once
+    if (!tuned() && (st.tuneSkips || 0) < (is() ? 3 : 1)) {
       const v = await Game.modal({ title: 'Tune the sonar first?',
-        body: U.el('div', U.el('p', { text: 'Phones hear taps late, and every phone is different. Thirty seconds of tuning makes every tap you read count.' }),
-          U.el('p.g2-muted', { text: 'Tap along with Keel’s clicks. You only do this once on this phone.' })),
+        body: U.el('div', U.el('p', { text: is() ? 'Phones hear taps late, and every phone is different. Thirty seconds of tuning makes every tap you read count.'
+            : 'Every device hears taps a little late. Thirty seconds of tuning makes every tap you read land where you meant it.' }),
+          U.el('p.g2-muted', { text: 'Tap along with Keel’s clicks. You only do this once on this ' + (is() ? 'phone.' : 'device.') })),
         actions: [{ label: 'Tune now', value: 1, kind: 'primary' }, { label: 'Dive anyway', value: 0, kind: 'ghost' }] });
       if (v === 1) { Game.go('tuning', { then: 'dive' }); return; }
       st.tuneSkips = (st.tuneSkips || 0) + 1; Game.save();
