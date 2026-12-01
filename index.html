@@ -450,6 +450,10 @@ body[data-screen="tuning"] .screen { display: flex; flex-direction: column; alig
 .r2-tile.full b { color: var(--phos); text-shadow: 0 0 14px rgba(228, 242, 92, .6); } .r2-tile.full span { color: #c9d27a; }
 .r2-lampline { font: 14px/1.4 var(--font-mono); color: var(--sepia); }
 .r2-lampline.full b { color: #5c6c00; }
+/* the teleprompter tape: long pages show two lines and slide up a line at a time */
+.d2-scroll { position: relative; transition: transform .55s cubic-bezier(.2, .8, .2, 1); }
+.d2-page.scrolls { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .d2-scroll { transition: none; } }
 /* Soundtrack screen: a sticky player (painting, count lamp, seek, controls) beside the track list; on phones the
    player is a compact bar stuck to the top while the list scrolls under it. */
 body[data-screen="soundtrack"] .oc-vignette { background: radial-gradient(ellipse 120% 90% at 50% 30%, transparent 30%, rgba(2, 3, 10, .82) 100%), rgba(2, 3, 10, .42); }
@@ -527,7 +531,7 @@ body[data-screen="soundtrack"] .oc-vignette { background: radial-gradient(ellips
   .s2-tmeta { grid-column: 2; flex-direction: row; align-items: center; gap: 12px; }
   .s2-player { grid-template-columns: 48px minmax(0, 1fr) auto; }
   .s2-art { width: 48px; height: 48px; }
-  .s2-controls .s2-ctl:not(.s2-play) { width: 34px; height: 34px; }
+  .s2-controls .s2-ctl:not(.s2-play) { width: 32px; height: 32px; } .s2-controls { gap: 4px; }
 }
 /* short screens (landscape phones, small windows): the player scrolls with the page instead of covering it */
 @media (max-height: 560px) { .s2-player { position: static; } }
@@ -552,10 +556,12 @@ body[data-screen="soundtrack"] .oc-vignette { background: radial-gradient(ellips
 .ms-build { margin: 0; font: 12px var(--font-mono); color: var(--muted); }
 /* room at the bottom of the long menu pages so the button never covers the last row */
 body[data-screen="line"] .screen.is-on, body[data-screen="report"] .screen.is-on { padding-bottom: 88px !important; }
+/* Soundtrack mute: the song keeps playing (and the lamp counting) with no sound */
+.s2-ctl.s2-mute.is-on { color: var(--coral); box-shadow: inset 0 0 0 1px rgba(255, 92, 122, .55); }
 </style></head><body data-screen="title">
 <div id="ocean" aria-hidden="true"></div><div id="app"></div>
 <script>
-window.DC_BUILD = 'Nov 30, 2026 4:52 PM';
+window.DC_BUILD = 'Nov 30, 2026 5:05 PM';
 /*
  * RT: the rhythm model ("rhythm theory").
  *
@@ -7395,6 +7401,7 @@ const Board = (() => {
  *   Survey.depth(st)                    -> fathoms = the depth of the deepest Logged creature (0 if none)
  *   Survey.zoneAt(depth), Survey.ZONES
  *   Survey.planDive(st, { day, seed })  -> the whole dive as one continuous line of bars (see planDive)
+ *                                       options: sectionBars (Shoal, encounter, Pursuit; default 4), ascentBars (default 2)
  *   READING, NOT TIMING (GDD, teacher 2026-11-29): a note is read or not; only missed notes and extra taps count.
  *   Survey.LAMP, Survey.lampTier(combo), Survey.lampAfter(combo)  (a slip dims the Lamp one tier)
  *   Survey.grade(results, bars)         -> 'FAIR COPY' | 'LOGGED' | 'SMUDGED' | 'REREAD' | 'FLOODED' (Survey.GRADES, worst first)
@@ -7484,10 +7491,10 @@ const Survey = (() => {
       // Warm-up = plain quarter notes: the pulse, and where Run learns the player's delay (a delay is only
       // unambiguous when notes are a whole beat apart). Never graded.
       { id: 'warm', name: 'Warm-up', desc: 'Two easy bars. Find the pulse.', flavor: 'plain', bars: 2, pool: ['q'] },
-      { id: 'shoal', name: 'Shoal', desc: newest ? 'A shoal, with something new in it.' : 'A shoal of known creatures.', flavor: 'plain', bars: 4, pool: weights, require: need },
-      { id: encounter.id, name: encounter.name, desc: encounter.desc, flavor: encounter.flavor, bars: 4, pool: weights, encounter: true },
-      { id: 'pursuit', name: 'Pursuit', desc: 'Something large is gaining. Clean bars push it back.', flavor: 'build', bars: 4, pool: weights },
-      { id: 'ascent', name: 'Ascent', desc: 'Calmer water. Bring it home.', flavor: 'thin', bars: 2, pool: warmPool },
+      { id: 'shoal', name: 'Shoal', desc: newest ? 'A shoal, with something new in it.' : 'A shoal of known creatures.', flavor: 'plain', bars: o.sectionBars || 4, pool: weights, require: need },
+      { id: encounter.id, name: encounter.name, desc: encounter.desc, flavor: encounter.flavor, bars: o.sectionBars || 4, pool: weights, encounter: true },
+      { id: 'pursuit', name: 'Pursuit', desc: 'Something large is gaining. Clean bars push it back.', flavor: 'build', bars: o.sectionBars || 4, pool: weights },
+      { id: 'ascent', name: 'Ascent', desc: 'Calmer water. Bring it home.', flavor: 'thin', bars: o.ascentBars || 2, pool: warmPool },
     ];
     const bars = [], sections = [], breathers = [];
     defs.forEach((d, i) => {
@@ -8433,20 +8440,26 @@ const Bed = (() => {
   const TRACKS = {
     shelf: { beat: 0.83341, first: 0.518, countBar: 3, loopFrom: 4, loopTo: 32, key: 43, gain: 0.95 },
     twilight: { beat: 0.81113, first: 1.06063, countBar: 1, loopFrom: 4, loopTo: 32, key: 43, gain: 0.95 },
-    midnight: { beat: 0.7157, first: 0.118, countBar: 2, loopFrom: 3, loopTo: 11, key: 38, gain: 0.95 },
-    floor: { beat: 0.67025, first: 1.3685, countBar: 1, loopFrom: 2, loopTo: 10, key: 40, gain: 0.95 },
+    midnight: { beat: 0.7157, first: 0.118, countBar: 3, loopFrom: 4, loopTo: 16, key: 38, gain: 0.95 },
+    floor: { beat: 0.67025, first: 1.3685, countBar: 7, loopFrom: 8, loopTo: 22, key: 40, gain: 0.95 },
     // section music: played at the zone's tempo (nudged by under 1.5%, a fraction of a semitone)
+    // Where each song starts (teacher, 2026-11-30: "the intro is pretty quiet and we finish the set right as the music
+    // starts to hit"): loopFrom = the first bar after the intro, at a big entrance (v2 README has the per-bar loudness);
+    // loops are 10+ bars, longer than a section (8 bars + its breather), checked steady with tools/beats.js.
+    // Shelf Pursuit starts at its loud final section (bar 24); Ink Storm at its big bass drop (bar 4); Hush on the
+    // big low groan (bar 3); Curious Creatures after the bass comes in (bar 4); Midnight and the Floor after their
+    // intros (count-in bar 3 / 7). Pursuit (Twilight) keeps bar 2: its loud part runs ~50 ms ahead of the grid.
     // Section songs Suno heard in double time: beat 1 set by the teacher's ear on the album's count lamp (2026-11-30).
     // Rule that matched both times: beat 1 = the big low-end entrance (bass/kick coming in), not the crash cymbals.
     // pursuit_shelf: band entrance 6.81 s + stop-time hit 40.36 s on beat 1 (tried 1.774 and 2.613: off by 2 and 1 beats).
-    pursuit_shelf: { beat: 0.83882, first: 0.0965, loopFrom: 2, loopTo: 10, key: 43, gain: 0.9 },
+    pursuit_shelf: { beat: 0.83882, first: 0.0965, loopFrom: 24, loopTo: 34, key: 43, gain: 0.9 },
     // pursuit_twilight: was 0.5965, heard half a beat early (beat 1 on the "and" of 4); bass entrances 6.72 s, 23.06 s.
-    pursuit_twilight: { beat: 0.81696, first: 0.18802, loopFrom: 2, loopTo: 10, key: 43, gain: 0.9 },
-    hush: { beat: 0.8218, first: 0.214, loopFrom: 2, loopTo: 10, key: 43, gain: 1.05 },
+    pursuit_twilight: { beat: 0.81696, first: 0.18802, loopFrom: 2, loopTo: 12, key: 43, gain: 0.9 },
+    hush: { beat: 0.8218, first: 0.214, loopFrom: 3, loopTo: 13, key: 43, gain: 1.05 },
     // storm: the teacher hears it at 146 BPM (each game beat = two storm beats). Was 0.592: "beat 1 as shown is beat 2 as
     // heard", so beat 1 moved one 146-beat earlier; the big bass drop at 13.33 s is now beat 1 of game bar 4.
-    storm: { beat: 0.82174, first: 0.18113, loopFrom: 2, loopTo: 10, key: 43, gain: 0.9 },
-    curious: { beat: 0.81869, first: 0.0095, loopFrom: 2, loopTo: 10, key: 43, gain: 0.95 },
+    storm: { beat: 0.82174, first: 0.18113, loopFrom: 4, loopTo: 14, key: 43, gain: 0.9 },
+    curious: { beat: 0.81869, first: 0.0095, loopFrom: 4, loopTo: 14, key: 43, gain: 0.95 },
   };
   const ZONE_TRACK = { shelf: 'shelf', twilight: 'twilight', midnight: 'midnight', floor: 'floor' };
   // which music each dive section gets (anything else: the zone's own track)
@@ -9273,8 +9286,12 @@ Game.screen('soundtrack', {
     const prev = U.el('button.s2-ctl', { type: 'button', html: icon('M6 5h2v14H6zM20 5v14L9 12z'), attrs: { 'aria-label': 'Previous song' } });
     const playBtn = U.el('button.s2-ctl.s2-play', { type: 'button', html: icon(PLAY), attrs: { 'aria-label': 'Play' } });
     const next = U.el('button.s2-ctl', { type: 'button', html: icon('M16 5h2v14h-2zM4 5v14l11-7z'), attrs: { 'aria-label': 'Next song' } });
+    // mute (teacher, 2026-11-30): silences the song but it keeps playing, so the lamp keeps counting
+    const SPK = 'M4 9v6h4l5 4V5L8 9H4z', SPK_ON = '<path d="' + SPK + '" fill="currentColor"/><path d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+      SPK_OFF = '<path d="' + SPK + '" fill="currentColor"/><path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>';
+    const muteBtn = U.el('button.s2-ctl.s2-mute', { type: 'button', html: '<svg viewBox="0 0 24 24" aria-hidden="true">' + SPK_ON + '</svg>', attrs: { 'aria-label': 'Mute', 'aria-pressed': 'false' } });
     const player = U.el('div.s2-player', art, U.el('div.s2-np', npTitle, npWhere), lamp, lampRead,
-      U.el('div.s2-seekbox', seek, U.el('div.s2-time', curEl, durEl)), U.el('div.s2-controls', prev, playBtn, next));
+      U.el('div.s2-seekbox', seek, U.el('div.s2-time', curEl, durEl)), U.el('div.s2-controls', prev, playBtn, next, muteBtn));
 
     // ---------------------------------------------------------------- track list
     const rows = [];
@@ -9362,6 +9379,12 @@ Game.screen('soundtrack', {
     audio.addEventListener('error', () => { if (gone || !audio.getAttribute('src')) return; setIcon(false); lampRead.textContent = 'This song didn’t load. Check the connection, then press play again.'; });
 
     playBtn.addEventListener('click', toggle);
+    muteBtn.addEventListener('click', () => {
+      audio.muted = !audio.muted;
+      muteBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (audio.muted ? SPK_OFF : SPK_ON) + '</svg>';
+      muteBtn.setAttribute('aria-pressed', String(audio.muted)); muteBtn.setAttribute('aria-label', audio.muted ? 'Unmute' : 'Mute');
+      muteBtn.classList.toggle('is-on', audio.muted);
+    });
     prev.addEventListener('click', () => step(-1));
     next.addEventListener('click', () => step(1));
     seek.addEventListener('input', () => { dragging = true; curEl.textContent = fmt(seek.value / 1000 * songLen()); });
@@ -9407,7 +9430,9 @@ Game.screen('dive', {
   mount(root) {
     const st = Game.state;
     const day = Store.today();
-    const plan = Survey.planDive(st, { day, seed: 'dive:' + Date.now().toString(36) });
+    // Longer sets (teacher, 2026-11-30: the music was just getting going when a 4-bar section ended): 8-bar sections,
+    // a 4-bar Ascent. Pages longer than two lines scroll like a teleprompter (showPage / loop).
+    const plan = Survey.planDive(st, { day, seed: 'dive:' + Date.now().toString(36), sectionBars: 8, ascentBars: 4 });
     const meter = RT.parse(plan.text).meter, barTicks = meter.barTicks, beatTicks = meter.beats[0].len;
     const zone = Survey.ZONES.find(z => z.id === plan.zone) || Survey.ZONES[0];
     let track = Bed.track(plan.zone);
@@ -9501,8 +9526,14 @@ Game.screen('dive', {
       const w = Math.max(280, page.clientWidth || tape.clientWidth - 32);
       const space = w >= 1000 ? 15 : w >= 700 ? 12.5 : 12;
       const res = Engrave.render(r, { width: w, space, counts: Game.setting('counts') || null, barsPerLine: w >= 1000 ? Math.min(5, s.bars) : w >= 680 ? 3 : 2 });
-      page.replaceChildren(res.svg, playhead, stampEl);
-      cur = { i, s, layout: res.layout, tick0: s.bar0 * barTicks };
+      // Teleprompter (teacher, 2026-11-30: longer sets with auto-scrolling): a page longer than two lines shows two at a
+      // time and slides up one line each time the playhead moves down, so the next line is always in view.
+      const scroller = U.el('div.d2-scroll', res.svg, playhead);
+      page.replaceChildren(scroller, stampEl);
+      const sy = res.layout.systems, VIS = 2, scrolls = sy.length > VIS;
+      page.classList.toggle('scrolls', scrolls);
+      page.style.height = scrolls ? Math.ceil(sy[VIS - 1].y + (res.layout.height - sy[sy.length - 1].y)) + 'px' : '';
+      cur = { i, s, layout: res.layout, tick0: s.bar0 * barTicks, scroller, scrolls, line: 0 };
       if (run) {
         const local = RT.onsets(r).filter(o => o.voice === 0).sort((a, b) => a.t - b.t);
         run.notes.filter(n => n.bar >= s.bar0 && n.bar < s.bar0 + s.bars).forEach((n, k) => { n.page = i; n.local = local[k] ? local[k].ev : null; });
@@ -9542,7 +9573,7 @@ Game.screen('dive', {
       if (pursuit && b >= pursuit.bar0 && b < pursuit.bar0 + pursuit.bars) {
         if (stamp === 'LOGGED') pursuitClean++;
         const into = b - pursuit.bar0 + 1;
-        Ocean.danger(0.35 + 0.16 * into - 0.22 * pursuitClean);
+        Ocean.danger(0.35 + (0.64 * into - 0.88 * pursuitClean) / pursuit.bars);   // scaled to the section length
         if (b === pursuit.bar0 + pursuit.bars - 1) say('TOPSIDE', pursuitClean >= pursuit.bars - 2 ? 'It lost interest! You read it right off your tail!' : 'It got close! Very close! Anyway!', true);
       }
       if (hush && b === hush.bar0 + hush.bars - 1) say('TOPSIDE', hushStrays ? 'It woke up a little! It is fine! Probably!' : 'It slept through the whole thing! Wonderful!', true);
@@ -9667,6 +9698,10 @@ Game.screen('dive', {
         playhead.style.opacity = tick >= cur.tick0 ? 1 : 0.3;
         playhead.style.transform = 'translate(' + (p.x - 2) + 'px,' + (sys.y - 3.4 * cur.layout.space) + 'px)';
         playhead.style.height = (6.8 * cur.layout.space) + 'px';
+        if (cur.scrolls) {
+          const k = Math.min(p.system, cur.layout.systems.length - 2);
+          if (k !== cur.line) { cur.line = k; cur.scroller.style.transform = 'translateY(' + -(cur.layout.systems[k].y - cur.layout.systems[0].y) + 'px)'; }
+        }
       }
       if (hold) {
         if (hold.page !== cur.i) hold = null;
