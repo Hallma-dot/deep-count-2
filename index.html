@@ -426,7 +426,7 @@ body[data-screen="tuning"] .screen { display: flex; flex-direction: column; alig
 
 /* ---------------------------------------------------------------- FULL LAMP (2026-11-30): a visual reward */
 .oc-back { filter: brightness(calc(.62 + var(--oc-lamp) * .38 - var(--oc-depth) * .18 + var(--oc-full, 0) * .05)) saturate(calc(.9 + var(--oc-lamp) * .3 + var(--oc-full, 0) * .35)) hue-rotate(calc(var(--oc-full, 0) * -12deg)); }
-.oc-bloom { position: absolute; inset: 0; opacity: var(--oc-full, 0); mix-blend-mode: screen; pointer-events: none;
+.oc-bloom { position: absolute; inset: 0; opacity: var(--oc-full, 0); pointer-events: none;
   background: radial-gradient(ellipse 60% 45% at 30% 30%, rgba(63, 224, 192, .22), transparent 70%), radial-gradient(ellipse 55% 40% at 75% 25%, rgba(228, 242, 92, .16), transparent 70%),
     radial-gradient(ellipse 80% 50% at 50% 100%, rgba(255, 120, 160, .12), transparent 70%); }
 /* the sonar tape: an aurora behind it (two blurred layers crossfading: compositor-only, cheap on Chromebooks) */
@@ -478,7 +478,7 @@ body[data-screen="tuning"] .screen { display: flex; flex-direction: column; alig
 /* ---------------------------------------------------------------- MEGA and ULTRA LAMP (2026-11-30, NEXT-UPGRADES item 4)
    Past Full Lamp the scene, the tape's frame, the HUD, the playhead and the colour of notes you have READ change.
    The paper and the unread ink never change (teacher: "Don't make reading more difficult"). */
-.oc-mega { position: absolute; inset: 0; opacity: var(--oc-mega, 0); mix-blend-mode: screen; pointer-events: none;
+.oc-mega { position: absolute; inset: 0; opacity: var(--oc-mega, 0); pointer-events: none;
   background: radial-gradient(ellipse 90% 55% at 50% 105%, rgba(255, 70, 200, .3), transparent 70%), radial-gradient(ellipse 50% 40% at 15% 25%, rgba(140, 110, 255, .22), transparent 70%),
     radial-gradient(ellipse 45% 35% at 85% 35%, rgba(70, 240, 220, .16), transparent 70%); }
 .d2-screen.mega .d2-tape::before { background: linear-gradient(100deg, #FF5FD2, #A98BFF 40%, #5FF3E0 70%, #FF5FD2); }
@@ -764,7 +764,7 @@ body[data-screen="line"] .screen.is-on, body[data-screen="report"] .screen.is-on
 </style></head><body data-screen="title">
 <div id="ocean" aria-hidden="true"></div><div id="app"></div>
 <script>
-window.DC_BUILD = 'Dec 1, 2026 10:24 AM';
+window.DC_BUILD = 'Dec 1, 2026 11:30 AM';
 /*
  * RT: the rhythm model ("rhythm theory").
  *
@@ -9876,6 +9876,27 @@ const Ocean = (() => {
   const layers = { back: [], front: [] };   // extra drawing (src/11_events.js: the sightings)
   const KEEL_EYE = [0.163, 0.471];   // where her eye is in the painting (found by its pale-green glint)
   const RM = () => U.reducedMotion();
+  // ---------------------------------------------------------------- performance (2026-12-01: the teacher saw the visuals lag
+  // at Mega/Ultra Lamp while the audio and taps carried on; a student's iPhone ran hot with the site open). The ocean is soft
+  // glow, so: the canvas draws at a capped pixel count (the browser scales it up; nobody can see the difference in a glow),
+  // at most ~60 fps in a run (120 Hz screens used to draw it twice as often) and ~30-40 fps on the menus, and if frames
+  // still run slow it steps down a quality level by itself (fewer jellies, plankton, aurora curtains; smaller canvas).
+  // Q: 2 full, 1 medium, 0 light. Only ever steps down, for this visit (a reload starts at full again).
+  const BUDGET = [0.6e6, 1.0e6, 1.8e6], JELLIES = [4, 7, 11], SNOW = [60, 100, 140];
+  let Q = 2, slowWins = 0, winT = 0, winN = 0;
+  function watch(gap) {
+    if (document.hidden || gap > 250) { winT = winN = 0; return; }   // tab switches and one-off hiccups don't count
+    winT += gap; winN++;
+    if (winT < 2000) return;
+    const avg = winT / winN, slow = avg > (beatFn ? 1000 / 45 : 1000 / 22);   // a run below ~45 fps, a menu below ~22
+    winT = winN = 0;
+    if (!slow) { slowWins = 0; return; }
+    if (++slowWins < 2 || Q === 0) return;   // two slow windows in a row (4 s): step down
+    slowWins = 0; Q--;
+    snow.length = Math.min(snow.length, SNOW[Q]);
+    const keep = jellies.filter(j => !j.gone).slice(0, JELLIES[Q]); jellies.length = 0; jellies.push(...keep);
+    resize();
+  }
 
   function mount(el) {
     host = el;
@@ -9888,14 +9909,14 @@ const Ocean = (() => {
     g = cv.getContext('2d');
     resize();
     window.addEventListener('resize', U.debounce(resize, 150));
-    for (let i = 0; i < (RM() ? 50 : 140); i++) snow.push(flake(true));
+    for (let i = 0; i < (RM() ? 50 : SNOW[Q]); i++) snow.push(flake(true));
     t0 = last = performance.now();
     raf = requestAnimationFrame(frame);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) last = performance.now(); });
   }
   function resize() {
-    dpr = Math.min(1.5, window.devicePixelRatio || 1);
     W = host.clientWidth || innerWidth; H = host.clientHeight || innerHeight;
+    dpr = Math.min(1.5, window.devicePixelRatio || 1, Math.sqrt(BUDGET[Q] / Math.max(1, W * H)));
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   }
   function flake(anywhere) {
@@ -9947,7 +9968,7 @@ const Ocean = (() => {
   // ---------------------------------------------------------------- past Full Lamp
   function beyond(k) {
     k = Math.max(0, Math.min(2, k | 0));
-    if (k >= 1 && beyondT < 1) { if (jellies.length) jellies.forEach(j => { j.gone = false; }); else for (let i = 0; i < (RM() ? 6 : 11); i++) jellies.push(jelly(true)); }
+    if (k >= 1 && beyondT < 1) { if (jellies.length) jellies.forEach(j => { j.gone = false; }); else for (let i = 0; i < (RM() ? Math.min(6, JELLIES[Q]) : JELLIES[Q]); i++) jellies.push(jelly(true)); }
     if (k < 1) jellies.forEach(j => { j.gone = true; });
     if (k >= 2 && beyondT < 2) formChoir();
     if (k < 2 && beyondT >= 2) scatterT = 0;
@@ -9957,13 +9978,24 @@ const Ocean = (() => {
   const tinted = {};
   function jellySprite(k) {   // the bell jelly painting, re-coloured (hue blend keeps its light and shade)
     if (tinted[k]) return tinted[k];
-    const sp = Media.sprite('c_belljelly'); if (!sp) return null;
+    const sp0 = Media.sprite('c_belljelly'); if (!sp0) return null;
+    const f = Math.min(1, 256 / Math.max(sp0.width, sp0.height)), sp = document.createElement('canvas');   // jellies are drawn small
+    sp.width = Math.round(sp0.width * f); sp.height = Math.round(sp0.height * f); sp.getContext('2d').drawImage(sp0, 0, 0, sp.width, sp.height);
     const c = document.createElement('canvas'); c.width = sp.width; c.height = sp.height;
     const x = c.getContext('2d'); x.drawImage(sp, 0, 0);
     x.globalCompositeOperation = 'hue'; x.fillStyle = JELLY_TINTS[k]; x.fillRect(0, 0, c.width, c.height);
     x.globalCompositeOperation = 'saturation'; x.fillStyle = 'hsl(0,100%,50%)'; x.globalAlpha = 0.5; x.fillRect(0, 0, c.width, c.height);
     x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in'; x.drawImage(sp, 0, 0);
     return (tinted[k] = c);
+  }
+  const glowCache = {};
+  function glowSprite(hex) {   // a soft round glow, drawn once per colour (was a new gradient for every jelly, every frame)
+    if (glowCache[hex]) return glowCache[hex];
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const x = c.getContext('2d'), rg = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    rg.addColorStop(0, hexA(hex, 1)); rg.addColorStop(1, hexA(hex, 0));
+    x.fillStyle = rg; x.fillRect(0, 0, 128, 128);
+    return (glowCache[hex] = c);
   }
   // jellies start just below the window of ocean that is showing (focus) and rise through it
   function jelly(first) {
@@ -10028,7 +10060,10 @@ const Ocean = (() => {
 
   function frame(now) {
     raf = requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const gap = now - last;
+    if (gap < (beatFn ? 11 : 25)) return;   // runs: at most ~60 fps on 90/120 Hz screens; menus: every other frame
+    watch(gap);
+    const dt = Math.min(0.05, gap / 1000); last = now;
     keelY += (keelTo - keelY) * Math.min(1, dt * 1.6);   // Keel glides when the ocean window changes size (busy pages)
     const t = (now - t0) / 1000;
     lampV += (lampT - lampV) * Math.min(1, dt * 3);
@@ -10041,12 +10076,15 @@ const Ocean = (() => {
     ventsV += ((sceneId === 'vents' ? 1 : 0) - ventsV) * Math.min(1, dt * 1.2);
     megaV += ((beyondT >= 1 ? 1 : 0) - megaV) * Math.min(1, dt * (beyondT >= 1 ? 1.2 : 0.6));
     ultraV += ((beyondT >= 2 ? 1 : 0) - ultraV) * Math.min(1, dt * (beyondT >= 2 ? 0.9 : 0.6));
-    const mv = megaV.toFixed(3), uv = ultraV.toFixed(3);
+    const mv = megaV.toFixed(2), uv = ultraV.toFixed(2);
     if (mv !== frame.mv) { frame.mv = mv; host.style.setProperty('--oc-mega', mv); }
     if (uv !== frame.uv) { frame.uv = uv; host.style.setProperty('--oc-ultra', uv); }
-    host.style.setProperty('--oc-full', fullV.toFixed(3));
-    host.style.setProperty('--oc-lamp', (lampV / 4).toFixed(3));
-    host.style.setProperty('--oc-danger', dangerV.toFixed(3));
+    // only when a value changes: --oc-full and --oc-lamp drive a filter on the whole background painting, so a write
+    // every frame re-filtered it every frame
+    const fv = fullV.toFixed(2), lv = (lampV / 4).toFixed(2), dv = dangerV.toFixed(2);
+    if (fv !== frame.fv) { frame.fv = fv; host.style.setProperty('--oc-full', fv); }
+    if (lv !== frame.lv) { frame.lv = lv; host.style.setProperty('--oc-lamp', lv); }
+    if (dv !== frame.dv) { frame.dv = dv; host.style.setProperty('--oc-danger', dv); }
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, W, H);
     const beat = beatFn ? beatFn() : null;
@@ -10064,7 +10102,7 @@ const Ocean = (() => {
     // ULTRA: curtains of aurora hanging in the water, slowly changing colour
     if (ultraV > 0.01) {
       g.save(); g.globalCompositeOperation = 'lighter';
-      const N = 5, top0 = H * Math.max(0, focus - 0.4);
+      const N = Q ? 5 : 3, top0 = H * Math.max(0, focus - 0.4);
       for (let i = 0; i < N; i++) {
         const hue = (t * (RM() ? 0 : 10) + i * 72) % 360;
         const cx = W * (i + 0.5) / N + (RM() ? 0 : Math.sin(t * 0.15 + i * 2.1) * W * 0.06), wid = W * 0.17;
@@ -10203,10 +10241,8 @@ const Ocean = (() => {
         const sp = jellySprite(j.tint); if (!sp) continue;
         const size = Math.min(W, H * 1.4) * j.s, x = (j.x + 0.015 * Math.sin(t * 0.5 + j.ph)) * W, y = j.y * H;
         const sq = 1 - 0.1 * pulse, al = j.a * megaV * (0.35 + 0.55 * j.z);
-        g.globalCompositeOperation = 'lighter';
-        const rg = g.createRadialGradient(x, y - size * 0.2, 0, x, y - size * 0.2, size * 0.7);
-        rg.addColorStop(0, hexA(JELLY_TINTS[j.tint], 0.35 * al)); rg.addColorStop(1, hexA(JELLY_TINTS[j.tint], 0));
-        g.fillStyle = rg; g.fillRect(x - size, y - size, size * 2, size * 2);
+        g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, 0.35 * al);   // same glow, only over its own circle
+        g.drawImage(glowSprite(JELLY_TINTS[j.tint]), x - size * 0.7, y - size * 0.9, size * 1.4, size * 1.4);
         g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.min(1, al * 1.15);
         g.drawImage(sp, x - size * (2 - sq) / 2, y - size * sq / 2, size * (2 - sq), size * sq);
         g.globalAlpha = 1;
@@ -10230,7 +10266,7 @@ const Ocean = (() => {
         const c = megaV > 0.5 ? MEGA_C[i % 4] : i % 3 === 0 ? [127, 240, 216] : [228, 242, 92], k = Math.max(fullV, megaV);
         const fr = f.r * (1 + 0.6 * megaV * pulse * f.z);   // MEGA: the plankton breathe with the beat
         const col = (m, al) => 'rgba(' + Math.round(220 + (c[0] - 220) * k * m) + ',' + Math.round(230 + (c[1] - 230) * k * m) + ',' + Math.round(255 + (c[2] - 255) * k * m) + ',' + al.toFixed(3) + ')';
-        g.fillStyle = col(1, a * 0.22 * k); g.beginPath(); g.arc(x, y, fr * (2.5 + 2.5 * k), 0, 6.283); g.fill();
+        if (Q) { g.fillStyle = col(1, a * 0.22 * k); g.beginPath(); g.arc(x, y, fr * (2.5 + 2.5 * k), 0, 6.283); g.fill(); }   // halo
         g.fillStyle = col(1, Math.min(1, a * (1 + 0.8 * k))); g.beginPath(); g.arc(x, y, fr * (1 + 0.4 * k), 0, 6.283); g.fill();
       } else {
         g.fillStyle = shallowV > 0.5 ? 'rgba(255,246,214,' + (a * 0.8).toFixed(3) + ')' : 'rgba(220,230,255,' + a.toFixed(3) + ')';
@@ -10358,7 +10394,7 @@ const Ocean = (() => {
     return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + Math.max(0, Math.min(1, a)).toFixed(3) + ')';
   }
   function reset() { swim.length = 0; rings.length = 0; dangerT = 0; eyeT = 0; lampT = 0; beatFn = null; full(false); beyond(0); }
-  return { mount, scene, depth, lamp, beats, keel, spawn, ping, danger, eye, flash, focusY, full, beyond, reset, layer, focus: () => focus };
+  return { quality: () => Q, mount, scene, depth, lamp, beats, keel, spawn, ping, danger, eye, flash, focusY, full, beyond, reset, layer, focus: () => focus };
 })();
 /*
  * Sightings (NEXT-UPGRADES item 6, teacher 2026-11-30: "I loved the giant eye emerging. Other easter egg events are
