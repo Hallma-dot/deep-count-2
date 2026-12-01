@@ -668,6 +668,30 @@ body[data-screen="dive"] .d2-screen, body[data-screen="shallows"] .d2-screen { t
 .d2-holdtip span { display: block; margin-top: 3px; font: 13px/1.35 var(--font-mono); color: #dfe6f5; }
 @media (max-width: 640px) { .d2-holdtip { padding: 7px 12px; gap: 9px; } .d2-holdtip i { font-size: 22px; } .d2-holdtip b { font-size: 15px; } .d2-holdtip span { font-size: 11.5px; } }
 @media (prefers-reduced-motion: reduce) { .d2-holdtip { transition: opacity .3s; } }
+
+/* tap sound (2026-12-01): the 🔊 button next to ✕ in dives and practice, and its short list (src/39_tapsound.js) */
+.d2-hud { position: relative; z-index: 6; }
+.d2-hud-end { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.d2-tapwrap { position: relative; }
+.d2-tapbtn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px 0 12px; border: 0; border-radius: 21px; cursor: pointer;
+  background: rgba(255, 255, 255, .06); color: var(--text-2); box-shadow: inset 0 0 0 1px var(--glass-line);
+  font: 12px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+.d2-tapbtn i { font-style: normal; font-size: 16px; line-height: 1; }
+.d2-tapbtn.off { color: var(--muted); }
+.d2-tapbtn[aria-expanded="true"] { box-shadow: inset 0 0 0 1px rgba(63, 224, 192, .6); color: #fff; }
+.d2-tapmenu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; width: 270px; max-width: calc(100vw - 24px); padding: 8px; display: grid; gap: 3px;
+  border-radius: 14px; background: rgba(8, 12, 28, .97); box-shadow: inset 0 0 0 1px var(--glass-line), 0 14px 40px rgba(0, 0, 0, .55); }
+.d2-tapmenu[hidden] { display: none; }
+.d2-tapmenu-h { padding: 4px 10px 6px; font: 11px var(--font-mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.d2-tapopt { display: grid; gap: 2px; padding: 8px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--text); text-align: left; cursor: pointer; }
+.d2-tapopt:hover { background: rgba(255, 255, 255, .06); }
+.d2-tapopt b { font: 600 15px var(--font-display); }
+.d2-tapopt small { font: 12px/1.3 var(--font-body); color: var(--text-2); letter-spacing: 0; text-transform: none; }
+.d2-tapopt[aria-checked="true"] { background: rgba(63, 224, 192, .13); box-shadow: inset 0 0 0 1px rgba(63, 224, 192, .55); }
+.d2-tapopt[aria-checked="true"] b::after { content: '  ✓'; color: var(--biolume); }
+@media (max-width: 720px) { .d2-tapbtn { width: 42px; padding: 0; justify-content: center; } .d2-tapbtn span { display: none; } }
+@media (max-height: 520px) { .d2-tapbtn { height: 34px; } }
+@media (max-height: 520px) and (max-width: 720px) { .d2-tapbtn { width: 34px; } }
 /* Soundtrack screen: a sticky player (painting, count lamp, seek, controls) beside the track list; on phones the
    player is a compact bar stuck to the top while the list scrolls under it. */
 body[data-screen="soundtrack"] .oc-vignette { background: radial-gradient(ellipse 120% 90% at 50% 30%, transparent 30%, rgba(2, 3, 10, .82) 100%), rgba(2, 3, 10, .42); }
@@ -775,7 +799,7 @@ body[data-screen="line"] .screen.is-on, body[data-screen="report"] .screen.is-on
 </style></head><body data-screen="title">
 <div id="ocean" aria-hidden="true"></div><div id="app"></div>
 <script>
-window.DC_BUILD = 'Dec 1, 2026 11:42 AM';
+window.DC_BUILD = 'Dec 1, 2026 3:02 PM';
 /*
  * RT: the rhythm model ("rhythm theory").
  *
@@ -6819,6 +6843,8 @@ const Game = (() => {
  *     target: element,                                                              // tap zone (default window)
  *     hooks: { onJudge(j, note), onMiss(note), onStray(evt), onTap(evt), onEnd(results) },
  *   });
+ *   delayGuard: true  -> (with autoDelay) a few wrong taps can't make Run learn a wrong delay; see guarded() below.
+ *                        Off by default: Deep Count 1 keeps its rule. Deep Count 2's dives and practice turn it on.
  *   run.autoDelay() -> the delay Run has learned so far (seconds, + = taps arrive late); results.meta.autoDelay
  *   run.tickNow()  -> the musical position being heard right now (for playheads), in ticks. It also takes off the
  *                     part of the tap calibration the browser didn't know about (Bluetooth earbuds are often 50-100 ms
@@ -6980,6 +7006,65 @@ const Run = (() => {
       if (s3[2] - s3[0] < 0.08) { auto = Math.min(0.45, s3[1]); recent.length = 0; recent.push(auto, auto, auto); suspects.length = 0; }
     };
 
+    // o.delayGuard (Deep Count 2; off by default, so Deep Count 1 keeps the rule above). Teacher, 2026-12-01, on a MacBook:
+    // "I made several mistakes that caused a glitch such that all future taps were incorrectly logged". Three late taps in
+    // a row looked like a Bluetooth delay to rescue(): the delay jumped to 0.33 s, every correct tap after that landed
+    // "early" and pushed it on to 0.45 s, and it never came back. With the guard:
+    //  - the delay only jumps while the player is hardly reading (at most 1 of their last 6 taps read a note: a real
+    //    Bluetooth delay makes nearly every tap miss), and only to a delay that explains clearly more of those taps
+    //    (at least 3, and 2 more than the current delay explains);
+    //  - the delays it tries: none (0), the delay that last worked, and rescue()'s "taps keep landing just after notes";
+    //  - a new delay is on trial: 3 strays before 2 reads and the old delay comes back.
+    // Because it looks at where the taps really are (not at how they were judged), a wrong delay can't lock in.
+    const guard = !!(learn && o.delayGuard);
+    const lastTaps = [];   // { t: tap time as pressed, read: did it read a note }
+    let home = 0, trial = null;
+    const tol = () => (judge && judge.windows ? judge.windows.good : 0.15);
+    const nearGap = s => {   // distance from time s to the nearest note
+      let lo = 0, hi = notes.length - 1;
+      while (lo < hi) { const m = (lo + hi) >> 1; if (notes[m].time < s) lo = m + 1; else hi = m; }
+      let g = Infinity;
+      for (let i = Math.max(0, lo - 1); i <= Math.min(notes.length - 1, lo); i++) g = Math.min(g, Math.abs(s - notes[i].time));
+      return g;
+    };
+    const explains = c => lastTaps.reduce((k, x) => k + (nearGap(x.t - c) <= tol() ? 1 : 0), 0);
+    const guess = t => {   // rescue()'s evidence, without the jump: 3 strays in a row just after unread notes, agreeing
+      let k = -1;
+      for (let i = 0; i < notes.length && notes[i].time <= t; i++) k = i;
+      const n = notes[k], d = n ? t - n.time : -1;
+      if (!n || n._hit || d <= 0 || d > 0.5) { suspects.length = 0; return null; }
+      suspects.push(d + auto);
+      if (suspects.length < 3) return null;
+      const s3 = suspects.slice(-3).sort((a, b) => a - b);
+      return s3[2] - s3[0] < 0.08 ? s3[1] : null;
+    };
+    function guarded(evt, read) {
+      lastTaps.push({ t: evt.time, read }); if (lastTaps.length > 6) lastTaps.shift();
+      const reads = lastTaps.filter(x => x.read).length;
+      if (trial) {
+        if (read) trial.read++; else trial.stray++;
+        if (trial.read >= 2) trial = null;                         // the new delay reads notes: keep it
+        else if (trial.stray >= 3) {                               // it doesn't: back to the delay before it
+          auto = trial.from; recent.length = 0; trial.recent.forEach(x => recent.push(x)); suspects.length = 0; trial = null;
+        }
+        return;
+      }
+      if (read) { if (reads >= 4) home = auto; return; }
+      const g = guess(evt.time - auto);
+      if (lastTaps.length < 3 || reads > 1) return;
+      const clamp = c => Math.max(-0.12, Math.min(0.45, c));
+      let best = null, bestN = -1;
+      [0, home, g].forEach(c => {
+        if (c == null) return;
+        c = clamp(c);
+        const k = explains(c);
+        if (k > bestN || (k === bestN && Math.abs(c) < Math.abs(best))) { best = c; bestN = k; }
+      });
+      if (best == null || bestN < 3 || bestN < explains(auto) + 2 || Math.abs(best - auto) < 0.03) return;
+      trial = { from: auto, recent: recent.slice(), read: 0, stray: 0 };
+      auto = best; recent.length = 0; recent.push(best, best, best); suspects.length = 0;
+    }
+
     function onInput(evt) {
       if (finished) return;
       if (evt.type === 'down') {
@@ -6997,7 +7082,8 @@ const Run = (() => {
           }
         }
         if (learn && j.kind !== 'extra' && j.kind !== 'ignored' && isFinite(j.delta)) { relearn(j.delta + auto); suspects.length = 0; }
-        if (learn && j.kind === 'extra') rescue(evt.time - auto);
+        if (guard && j.kind !== 'ignored') guarded(evt, j.kind !== 'extra');
+        else if (learn && j.kind === 'extra') rescue(evt.time - auto);
         if (j.kind === 'extra') { if (hooks.onStray) hooks.onStray(evt, j); }
         else if (j.kind !== "ignored" && hooks.onJudge) hooks.onJudge(j, j.note || notes[j.index]);
         if (band && o.groove.adaptive !== false) band.setIntensity(Math.min(4, (o.groove.intensity || 1) + Math.floor((j.combo || 0) / 8)));
@@ -11344,10 +11430,12 @@ Game.screen('practice', {
 
     // ---------------------------------------------------------------- more options
     const toggle = (label, key) => { const cb = U.el('input', { attrs: { type: 'checkbox' } }); cb.checked = opt[key] !== false; cb.onchange = () => { opt[key] = cb.checked; refresh(); }; return U.el('label.pr-check', cb, U.el('span', { text: label })); };
-    root.appendChild(U.el('details.g2-zone.g2-glass.pr-more', U.el('summary', U.el('h2', { text: 'More options' }), U.el('span', { text: 'shape, rests, band, click, counting, holds' })),
+    root.appendChild(U.el('details.g2-zone.g2-glass.pr-more', U.el('summary', U.el('h2', { text: 'More options' }), U.el('span', { text: 'shape, rests, band, tap sound, click, counting, holds' })),
       opt1('Shape', chips(Practice.SHAPES, () => opt.shape, v => { opt.shape = v; }, 'wrap'), 'how the bars relate to each other (the same shapes the dives use)'),
       opt1('Rests', chips([{ id: 'few', name: 'Few' }, { id: 'some', name: 'Some' }, { id: 'lots', name: 'Lots' }], () => opt.rests, v => { opt.rests = v; })),
       opt1('Band', chips(Practice.BANDS, () => opt.band, v => { opt.band = v; }, 'wrap')),
+      opt1('Tap sound', chips(TapSound.OPTIONS, () => TapSound.get(), v => { TapSound.set(v); Snd.init(); TapSound.play(Snd.now() + 0.02); }, 'wrap'),
+        'the sound your notes make as you read them; Shaker is soft for fast rhythms. Also on the 🔊 button while you play'),
       opt1('Click track', chips([{ id: 'off', name: 'Off' }, { id: 'beats', name: 'Beats' }, { id: 'subdiv', name: 'Eighth notes' }], () => opt.click, v => { opt.click = v; }),
         'eighth-note clicks are softer than the beats; in 6/8, 9/8 and 12/8 they fill in 1 la li 2 la li under the accented big beats'),
       opt1('Count-in', chips([{ id: 1, name: '1 bar' }, { id: 2, name: '2 bars' }], () => opt.countIn, v => { opt.countIn = v; })),
@@ -11434,6 +11522,89 @@ const NoteFit = (() => {
   return { busy, fit };
 })();
 /*
+ * Tap sound: the sound your part makes on the grid while you read, in dives and practice. Teacher, 2026-12-01: "Create a
+ * toggle button for the tap sound for the rhythms. At faster tempos it might be better to not have the tap sound or have
+ * a modified tap sound. The user should have the option to toggle tap-sounds on/off and change the sounds between a few
+ * options."
+ *  - One choice for the whole game, kept in the save (st.tapSound; Chuck when unset, the sound it always was).
+ *  - TapSound.control(keyFn) builds the HUD button (dives and practice, next to ✕): it shows the sound and opens a short
+ *    list; picking one plays it once so you hear it. Practice's More options has the same list (TapSound.OPTIONS).
+ *  - Hold notes keep their soft pad whatever the choice: it is how you hear how long a note lasts.
+ *  - The report's "tap a bar to hear it" keeps woodblock (as written) against chuck (as you played): it compares the two.
+ * The run's judging never depends on the sound.
+ */
+const TapSound = (() => {
+  'use strict';
+  const OPTIONS = [
+    { id: 'chuck', name: 'Chuck', about: 'muted guitar strum (the original)' },
+    { id: 'pluck', name: 'Pluck', about: 'one short guitar note, in the key of the song' },
+    { id: 'wood', name: 'Woodblock', about: 'bright and dry' },
+    { id: 'shaker', name: 'Shaker', about: 'soft and short: good for fast rhythms' },
+    { id: 'off', name: 'Off', about: 'no tap sound (hold notes still hum)' },
+  ];
+  const known = id => OPTIONS.some(x => x.id === id);
+  const get = () => { const id = Game.state && Game.state.tapSound; return known(id) ? id : 'chuck'; };
+  const subs = new Set();
+  function set(id) {
+    if (!known(id) || !Game.state) return;
+    Game.state.tapSound = id; Game.save();
+    subs.forEach(f => { try { f(id); } catch (e) {} });
+  }
+  // a guitar note between E3 and D#4: the song's key note, so it sits inside the music
+  const pluckNote = key => 52 + ((((key == null ? 45 : key) - 52) % 12) + 12) % 12;
+  // Levels measured on the master bus against the chuck (loudness within about 3 dB; the shaker peaks softer on purpose), separately for the recorded set
+  // (practice, and dives once it has loaded) and the built-in synth sounds (dives with a Suno song)
+  const rec = name => !!(Snd.hasSample && Snd.hasSample(name));
+  function play(when, key, id) {
+    id = id || get();
+    if (id === 'off' || typeof Snd === 'undefined') return null;
+    if (id === 'pluck') return rec('pluck')
+      ? Snd.play('pluck', when, { midi: pluckNote(key), dur: 0.14, gain: 1.0 })
+      : Snd.play('pluck', when, { midi: pluckNote(key), damp: 0.975, gain: 1.0 });
+    if (id === 'wood') return Snd.play('wood', when, { gain: rec('wood') ? 0.9 : 0.6 });
+    if (id === 'shaker') return Snd.play('shaker', when, { gain: rec('shaker') ? 0.6 : 0.5 });
+    return Snd.play('chuck', when, { gain: 0.62 });
+  }
+
+  // The HUD button and its list. keyFn() gives the song's key for the pluck preview.
+  function control(keyFn) {
+    const icon = U.el('i', { attrs: { 'aria-hidden': 'true' } });
+    const label = U.el('span');
+    const btn = U.el('button.d2-tapbtn', { type: 'button', attrs: { 'aria-haspopup': 'menu', 'aria-expanded': 'false' } }, icon, label);
+    const items = OPTIONS.map(x => U.el('button.d2-tapopt', { type: 'button', attrs: { role: 'menuitemradio', 'data-id': x.id } },
+      U.el('b', { text: x.name }), U.el('small', { text: x.about })));
+    const menu = U.el('div.d2-tapmenu', { hidden: true, attrs: { role: 'menu', 'aria-label': 'Tap sound' } },
+      U.el('div.d2-tapmenu-h', { text: 'Tap sound' }), ...items);
+    const wrap = U.el('div.d2-tapwrap', { attrs: { 'data-noinput': '' } }, btn, menu);   // data-noinput: never a note tap
+    function show() {
+      const id = get(), o = OPTIONS.find(x => x.id === id);
+      icon.textContent = id === 'off' ? '🔇' : '🔊';
+      label.textContent = o.name;
+      btn.classList.toggle('off', id === 'off');
+      btn.setAttribute('aria-label', 'Tap sound: ' + o.name + '. Change it');
+      btn.title = 'Tap sound: ' + o.name;
+      items.forEach(b => b.setAttribute('aria-checked', String(b.dataset.id === id)));
+    }
+    const open = on => { menu.hidden = !on; btn.setAttribute('aria-expanded', String(on)); };
+    btn.addEventListener('click', () => open(menu.hidden));
+    items.forEach(b => b.addEventListener('click', () => {
+      set(b.dataset.id);
+      if (typeof Snd !== 'undefined') { Snd.init(); play(Snd.now() + 0.02, keyFn ? keyFn() : null); }
+      open(false); btn.blur();
+    }));
+    // a tap anywhere else closes the list; Esc closes it (instead of ending the run). Both clean up after the screen goes.
+    const gone = () => { if (wrap.isConnected) return false; document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', esc, true); subs.delete(show); return true; };
+    function outside(e) { if (!gone() && !menu.hidden && !wrap.contains(e.target)) open(false); }
+    function esc(e) { if (!gone() && !menu.hidden && e.key === 'Escape') { open(false); e.stopImmediatePropagation(); e.preventDefault(); } }
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('keydown', esc, true);
+    subs.add(show); show();
+    return wrap;
+  }
+
+  return { OPTIONS, get, set, play, control };
+})();
+/*
  * The Dive (Deep Count 2). Same reading rules as before (Survey.planDive, Run with reading windows, holds,
  * stamps), new presentation:
  *  - the zone's Suno track (Bed) is the band, locked to the notation's bar lines; the dive runs at its tempo.
@@ -11502,7 +11673,8 @@ Game.screen('dive', {
       U.el('div', holdTitle, U.el('span', { text: 'Quarter notes and longer, dotted and tied ones too: keep pressing until the note ends.' })));
     const tape = U.el('div.d2-tape', U.el('div.d2-tape-meta', U.el('span', { text: plan.title }), barNo), page, holdTip);
     const hud = U.el('header.d2-hud', U.el('div.d2-sect', U.el('small', { text: 'Section' }), sectName), lampEl,
-        U.el('div.d2-depth', U.el('small', { text: 'Depth' }), depthNum, U.el('span', { text: 'fm' })), quit);
+        U.el('div.d2-depth', U.el('small', { text: 'Depth' }), depthNum, U.el('span', { text: 'fm' })),
+        U.el('div.d2-hud-end', TapSound.control(() => styleKey), quit));   // tap sound: on/off and which (src/39_tapsound.js)
     stage.appendChild(sightEl);
     root.append(hud, stage, radio, tape,
       hintEl);
@@ -11788,6 +11960,7 @@ Game.screen('dive', {
       expect: { rhythm: plan.text, at: 0, lanes: 'one', windows: Phone.is() ? Phone.windows(plan.bpm, meter) : 'reading', holds: 'long', holdMin: holdBeats,
         holdTolerance: Phone.is() ? 0.5 : 0.4 },
       autoDelay: true,
+      delayGuard: true,   // a few late taps can't fool the delay learning any more (src/game/10_run.js, 2026-12-01)
       // compound zones: the count-in clicks soft eighths under the big beats (1 la li 2 la li), so the threes are in the ear first
       metronome: { mode: 'countin', subGain: 0.32, countInLevel: compound ? 'subdiv' : 'beats' },
       groove: track ? null : { style: plan.style, intensity: 0, adaptive: false, real: st.recovered.slice(), materialize: true, seed: plan.seed },
@@ -11878,7 +12051,7 @@ Game.screen('dive', {
       while (partNext < run.notes.length && run.notes[partNext].time - now < 0.16) {
         const n = run.notes[partNext++];
         if (!partOpen || n.time < now - 0.005) continue;
-        Snd.play('chuck', n.time, { gain: 0.62 });
+        TapSound.play(n.time, styleKey);   // the player's choice: Chuck, Pluck, Woodblock, Shaker or Off
         if (n.dur > 0) partPads.set(n, Snd.play('pad', n.time, { chord: [styleKey + 12, styleKey + 19, styleKey + 24], dur: n.dur, gain: 0.2, bus: 'sfx' }));
       }
     }
@@ -12020,7 +12193,8 @@ Game.screen('shallows', {
     const hint = U.el('div.d2-hint', { text: 'Read ahead · tap anywhere, or Space / F / J' + (o.holds ? ' · hold quarter notes and longer' : '') + ' · Esc ends practice' });
     const tape = U.el('div.d2-tape', U.el('div.d2-tape-meta', U.el('span', { text: plan.title + ' · ' + o.meter + ' · ' + o.bpm + ' BPM' }), barNo), page);
     const hud = U.el('header.d2-hud', U.el('div.d2-sect', U.el('small', { text: 'The Shallows' }), sectName), sunEl,
-      U.el('div.d2-depth.sh-sand', U.el('small', { text: 'Sand $' }), sandNum), quit);
+      U.el('div.d2-depth.sh-sand', U.el('small', { text: 'Sand $' }), sandNum),
+      U.el('div.d2-hud-end', TapSound.control(() => styleKey), quit));   // tap sound: on/off and which (src/39_tapsound.js)
     root.append(hud, stage, radio, tape, hint);
 
     // ---------------------------------------------------------------- state
@@ -12112,6 +12286,7 @@ Game.screen('shallows', {
         expect: { rhythm: plan.text, at: 0, lanes: 'one', windows: Phone.is() ? Phone.windows(o.bpm, meter) : 'reading', holds: o.holds ? 'long' : false, holdMin,
           holdTolerance: Phone.is() ? 0.5 : 0.4 },
         autoDelay: true,
+        delayGuard: true,   // a few late taps can't fool the delay learning any more (src/game/10_run.js, 2026-12-01)
         // eighth-note clicks (teacher: in 6/8 and 12/8, softer than the accented big beats 1 and 2): about -10 dB, count-in included
         metronome: { mode: click, subGain: 0.32, countInLevel: click === 'subdiv' ? 'subdiv' : 'beats' },
         groove: o.band === 'click' ? null : { style: o.band, intensity: 1, adaptive: false, real: st.recovered.slice(), materialize: false, seed: plan.seed },
@@ -12175,7 +12350,7 @@ Game.screen('shallows', {
         while (partNext < run.notes.length && run.notes[partNext].time - now < 0.16) {
           const n = run.notes[partNext++];
           if (!partOpen || n.time < now - 0.005) continue;
-          Snd.play('chuck', n.time, { gain: 0.62 });
+          TapSound.play(n.time, styleKey);   // the player's choice: Chuck, Pluck, Woodblock, Shaker or Off
           if (n.dur > 0) partPads.set(n, Snd.play('pad', n.time, { chord: [styleKey + 12, styleKey + 19, styleKey + 24], dur: n.dur, gain: 0.2, bus: 'sfx' }));
         }
       }
