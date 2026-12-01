@@ -645,6 +645,18 @@ body[data-screen="practice"] .oc-vignette, body[data-screen="shallows"] .oc-vign
   .pr-note { padding-left: 0; } .pr-fams { grid-template-columns: repeat(2, 1fr); } .sh-fam { grid-template-columns: 48px 1fr; } .sh-lv { grid-column: 2; align-items: flex-start; } }
 .pr-fam-art, .pr-res-art { background: radial-gradient(ellipse at 50% 60%, #0d1a22, #000 75%); border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(200, 245, 235, .12); }
 .pr-fam-art img, .pr-res-art img { mix-blend-mode: normal; }
+
+/* ---------------------------------------------------------------- touch pass (2026-12-01; src/08_touch.js)
+   iPhone double-tap zoom and Android pull-to-refresh, tap flash, font boosting and long-press menus during runs */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; }
+html, body { overscroll-behavior: none; }
+.screen { overscroll-behavior: contain; }
+body[data-screen="dive"], body[data-screen="shallows"] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+body[data-screen="dive"] canvas, body[data-screen="shallows"] canvas { touch-action: none; }
+/* iPhone (2026-12-01, teacher still saw tap-zoom): older iOS ignores `touch-action: none`, so every element on the run
+   screens also says `manipulation` (which iOS always honors: no double-tap zoom). Where `none` works it still wins. */
+body[data-screen="dive"] *, body[data-screen="shallows"] * { touch-action: manipulation; }
+body[data-screen="dive"] .d2-screen, body[data-screen="shallows"] .d2-screen { touch-action: none; }
 /* Soundtrack screen: a sticky player (painting, count lamp, seek, controls) beside the track list; on phones the
    player is a compact bar stuck to the top while the list scrolls under it. */
 body[data-screen="soundtrack"] .oc-vignette { background: radial-gradient(ellipse 120% 90% at 50% 30%, transparent 30%, rgba(2, 3, 10, .82) 100%), rgba(2, 3, 10, .42); }
@@ -752,7 +764,7 @@ body[data-screen="line"] .screen.is-on, body[data-screen="report"] .screen.is-on
 </style></head><body data-screen="title">
 <div id="ocean" aria-hidden="true"></div><div id="app"></div>
 <script>
-window.DC_BUILD = 'Nov 30, 2026 10:06 PM';
+window.DC_BUILD = 'Dec 1, 2026 10:24 AM';
 /*
  * RT: the rhythm model ("rhythm theory").
  *
@@ -7594,7 +7606,8 @@ const Board = (() => {
  *   Survey.depth(st)                    -> fathoms = the depth of the deepest Logged creature (0 if none)
  *   Survey.zoneAt(depth), Survey.ZONES
  *   Survey.planDive(st, { day, seed })  -> the whole dive as one continuous line of bars (see planDive)
- *                                       options: sectionBars (Shoal, encounter, Pursuit; default 4), ascentBars (default 2)
+ *                                       options: sectionBars (Shoal, encounter, Pursuit; default 4), ascentBars (default 2),
+ *                                       sectionBarsFor(meter) / ascentBarsFor(meter) (optional per-meter overrides)
  *   READING, NOT TIMING (GDD, teacher 2026-11-29): a note is read or not; only missed notes and extra taps count.
  *   Survey.LAMP, Survey.lampTier(combo), Survey.lampAfter(combo)  (a slip dims the Lamp one tier)
  *   Survey.grade(results, bars)         -> 'FAIR COPY' | 'LOGGED' | 'SMUDGED' | 'REREAD' | 'FLOODED' (Survey.GRADES, worst first)
@@ -7690,28 +7703,33 @@ const Survey = (() => {
     const open = frontier(st);
     const newest = open.find(c => c.newest) || null;
     const zone = zoneAt(Math.max(depth(st), newest ? newest.depth - 1 : 0));
-    const meter = '4/4';
-    const ids = open.map(c => c.cell);
+    // meter: the zone's own (Deep Count 2's compound zones: '6/8', '12/8'), or o.meter; Deep Count 1's zones have none: 4/4
+    const meter = o.meter || zone.meter || '4/4';
+    const compound = RT.meter(meter).compound, plainCell = compound ? 'c_qd' : 'q', fitsMeter = id => { const g = Gen.cell(id); return !!g && (g.meter === 'any' || (g.meter === 'compound') === !!compound); };
+    const ids = open.map(c => c.cell).filter(fitsMeter);
     const weights = Mastery.weights(st.mastery, ids, o.day || '1970-01-01', newest ? [newest.cell] : []);
     const ch = challengeOf(st), fast = ch !== 'steady';
     // skipped creatures (Deep end) are known, not new: keep them in the mix without crowding out the new rhythms
     open.forEach(c => { if (c.skipped && weights[c.cell] > 0.6) weights[c.cell] = 0.6; });
     const difficulty = fast ? 0.7 : undefined;
     const logged = open.filter(c => c.tier >= 2).map(c => c.cell);
-    let warmPool = logged.length ? logged : ids.slice(0, 1);
-    if (warmPool.every(isRest)) warmPool = warmPool.concat(['q']);
+    let warmPool = logged.filter(fitsMeter).length ? logged.filter(fitsMeter) : ids.slice(0, 1);
+    if (!warmPool.length || warmPool.every(isRest)) warmPool = warmPool.concat([plainCell]);
     const playable = id => !isRest(id);
-    if (!ids.some(playable)) ids.push('q');
+    if (!ids.some(playable)) ids.push(plainCell);
     const encounter = rng.pick(ENCOUNTERS);
     const need = newest ? { [newest.cell]: fast ? 3 : 2 } : null;
+    // section lengths: optional per-meter overrides (Deep Count 2: 6/8 and 12/8 bars hold fewer beats); default = o.sectionBars
+    const secBars = (o.sectionBarsFor && o.sectionBarsFor(meter)) || o.sectionBars || 4;
+    const ascBars = (o.ascentBarsFor && o.ascentBarsFor(meter)) || o.ascentBars || 2;
     const defs = [
       // Warm-up = plain quarter notes: the pulse, and where Run learns the player's delay (a delay is only
       // unambiguous when notes are a whole beat apart). Never graded.
-      { id: 'warm', name: 'Warm-up', desc: 'Two easy bars. Find the pulse.', flavor: 'plain', bars: 2, pool: ['q'] },
-      { id: 'shoal', name: 'Shoal', desc: newest ? 'A shoal, with something new in it.' : 'A shoal of known creatures.', flavor: 'plain', bars: o.sectionBars || 4, pool: weights, require: need },
-      { id: encounter.id, name: encounter.name, desc: encounter.desc, flavor: encounter.flavor, bars: o.sectionBars || 4, pool: weights, encounter: true },
-      { id: 'pursuit', name: 'Pursuit', desc: 'Something large is gaining. Clean bars push it back.', flavor: 'build', bars: o.sectionBars || 4, pool: weights },
-      { id: 'ascent', name: 'Ascent', desc: 'Calmer water. Bring it home.', flavor: 'thin', bars: o.ascentBars || 2, pool: warmPool },
+      { id: 'warm', name: 'Warm-up', desc: 'Two easy bars. Find the pulse.', flavor: 'plain', bars: 2, pool: [plainCell] },
+      { id: 'shoal', name: 'Shoal', desc: newest ? 'A shoal, with something new in it.' : 'A shoal of known creatures.', flavor: 'plain', bars: secBars, pool: weights, require: need },
+      { id: encounter.id, name: encounter.name, desc: encounter.desc, flavor: encounter.flavor, bars: secBars, pool: weights, encounter: true },
+      { id: 'pursuit', name: 'Pursuit', desc: 'Something large is gaining. Clean bars push it back.', flavor: 'build', bars: secBars, pool: weights },
+      { id: 'ascent', name: 'Ascent', desc: 'Calmer water. Bring it home.', flavor: 'thin', bars: ascBars, pool: warmPool },
     ];
     const bars = [], sections = [], breathers = [];
     defs.forEach((d, i) => {
@@ -8519,9 +8537,10 @@ const Media = (() => {
     pell: 'voice/pell.mp3', keel: 'voice/keel.mp3', count: 'voice/count.mp3',
     pell2: 'voice/pell2.mp3', keel2: 'voice/keel2.mp3', count2: 'voice/count2.mp3', megalamp: 'sfx/megalamp.m4a', ultralamp: 'sfx/ultralamp.m4a',
     // the rarity radio (2026-11-30): more Pell and Keel, four unlockable voices, and sounds for the sightings
-    pell3: 'voice/pell3.mp3', pell4: 'voice/pell4.mp3', pell5: 'voice/pell5.mp3', pell6: 'voice/pell6.mp3', keel3: 'voice/keel3.mp3', keel4: 'voice/keel4.mp3',
+    pell3: 'voice/pell3.mp3', pell4: 'voice/pell4.mp3', pell5: 'voice/pell5.mp3', pell6: 'voice/pell6.mp3', pell7: 'voice/pell7.mp3', keel3: 'voice/keel3.mp3', keel4: 'voice/keel4.mp3',
     wren: 'voice/wren.m4a', lux: 'voice/lux.m4a', sphere: 'voice/sphere.mp3', choir: 'voice/choir.mp3',
     skipper: 'voice/skipper.mp3', skipper2: 'voice/skipper2.mp3',   // practice mode's coach
+    vents: 'music/vents.m4a', pursuit_vents: 'music/pursuit_vents.m4a',   // item 2 (2026-12-01): the Vents (6/8) and its chase
     ev_milky: 'sfx/ev_milky.m4a', ev_sub: 'sfx/ev_sub.m4a', ev_duck: 'sfx/ev_duck.m4a', ev_tentacle: 'sfx/ev_tentacle.m4a', ev_snore: 'sfx/ev_snore.m4a',
     ev_lightning: 'sfx/ev_lightning.m4a', ev_chime: 'sfx/ev_chime.m4a', ev_wink: 'sfx/ev_wink.m4a',
     ambience: 'sfx/ambience.m4a', divestart: 'sfx/divestart.m4a', pursuit: 'sfx/pursuit.m4a', eye: 'sfx/eye.m4a',
@@ -8529,35 +8548,66 @@ const Media = (() => {
   };
   const CREATURES = ['lanternfish', 'ghostshrimp', 'octotwins', 'belljelly', 'tophatray', 'barreleye', 'moonjelly', 'vampiresquid', 'commashrimp', 'fullstopkrill',
     // Midnight and the Floor (src/05_deep_creatures.js, 2026-11-30)
-    'hammerhead', 'viperfish', 'salp', 'anglerfish', 'gulper', 'sedecipede', 'seahorse', 'seapig', 'tripodfish', 'snappingshrimp', 'trilobite'];
+    'hammerhead', 'viperfish', 'salp', 'anglerfish', 'gulper', 'sedecipede', 'seahorse', 'seapig', 'tripodfish', 'snappingshrimp', 'trilobite',
+    // the Vents (6/8) and the Trench (12/8) (src/05b_compound_creatures.js, 2026-12-01)
+    'tubeworm', 'ventshrimp', 'yeticrab', 'eelpout', 'casper', 'scalyfoot', 'pompeii', 'ventoctopus', 'amphipod', 'cuskeel', 'chickenmonster', 'snailfish', 'dumbo', 'bigfin'];
   // practice mode (the Shallows, 2026-11-30): its backdrop, Skipper the otter and the tide pool creatures (one per rhythm family)
   const PRACTICE_ART = ['skipper', 'p_seastar', 'p_garibaldi', 'p_seal', 'p_hermit', 'p_leopard', 'p_otters', 'p_nudibranch', 'p_urchin', 'p_sandcrab', 'p_anemone', 'p_batray', 'p_sealion', 'p_anchovy'];
-  const IMAGES = Object.assign({ title: 'art/title.jpg', bg_shelf: 'art/bg_shelf.jpg', bg_twilight: 'art/bg_twilight.jpg', keel: 'art/keel.jpg', bg_shallows: 'art/bg_shallows.jpg' },
+  const IMAGES = Object.assign({ title: 'art/title.jpg', bg_shelf: 'art/bg_shelf.jpg', bg_twilight: 'art/bg_twilight.jpg', keel: 'art/keel.jpg', bg_shallows: 'art/bg_shallows.jpg', bg_vents: 'art/bg_vents.jpg', bg_trench: 'art/bg_trench.jpg' },
     ...PRACTICE_ART.map(c => ({ [c]: 'art/' + c + '.jpg' })),
     ...CREATURES.map(c => ({ ['c_' + c]: 'art/c_' + c + '.jpg' })));
   const buf = {}, imgs = {}, sprites = {}, waits = {}, failed = {};
   let started = false;
   const url = p => BASE + p;
-  const decoder = () => {
-    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-    return OAC ? new OAC(2, 1, 48000) : null;
-  };
-  function decode(ab) {
-    const c = decoder();
+  // MEMORY (2026-12-01: on an iPhone the dives fell back to the old Ghost Band. Every song, voice and effect was decoded up
+  // front: 737 MB of audio, more than iOS Safari allows, so songs failed or came too late). Now:
+  //  - one load queue, the most-needed first (Media.need(ids, front));
+  //  - the dive songs (Bed.TRACKS) are decoded only for the zone the student is in (Bed.prepare(zone), called by the title,
+  //    the Field Guide and the dive); other zones' songs are let go (Media.drop) and come back when needed;
+  //  - voices are decoded at 24 kHz mono (plenty for speech), half the memory of 48 kHz;
+  //  - one decoding context per format instead of a new one per file.
+  // Measured in Chrome: about 330-420 MB instead of 737 MB (README "audio memory").
+  const decoders = {};
+  function decoderFor(rate, ch) {
+    const k = rate + ':' + ch;
+    if (!(k in decoders)) { const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext; decoders[k] = OAC ? new OAC(ch, 1, rate) : null; }
+    return decoders[k];
+  }
+  const isVoice = id => typeof Voice !== 'undefined' && !!Voice.SETS[id];
+  const isSong = id => typeof Bed !== 'undefined' && !!Bed.TRACKS[id];
+  function decode(ab, voice) {
+    const c = voice ? decoderFor(24000, 1) : decoderFor(48000, 2);
     if (!c) return Promise.reject(new Error('no audio'));
     return new Promise((res, rej) => { const p = c.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); });
   }
+  const queue = [], loading = {};
+  let busy = false;
+  function pump() {
+    if (busy || !started) return;
+    let id;
+    while ((id = queue.shift()) && (buf[id] || failed[id] || !AUDIO[id])) { /* skip what is done */ }
+    if (!id) return;
+    busy = true; loading[id] = true;
+    fetch(url(AUDIO[id])).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(ab => decode(ab, isVoice(id))).then(b => { buf[id] = b; if (Bed.TRACKS[id]) Bed.align(id, b); (waits['a:' + id] || []).forEach(f => f(b)); delete waits['a:' + id]; })
+      .catch(e => { failed[id] = true; console.warn('[Media] ' + id + ' not loaded:', e && e.message); })
+      .then(() => { busy = false; delete loading[id]; pump(); });
+  }
+  // ask for sounds: front = before everything else waiting (the zone's songs when a dive is coming)
+  function need(ids, front) {
+    ids = [].concat(ids).filter(id => AUDIO[id] && !buf[id] && !loading[id]);
+    ids.forEach(id => { const i = queue.indexOf(id); if (i >= 0) queue.splice(i, 1); delete failed[id]; });
+    if (front) queue.unshift.apply(queue, ids); else queue.push.apply(queue, ids);
+    pump();
+  }
+  const drop = ids => [].concat(ids).forEach(id => { delete buf[id]; });
   function load() {
     if (started || typeof fetch === 'undefined') return;
     started = true;
-    // the dive beds and voices first, then the rest
-    const order = ['shelf', 'twilight', 'count', 'pell', 'keel', 'menu', 'title', 'pursuit_shelf', 'pursuit_twilight', 'hush', 'storm', 'curious',
-      'ambience', 'fulllamp', 'logged', 'find', 'divestart', 'pursuit', 'eye', 'typewriter', 'midnight', 'floor'];
-    // everything else in AUDIO after those (2026-11-30: the Mega/Ultra sounds were left off this list and never loaded)
-    Object.keys(AUDIO).forEach(id => { if (order.indexOf(id) < 0) order.push(id); });
-    order.reduce((p, id) => p.then(() => fetch(url(AUDIO[id])).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-      .then(decode).then(b => { buf[id] = b; if (Bed.TRACKS[id]) Bed.align(id, b); (waits['a:' + id] || []).forEach(f => f(b)); delete waits['a:' + id]; })
-      .catch(e => { failed[id] = true; console.warn('[Media] ' + id + ' not loaded:', e && e.message); })), Promise.resolve());
+    // the count-in and the voices of the first screens first, then the menu music, effects and the other voices;
+    // the dive songs only when a screen asks for its zone (Bed.prepare)
+    need(['count', 'menu', 'title', 'pell', 'keel', 'divestart', 'ambience', 'fulllamp', 'logged', 'find', 'pursuit', 'eye', 'typewriter']);
+    need(Object.keys(AUDIO).filter(id => !isSong(id)));
     for (const id of Object.keys(IMAGES)) {
       const im = new Image();
       im.decoding = 'async';
@@ -8590,7 +8640,7 @@ const Media = (() => {
     sprites[id] = c;
     return c;
   }
-  return { load, when, whenImg, sprite, CREATURES, failed: id => !!failed[id] || !started, buffer: id => buf[id] || null, img: id => imgs[id] || null, ready: id => !!buf[id] };
+  return { load, need, drop, when, whenImg, sprite, CREATURES, failed: id => !!failed[id] || !started, buffer: id => buf[id] || null, img: id => imgs[id] || null, ready: id => !!buf[id] };
 })();
 
 // ------------------------------------------------------------------------------------------------ output
@@ -8691,10 +8741,19 @@ const Bed = (() => {
     // heard", so beat 1 moved one 146-beat earlier; the big bass drop at 13.33 s is now beat 1 of game bar 4.
     storm: { beat: 0.82174, first: 0.18113, loopFrom: 4, loopTo: 14, key: 43, gain: 0.9 },
     curious: { beat: 0.81869, first: 0.0095, loopFrom: 4, loopTo: 14, key: 43, gain: 0.95 },
+    // The Vents (6/8; Suno 94d1e245 take b, 2026-12-01): 62.003 BPM on the dotted quarter, drift under 4 ms; big bass entrance at bar 8
+    vents: { beat: 0.9677, first: 0.1235, bpb: 2, meter: '6/8', countBar: 7, loopFrom: 8, loopTo: 47, key: 43, gain: 0.95 },
+    // Pursuit (Vents) (6/8 orchestral chase; Suno 4d204813, 2026-12-01): 62.66 BPM on the dotted quarter (1% off the Vents: played
+    // 1% slower), even triplet eighths (onset fold peaks on eighths 1-2-3), drift under 20 ms in bars 25-55 (48-108 s); the song speeds
+    // up and slows a little outside that stretch, so it loops there. Beat 1 = the bass entrances (82.7 s, 105.7 s, 121.0 s: even beats).
+    pursuit_vents: { beat: 0.95758, first: 0.358, bpb: 2, meter: '6/8', loopFrom: 25, loopTo: 55, key: 43, gain: 0.9 },
   };
-  const ZONE_TRACK = { shelf: 'shelf', twilight: 'twilight', midnight: 'midnight', floor: 'floor' };
+  const ZONE_TRACK = { shelf: 'shelf', twilight: 'twilight', midnight: 'midnight', floor: 'floor', vents: 'vents', trench: 'trench' };
   // which music each dive section gets (anything else: the zone's own track)
-  const SECTION = { pursuit: z => 'pursuit_' + (z === 'shelf' ? 'shelf' : 'twilight'), hush: () => 'hush', storm: () => 'storm', chain: () => 'curious', eel: () => 'curious' };
+  const SECTION = { pursuit: z => 'pursuit_' + ({ shelf: 'shelf', vents: 'vents', trench: 'trench' }[z] || 'twilight'), hush: () => 'hush', storm: () => 'storm', chain: () => 'curious', eel: () => 'curious' };
+  // compound zones (2026-12-01): a track's meter and beats per bar (in the game's beat: a dotted quarter in 6/8 and 12/8);
+  // a section song is used only in a zone of the same meter, so a 6/8 dive never switches to a 4/4 Hush or Storm
+  const meterOf = t => (t && t.meter) || '4/4', bpbOf = t => (t && t.bpb) || 4;
   const shift = {};
   const CUT = [650, 1300, 2800, 7000, 19000], LEVEL = [0.6, 0.7, 0.8, 0.9, 1];
   // Dr. Pell's lines dip the dive music a little (about 1.4 dB), so his (softer) voice still sits on top of the mix.
@@ -8723,7 +8782,21 @@ const Bed = (() => {
     if (Math.abs(bo) > 0.002) console.info('[Bed] ' + id + ': decoder offset ' + Math.round(bo * 1000) + ' ms, corrected');
   }
   const idFor = zone => ZONE_TRACK[zone] || 'shelf';
-  const pending = zone => !Media.ready(idFor(zone)) && !Media.failed(idFor(zone)) && !!(window.OfflineAudioContext || window.webkitOfflineAudioContext);
+  // Load the songs a dive in this zone can use (its own track first, then its section songs) and let go of every other
+  // zone's songs, so only one zone's music sits in memory (2026-12-01, see Media). Playing sources keep their own copy.
+  function prepare(zone) {
+    const own = idFor(zone), want = [own];
+    Object.keys(SECTION).forEach(sec => { const id = SECTION[sec](zone); if (TRACKS[id] && meterOf(TRACKS[id]) === meterOf(TRACKS[own]) && want.indexOf(id) < 0) want.push(id); });
+    Object.keys(TRACKS).forEach(id => { if (want.indexOf(id) < 0) Media.drop(id); });
+    Media.need(want, true);
+    return want;
+  }
+  // the zone the student's next dive goes to (the same rule as Survey.planDive)
+  function nextZone(st) {
+    const open = Survey.creatures(st).filter(c => c.open), newest = open.find(c => c.newest);
+    return Survey.zoneAt(Math.max(Survey.depth(st), newest ? newest.depth - 1 : 0)).id;
+  }
+  const pending = zone => !!TRACKS[idFor(zone)] && !Media.ready(idFor(zone)) && !Media.failed(idFor(zone)) && !!(window.OfflineAudioContext || window.webkitOfflineAudioContext);
   function track(zone) {
     const id = idFor(zone), tr = TRACKS[id];
     if (!Media.ready(id)) return null;
@@ -8735,12 +8808,12 @@ const Bed = (() => {
   // A track goes back to where it left off when its music returns (the zone track after an encounter).
   function start(o) {
     const zoneId = o.track.id, tr = TRACKS[zoneId], c = Snd.ctx, T = o.transport;
-    const barTicks = T.meter.barTicks, barOut = 4 * tr.beat, total = (o.bars || 24) + 1;
+    const barTicks = T.meter.barTicks, barOut = bpbOf(tr) * tr.beat, total = (o.bars || 24) + 1;
     const out = c.createGain(); out.gain.value = 0;
     const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.5; lp.frequency.value = CUT[0];
     const lvl = c.createGain(); lvl.gain.value = LEVEL[0] * tr.gain * (Snd.levels.music / 0.7);
     lp.connect(lvl).connect(out).connect(duckBus(c));
-    const usable = id => !!TRACKS[id] && Media.ready(id) && Math.abs(TRACKS[id].beat / tr.beat - 1) <= 0.03;
+    const usable = id => !!TRACKS[id] && Media.ready(id) && meterOf(TRACKS[id]) === meterOf(tr) && Math.abs(TRACKS[id].beat / tr.beat - 1) <= 0.03;
     const prog = (o.program && o.program.length ? o.program : [{ bar0: 0 }]).map(p => {
       const f = p.section && SECTION[p.section], id = f ? f(o.zone) : zoneId;
       return { bar0: p.bar0, id: usable(id) ? id : zoneId };
@@ -8754,7 +8827,7 @@ const Bed = (() => {
     runs[0].from = -1; runs[runs.length - 1].to = total;
     const srcs = [], cursor = {}, XF = 0.012;
     runs.forEach((r, ri) => {
-      const t = TRACKS[r.id], b = Media.buffer(r.id), rate = t.beat / tr.beat, barSrc = 4 * t.beat, off = shift[r.id] || 0;
+      const t = TRACKS[r.id], b = Media.buffer(r.id), rate = t.beat / tr.beat, barSrc = bpbOf(t) * t.beat, off = shift[r.id] || 0;
       const lastBar = Math.floor((b.duration - t.first) / barSrc) - 1;
       let songBar = cursor[r.id] != null ? cursor[r.id] : (r.id === zoneId ? t.countBar : t.loopFrom), bar = r.from;
       const g0 = (t.gain || 1) / tr.gain;
@@ -8802,7 +8875,7 @@ const Bed = (() => {
       },
     };
   }
-  return { TRACKS, SECTION, align, track, start, idFor, pending, duck };
+  return { TRACKS, SECTION, align, track, start, idFor, pending, duck, prepare, nextZone };
 })();
 
 // ------------------------------------------------------------------------------------------------ Voice
@@ -9033,6 +9106,66 @@ Game.add('creatures', [
     name: 'Trilobite', latin: 'Trilobita tertius', count: '1 trip let',
     note: 'Officially extinct. Nobody told it. Three even notes squeezed into one beat: a triplet.' },
 ]);
+/*
+ * Compound meter in the story (NEXT-UPGRADES item 2; teacher 2026-11-30: "6/8 and 12/8 time signature tunes and levels, from
+ * easy to syncopated"). Below the Floor the canyon opens into two new zones, after the triplets (stage 10), so "three even
+ * notes in one beat" leads straight into "every beat divided in three":
+ *   The Vents (1,969-2,400 fathoms, 6/8): hydrothermal vents puffing in threes. Compound I (curriculum stage 7), easy to
+ *     syncopated: dotted quarter, three eighths, quarter + eighth, the dotted-quarter rest, the dotted half, eighth + quarter,
+ *     then the off-beat rests.
+ *   The Trench (2,400+ fathoms, 12/8): slow and enormous. Compound II (stage 13): compound sixteenths, the siciliano and
+ *     the duplet.
+ * Dives in these zones are in the zone's meter (Survey.planDive reads zone.meter; Deep Count 1's zones have none and stay
+ * 4/4). Counting strings come from Gen ('numbers': 1 la li). Paintings: assets/art/c_<id>.jpg (Suno image-1, same prompt
+ * style as the others). Music: Bed tracks 'vents' and 'trench' (src/00_media.js). Kept out of src/content: v1 never changes.
+ */
+// ON/OFF (2026-12-01): the compound story ships only when tested; the Trench also waits for its own Suno song (never the
+// Ghost Band in a story dive: the teacher's priority). Turn COMPOUND_STORY on after a browser-tested Vents dive.
+const COMPOUND_STORY = false;
+const COMPOUND_ZONES = COMPOUND_STORY ? ['vents'].concat(Bed.TRACKS.trench ? ['trench'] : []) : [];
+if (COMPOUND_ZONES.length) Survey.ZONES.push(
+  { id: 'vents', name: 'The Vents', from: 1969, to: 2400, style: 'pulse', bpm: 62, meter: '6/8' },
+  { id: 'trench', name: 'The Trench', from: 2400, to: 3600, style: 'abyss', bpm: 52, meter: '12/8' });
+if (COMPOUND_ZONES.indexOf('trench') < 0) { const i = Survey.ZONES.findIndex(z => z.id === 'trench'); if (i >= 0) Survey.ZONES.splice(i, 1); }
+
+(function () {
+  const count = cell => { const g = Gen.cell(cell); return g ? String(g.counts.numbers || '').replace(/\s+/g, ' ').trim() : ''; };
+  const C = (o) => Object.assign({ count: count(o.cell) }, o);
+  const list = [
+    // ---------------------------------------------------------------- The Vents (6/8): compound I
+    C({ id: 'tubeworm', cell: 'c_qd', zone: 'vents', depth: 2000, kind: 'worm', glow: '#FF5A4E', name: 'Giant Tube Worm', latin: 'Riftia pachyptila',
+      note: 'One long red plume per beat. In 6/8 the beat is a dotted quarter: three eighth notes long, so let it fill the whole beat.' }),
+    C({ id: 'ventshrimp', cell: 'c_eee', zone: 'vents', depth: 2040, kind: 'shrimp', glow: '#FFB070', name: 'Vent Shrimp', latin: 'Rimicaris exoculata',
+      note: 'They swarm in threes: three even eighths fill one beat. One la li, two la li.' }),
+    C({ id: 'yeticrab', cell: 'c_qe', zone: 'vents', depth: 2090, kind: 'crab', glow: '#F2E6D0', name: 'Yeti Crab', latin: 'Kiwa hirsuta',
+      note: 'A long hairy sweep, then a quick tap: quarter, eighth. Long-short, long-short, the lilt of 6/8.' }),
+    C({ id: 'eelpout', cell: 'c_rqd', zone: 'vents', depth: 2140, kind: 'fish', glow: '#9FB8C8', name: 'Vent Eelpout', latin: 'Thermarces cerberus',
+      note: 'It lies perfectly still for a whole dotted-quarter beat. A rest you can count: one la li, silently.' }),
+    C({ id: 'casper', cell: 'c_hd', zone: 'vents', depth: 2190, kind: 'octopus', glow: '#E8EEF8', name: 'Casper Octopus', latin: 'Grimpoteuthis spectrum',
+      note: 'A pale ghost that hovers for two whole beats: a dotted half, one full bar of 6/8. Hold it all the way.' }),
+    C({ id: 'scalyfoot', cell: 'c_eq', zone: 'vents', depth: 2240, kind: 'snail', glow: '#C9A44A', name: 'Scaly-foot Snail', latin: 'Chrysomallon squamiferum',
+      note: 'Short, then long: eighth, quarter. The opposite of the Yeti Crab. Feel the long note land on "la".' }),
+    C({ id: 'pompeii', cell: 'c_rqe', zone: 'vents', depth: 2290, kind: 'worm', glow: '#FF8A8A', name: 'Pompeii Worm', latin: 'Alvinella pompejana',
+      note: 'Hides in its tube for two eighths, then pops out on "li", the last eighth of the beat. Wait for it.' }),
+    C({ id: 'ventoctopus', cell: 'c_ree', zone: 'vents', depth: 2340, kind: 'octopus', glow: '#FFC3A0', name: 'Vent Octopus', latin: 'Vulcanoctopus hydrothermalis',
+      note: 'Silent on the beat, then two quick taps on "la li". The beat is still there: count it in your head.' }),
+    // ---------------------------------------------------------------- The Trench (12/8): compound II
+    C({ id: 'amphipod', cell: 'c_ssee', zone: 'trench', depth: 2450, kind: 'shrimp', glow: '#F2D6B0', name: 'Hadal Amphipod', latin: 'Hirondellea gigas',
+      note: 'Two quick sixteenths, then two eighths: the first eighth of the beat splits in half. "1 ta la li".' }),
+    C({ id: 'cuskeel', cell: 'c_esse', zone: 'trench', depth: 2560, kind: 'fish', glow: '#D8C7F0', name: 'Cusk Eel', latin: 'Abyssobrotula galatheae',
+      note: 'The deepest fish ever found. Eighth, two sixteenths, eighth: the split lands on "la".' }),
+    C({ id: 'chickenmonster', cell: 'c_eess', zone: 'trench', depth: 2680, kind: 'cucumber', glow: '#FF6F91', name: 'Headless Chicken Monster', latin: 'Enypniastes eximia',
+      note: 'A swimming sea cucumber, really. Two eighths, then the last eighth splits into two sixteenths at the end of the beat.' }),
+    C({ id: 'snailfish', cell: 'c_6s', zone: 'trench', depth: 2800, kind: 'fish', glow: '#F7E0E6', name: 'Mariana Snailfish', latin: 'Pseudoliparis swirei',
+      note: 'Six sixteenths in one beat, wriggling evenly: "1 ta la ta li ta". Keep them even; the beat is slow down here.' }),
+    C({ id: 'dumbo', cell: 'c_sic', zone: 'trench', depth: 2930, kind: 'octopus', glow: '#FFB38A', name: 'Dumbo Octopus', latin: 'Grimpoteuthis bathynectes',
+      note: 'Flaps its ear fins in a siciliano: dotted eighth, sixteenth, eighth. Long, quick, step, like a slow lullaby.' }),
+    C({ id: 'bigfin', cell: 'c_duo', zone: 'trench', depth: 3050, kind: 'squid', glow: '#BFE8F0', name: 'Bigfin Squid', latin: 'Magnapinna talismani',
+      note: 'Two even notes stretched across a beat of three: a duplet. Two against the three, like reaching with two long arms.' }),
+  ];
+  const on = list.filter(c => COMPOUND_ZONES.indexOf(c.zone) >= 0);
+  if (on.length) Game.add('creatures', on);
+})();
 /*
  * The rarity radio and the sightings (Deep Count 2; NEXT-UPGRADES items 1 and 6, teacher 2026-11-30:
  *   "More vocal audio cues/japes, but more infrequent overall. Maximize variety over time. LOTS of cues with
@@ -9427,6 +9560,18 @@ Voice.addSets({
       "I peeked at your logbook. These rhythms could use a little sunshine."],
     seg: [[0.13, 4.21], [4.91, 9.03], [9.84, 14.8], [15.58, 20.56], [21.43, 25.83], [26.63, 27.54], [28, 31.37], [32.19, 36.44], [37.17, 42.46], [43.17, 46.77], [47.34, 50.74], [51.22, 54.79], [55.32, 57.74], [58.33, 62.7], [63.16, 71.19], [71.66, 75.23], [75.75, 79.28]],
     lg: [0.815, 1.285, 0.981, 0.816, 1.142, 0.697, 0.902, 1.403, 1.406, 0.591, 0.601, 0.798, 0.658, 1.286, 0.768, 0.862, 0.958] },
+  pell7: { radio: true, gain: 1,   // take b; per-line gains level every line to -21.0 dB (whispers -4), peaks under -1.5 dBFS
+    lines: [
+      "The Vents! Black smokers! The water down there is hotter than soup! Do not touch the soup!",
+      "Six-eight, intern! Two big beats, and each one splits in three! Feel the sway!",
+      "Tube worms! No mouth, no stomach! And still better at six-eight than I am!",
+      "Topside here! The thermometer just fainted! It is fine! It is a thermometer!",
+      "The Trench! Deepest water on the map! Twelve-eight down here! Four big beats, each one in three!",
+      "Snailfish live down there! Pink, wobbly, and completely unbothered! Be the snailfish!",
+      "That pressure could flatten a car! Your lamp is holding! So are you!",
+      "You are deeper than any intern in history! I printed you a certificate! It is soggy!"],
+    seg: [[0.16, 6.46], [7.93, 13.99], [15.7, 20.61], [22.3, 28.02], [29.8, 36.83], [38.69, 45.32], [46.91, 51.41], [53.16, 59.3]],
+    lg: [0.325, 0.303, 0.333, 0.299, 0.289, 0.331, 0.335, 0.299] },
 });
 Radio.addLines([
   { id: "p.any.1", who: "pell", ctx: "any", rarity: "uncommon", text: "Reminder from Topside! A rest is a beat that holds its breath!" },
@@ -9573,6 +9718,14 @@ Radio.addLines([
   { id: "sk.level.1", who: "skipper", ctx: "practice.levelup", rarity: "common", text: "Whoa, a new friend just moved into your tide pool!" },
   { id: "sk.level.2", who: "skipper", ctx: "practice.levelup", rarity: "common", text: "Look at that. Your tide pool is getting crowded. In a good way." },
   { id: "sk.suggest.1", who: "skipper", ctx: "practice.suggest", rarity: "common", text: "I peeked at your logbook. These rhythms could use a little sunshine." },
+  { id: "p.vents.1", who: "pell", ctx: "zone.vents", rarity: "uncommon", text: "The Vents! Black smokers! The water down there is hotter than soup! Do not touch the soup!" },
+  { id: "p.vents.2", who: "pell", ctx: "zone.vents", rarity: "uncommon", text: "Six-eight, intern! Two big beats, and each one splits in three! Feel the sway!" },
+  { id: "p.vents.3", who: "pell", ctx: "zone.vents", rarity: "rare", text: "Tube worms! No mouth, no stomach! And still better at six-eight than I am!" },
+  { id: "p.vents.4", who: "pell", ctx: "zone.vents", rarity: "legendary", text: "Topside here! The thermometer just fainted! It is fine! It is a thermometer!" },
+  { id: "p.trench.1", who: "pell", ctx: "zone.trench", rarity: "uncommon", text: "The Trench! Deepest water on the map! Twelve-eight down here! Four big beats, each one in three!" },
+  { id: "p.trench.2", who: "pell", ctx: "zone.trench", rarity: "uncommon", text: "Snailfish live down there! Pink, wobbly, and completely unbothered! Be the snailfish!" },
+  { id: "p.trench.3", who: "pell", ctx: "zone.trench", rarity: "rare", text: "That pressure could flatten a car! Your lamp is holding! So are you!" },
+  { id: "p.trench.4", who: "pell", ctx: "zone.trench", rarity: "legendary", text: "You are deeper than any intern in history! I printed you a certificate! It is soggy!" },
 ]);
 /*
  * Phones (teacher, 2026-11-30, after playing on a phone): "Phones require tuning the sonar. Please encourage it. Even after
@@ -9613,6 +9766,83 @@ const Phone = (() => {
   return { is, tuned, windows };
 })();
 /*
+ * Phones and tablets: the touch pass (teacher, 2026-12-01: "iPhone can zoom in with fingertaps, causing inability to read
+ * or interact with rhythms. No ability to zoom back out until [the next] screen." Same pass for Android, which students test).
+ *  - While a dive or a practice run is playing (Run.current on the dive / shallows screens):
+ *      * the page cannot zoom: the viewport gets maximum-scale=1 (Android Chrome, Samsung Internet), pinch gestures
+ *        (iOS gesturestart/change), double-tap (dblclick) and two-finger touches are cancelled;
+ *      * long-presses on hold notes don't open the copy/share menu (contextmenu cancelled; CSS turns off the callout);
+ *      * the Back button / edge-swipe back does not leave the dive: a toast points at the ✕ button instead (a second back
+ *        within 3 seconds still leaves, so nobody is ever trapped).
+ *    Outside runs, pinch zoom works as usual (students who need it can still zoom menus and the Field Guide).
+ *  - Every screen change resets an accidental zoom (visualViewport.scale > 1) back to 1.
+ *  - CSS (src/css/10_v2.css, "touch pass"): no tap flash, no font boosting, no pull-to-refresh, no double-tap zoom.
+ * The reading rules are untouched. Real-device testing: the teacher (iPhone) and students (Android).
+ */
+// Named TouchGuard, not Touch: a global `const Touch` hides the browser's own Touch class (Safari can reject the whole
+// script for it, and the game is one script).
+const TouchGuard = (() => {
+  'use strict';
+  if (typeof document === 'undefined') return { playing: () => false };
+  const meta = document.querySelector('meta[name="viewport"]');
+  const BASE = meta ? meta.getAttribute('content') : 'width=device-width, initial-scale=1, viewport-fit=cover';
+  const LOCK = BASE.replace(/,?\s*(maximum-scale|user-scalable)=[^,]*/g, '') + ', maximum-scale=1';
+  const RUN_SCREENS = { dive: 1, shallows: 1 };
+  const onRunScreen = () => !!(Game.current && RUN_SCREENS[Game.current.id]);
+  const playing = () => onRunScreen() && typeof Run !== 'undefined' && !!Run.current;
+  let locked = false;
+  function lock(on) {
+    if (!meta || on === locked) return;
+    locked = on; meta.setAttribute('content', on ? LOCK : BASE);
+  }
+  // an accidental zoom snaps back: briefly lock the scale to 1, then give pinch zoom back
+  function unzoom() {
+    const vv = window.visualViewport;
+    if (!meta || !vv || vv.scale <= 1.01) return;
+    meta.setAttribute('content', LOCK);
+    if (!onRunScreen()) setTimeout(() => { if (!onRunScreen()) { locked = false; meta.setAttribute('content', BASE); } }, 350);
+  }
+  // cancel zoom and menu gestures, but only on the run screens (menus keep normal behavior)
+  const stop = e => { if (onRunScreen()) { e.preventDefault(); } };
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, stop, { passive: false }));
+  document.addEventListener('dblclick', stop, { passive: false });
+  document.addEventListener('contextmenu', stop, { passive: false });
+  document.addEventListener('touchmove', e => { if (onRunScreen() && e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  // The strongest guard (2026-12-01, teacher still saw tap-zoom on iPhone): while notes are being read, the browser's own
+  // touch handling is switched off with preventDefault on touchstart. iOS then cannot start a double-tap zoom, a scroll or
+  // a text selection. Notes are read from pointerdown/pointerup, which still fire. Buttons (✕) keep their clicks.
+  // Must be passive:false: Safari makes document touch listeners passive by default.
+  const CLICKABLE = 'button, a, input, select, label, [role="button"]';
+  document.addEventListener('touchstart', e => {
+    if (playing() && !(e.target && e.target.closest && e.target.closest(CLICKABLE))) e.preventDefault();
+  }, { passive: false, capture: true });
+  // iOS can still double-tap-zoom on some elements: a second touchend within 300 ms on the run screens is cancelled
+  // (taps are read on touchstart / pointerdown, so cancelling the touchend's default never loses a note)
+  let lastEnd = 0;
+  document.addEventListener('touchend', e => {
+    if (!onRunScreen()) return;
+    const now = e.timeStamp || Date.now();
+    if (now - lastEnd < 300 && !(e.target && e.target.closest && e.target.closest(CLICKABLE))) e.preventDefault();
+    lastEnd = now;
+  }, { passive: false });
+
+  // Back button / back swipe during a run. Registered before Game.boot's own popstate listener (this file loads before
+  // main.js), so it runs first and can keep the dive on screen.
+  let warnedAt = 0;
+  window.addEventListener('popstate', e => {
+    if (!playing()) return;
+    const now = Date.now();
+    if (now - warnedAt < 3000) { warnedAt = 0; return; }   // a second back within 3 s: let it leave (the run ends as usual)
+    warnedAt = now;
+    e.stopImmediatePropagation();
+    try { history.pushState({ rg: 'run' }, ''); } catch (err) {}   // put the step back, so the next back is caught again
+    Game.toast(Game.current.id === 'dive' ? 'Still diving! Tap ✕ to end the dive, or go back again to leave.' : 'Still practicing! Tap ✕ to stop, or go back again to leave.', { icon: '🤿', ms: 2800 });
+  });
+
+  Game.on('screen', () => { lock(onRunScreen()); unzoom(); });
+  return { playing, lock, unzoom };
+})();
+/*
  * Ocean (Deep Count 2): the water behind every screen. Painted backdrops (CSS layers, slow drift), light shafts,
  * three depths of marine snow, Keel swimming and bobbing on the beat, creatures (the painted specimens) that
  * swim through and light up when you read them, sonar rings, the thing that follows you in Pursuit, and the
@@ -9640,7 +9870,7 @@ const Ocean = (() => {
   'use strict';
   let host, cv, g, W = 0, H = 0, dpr = 1, raf = 0, t0 = 0, last = 0;
   let bgs = [], sceneId = '', depthV = 0.3, lampV = 0, lampT = 0, dangerV = 0, dangerT = 0, eyeV = 0, eyeT = 0, flashV = 0, flashC = '#E4F25C';
-  let beatFn = null, keelOn = false, keelX = 0.7, keelY = 0.42, keelTo = 0.42, focus = 0.4, keelWho = 'keel', shallowV = 0;   // keelY glides to keelTo
+  let beatFn = null, keelOn = false, keelX = 0.7, keelY = 0.42, keelTo = 0.42, focus = 0.4, keelWho = 'keel', shallowV = 0, ventsV = 0;   // keelY glides to keelTo
   let fullV = 0, fullT = 0, flourish = 1, beyondT = 0, megaV = 0, ultraV = 0, lastBeatI = null, choirX = 0.62, choirT = 0, scatterT = -1;
   const snow = [], swim = [], rings = [], school = [], jellies = [], choir = [];
   const layers = { back: [], front: [] };   // extra drawing (src/11_events.js: the sightings)
@@ -9808,6 +10038,7 @@ const Ocean = (() => {
     fullV += (fullT - fullV) * Math.min(1, dt * (fullT > fullV ? 1.6 : 0.6));
     if (flourish < 1) flourish = Math.min(1, flourish + dt / 2.8);
     shallowV += ((sceneId === 'shallows' ? 1 : 0) - shallowV) * Math.min(1, dt * 1.5);
+    ventsV += ((sceneId === 'vents' ? 1 : 0) - ventsV) * Math.min(1, dt * 1.2);
     megaV += ((beyondT >= 1 ? 1 : 0) - megaV) * Math.min(1, dt * (beyondT >= 1 ? 1.2 : 0.6));
     ultraV += ((beyondT >= 2 ? 1 : 0) - ultraV) * Math.min(1, dt * (beyondT >= 2 ? 0.9 : 0.6));
     const mv = megaV.toFixed(3), uv = ultraV.toFixed(3);
@@ -9887,6 +10118,21 @@ const Ocean = (() => {
           g.strokeStyle = 'rgba(230,250,255,' + (0.35 * shallowV).toFixed(3) + ')'; g.lineWidth = 1;
           g.beginPath(); g.arc(bx, by, br, 0, 6.283); g.stroke();
         }
+      }
+      g.restore();
+    }
+
+    // the Vents (6/8): warm shimmering plumes rising from the black smokers, swaying in threes with the beat
+    if (ventsV > 0.01) {
+      g.save(); g.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 4; i++) {
+        const bx = W * (0.14 + i * 0.25), sway = RM() ? 0 : Math.sin(bt * Math.PI * 2 / 3 + i * 1.3) * W * 0.02;
+        const grd = g.createLinearGradient(0, H, 0, H * 0.25);
+        grd.addColorStop(0, 'rgba(255,140,60,' + (0.16 * ventsV).toFixed(3) + ')'); grd.addColorStop(0.35, 'rgba(255,110,40,' + (0.06 * ventsV).toFixed(3) + ')'); grd.addColorStop(1, 'rgba(255,110,40,0)');
+        g.fillStyle = grd; g.beginPath();
+        for (let k = 0; k <= 10; k++) { const y = H - (H * 0.75) * k / 10, w = W * (0.02 + 0.05 * k / 10); const x = bx + sway * k / 10 + Math.sin(t * 0.8 + k * 0.7 + i) * W * 0.01; if (k) g.lineTo(x - w, y); else g.moveTo(x - w, y); }
+        for (let k = 10; k >= 0; k--) { const y = H - (H * 0.75) * k / 10, w = W * (0.02 + 0.05 * k / 10); const x = bx + sway * k / 10 + Math.sin(t * 0.8 + k * 0.7 + i + 0.6) * W * 0.01; g.lineTo(x + w, y); }
+        g.closePath(); g.fill();
       }
       g.restore();
     }
@@ -10482,7 +10728,8 @@ Game.screen('line', {
     const all = Survey.creatures(st);
     // the zone the next dive goes to (same rule as Survey.planDive: the newest creature on sonar can take you deeper)
     const onSonar = all.find(c => c.newest), depth = Survey.depth(st), zone = Survey.zoneAt(Math.max(depth, onSonar ? onSonar.depth - 1 : 0));
-    Ocean.scene(zone.id === 'shelf' ? 'shelf' : 'twilight'); Ocean.keel(true, { y: 0.3 }); Ocean.depth(zone.id === 'shelf' ? 0.25 : 0.6);
+    Ocean.scene({ shelf: 'shelf', vents: 'vents', trench: 'trench' }[zone.id] || 'twilight');
+    Bed.prepare(zone.id);   // the next dive's songs load now, while the student looks at the guide Ocean.keel(true, { y: 0.3 }); Ocean.depth(zone.id === 'shelf' ? 0.25 : 0.6);
     Ocean.lamp(0); Ocean.danger(0); Ocean.eye(0); Ocean.beats(null);
     if (Snd.ctx) { Music.play('menu'); Ambience.set(0.12, { menu: true }); }
     root.classList.add('g2-screen');
@@ -10673,7 +10920,7 @@ Game.screen('soundtrack', {
   mount(root) {
     const GROUPS = [
       { id: 'top', name: 'Topside', note: 'Before and after the dive.' },
-      { id: 'dive', name: 'Dives', note: 'One song for each ocean zone. The deeper the zone, the faster the song.' },
+      { id: 'dive', name: 'Dives', note: 'One song for each ocean zone. Down to the Floor, the deeper the zone, the faster the song; the Vents switch to six-eight.' },
       { id: 'section', name: 'Sections', note: 'Special sections of a dive get their own music, fitted to the zone song’s tempo. Pursuit (Shelf) and Ink Storm are twice as fast: in a dive, every beat you read is two of theirs.' },
       { id: 'fanfare', name: 'Fanfares', note: 'Short stingers from the Survey Report.' },
     ];
@@ -10694,6 +10941,11 @@ Game.screen('soundtrack', {
         desc: 'A dark surf chase. Kick on every beat, fast hi-hats, a palm-muted baritone guitar riff and pulsing synth bass.' },
       { id: 'pursuit_twilight', g: 'section', name: 'Pursuit (Twilight)', where: 'Pursuit sections, Twilight and deeper', art: 'c_barreleye', dur: 119.56,
         desc: 'An electronic dub chase. A distorted sub-bass riff, horn stabs and a siren synth.' },
+      // the compound zones (item 2, 2026-12-01): counted in dotted quarters, two big beats to a 6/8 bar
+      { id: 'vents', g: 'dive', name: 'The Vents', where: 'Vents dives · 1,969–2,400 fathoms · 6/8', art: 'bg_vents', dur: 119.56,
+        desc: 'Six-eight. Two big beats to the bar, each split in three: count 1 la li 2 la li.' },
+      { id: 'pursuit_vents', g: 'section', name: 'Pursuit (Vents)', where: 'Pursuit sections in the Vents · 6/8', art: 'c_ventoctopus', dur: 167.2,
+        desc: 'An orchestral chase in six-eight: timpani, driving strings, two big beats to the bar.' },
       { id: 'curious', g: 'section', name: 'Curious Creatures', where: 'Chain and Eel sections', art: 'c_fullstopkrill', dur: 119.92,
         desc: 'Quirky deep-sea exotica: a marimba figure that keeps repeating, a music box and rubbery bass.' },
       { id: 'hush', g: 'section', name: 'Hush', where: 'Hush sections', art: 'c_moonjelly', dur: 119.68,
@@ -10707,8 +10959,9 @@ Game.screen('soundtrack', {
     ];
     const DOUBLE = { pursuit_shelf: 2, storm: 2 };   // counted at 143 and 146 BPM (teacher)
     const grid = id => { const t = Bed.TRACKS[id]; return t ? [t.beat / (DOUBLE[id] || 1), t.first] : null; };
+    const bpbOf = id => (!DOUBLE[id] && Bed.TRACKS[id] && Bed.TRACKS[id].bpb) || 4;   // 6/8 songs: 2 big beats
     const bpmOf = id => { const g = grid(id); return g ? String(Math.round(60 / g[0])) : null; };
-    const sceneOf = t => (t.g === 'top' || t.g === 'fanfare') ? 'title' : /shelf/.test(t.id) ? 'shelf' : 'twilight';
+    const sceneOf = t => (t.g === 'top' || t.g === 'fanfare') ? 'title' : /shelf/.test(t.id) ? 'shelf' : /vents/.test(t.id) ? 'vents' : 'twilight';
     const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
     const PLAY = 'M8 5v14l11-7z', PAUSE = 'M7 5h4v14H7zM13 5h4v14h-4z';
     const icon = d => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '" fill="currentColor"/></svg>';
@@ -10781,6 +11034,7 @@ Game.screen('soundtrack', {
       npTitle.textContent = t.name; npWhere.textContent = t.where;
       durEl.textContent = fmt(t.dur); curEl.textContent = '0:00'; seek.value = '0'; lastKey = '';
       lamp.classList.toggle('free', !grid(t.id));
+      dots.forEach((d, k) => { d.hidden = k >= bpbOf(t.id); });
       setLamp(0, resting(t));
       rows.forEach((r, k) => { if (k === i) r.setAttribute('aria-current', 'true'); else r.removeAttribute('aria-current'); });
       setIcon(false);
@@ -10807,7 +11061,7 @@ Game.screen('soundtrack', {
       if (g && !audio.paused) {
         const k = Math.floor((t - g[1]) / g[0] + 0.001);
         if (k < 0) { key = 'pre'; text = 'Listen for the first downbeat…'; }
-        else { beat = k % 4 + 1; key = k; text = 'Bar ' + (Math.floor(k / 4) + 1) + ' · beat ' + beat + ' · ' + bpmOf(T[cur].id) + ' BPM'; }
+        else { const nb = bpbOf(T[cur].id); beat = k % nb + 1; key = k; text = 'Bar ' + (Math.floor(k / nb) + 1) + ' · beat ' + beat + ' · ' + bpmOf(T[cur].id) + ' BPM'; }
       } else key = 'idle';
       if (key !== lastKey) { lastKey = key; setLamp(beat, text); }
     }
@@ -10967,6 +11221,7 @@ Game.screen('practice', {
   mount(root) {
     const st = Game.state, p = Practice.state(st), opt = Object.assign({}, p.last), sel = new Set(opt.cells);
     root.classList.add('g2-screen', 'pr-screen');
+    Snd.loadSampleSet('snd/manifest.json').catch(() => {});   // the Ghost Band's recorded instruments: loaded only for practice (and dive fallback)
     Ocean.scene('shallows'); Ocean.keel(true, { who: 'skipper', y: 0.2 }); Ocean.depth(0); Ocean.lamp(2); Ocean.danger(0); Ocean.eye(0); Ocean.beats(null);
     if (Snd.ctx) { Music.play('menu'); Ambience.set(0.08, { menu: true }); }
     let stopHear = null;
@@ -11153,14 +11408,18 @@ Game.screen('dive', {
     const day = Store.today();
     // Longer sets (teacher, 2026-11-30: the music was just getting going when a 4-bar section ended): 8-bar sections,
     // a 4-bar Ascent. Pages longer than two lines scroll like a teleprompter (showPage / loop).
-    const plan = Survey.planDive(st, { day, seed: 'dive:' + Date.now().toString(36), sectionBars: 8, ascentBars: 4 });
+    const plan = Survey.planDive(st, { day, seed: 'dive:' + Date.now().toString(36), sectionBars: 8, ascentBars: 4,
+      // compound bars hold fewer beats: 6/8 = 2 beats, 12/8 = 4 dotted-quarter beats at a slower pulse; sections still last ~25 s
+      sectionBarsFor: m => ({ '6/8': 12, '12/8': 6 })[m], ascentBarsFor: m => ({ '6/8': 6, '12/8': 3 })[m] });
     const meter = RT.parse(plan.text).meter, barTicks = meter.barTicks, beatTicks = meter.beats[0].len;
     const zone = Survey.ZONES.find(z => z.id === plan.zone) || Survey.ZONES[0];
+    Bed.prepare(plan.zone);   // this zone's songs to the front of the load queue (others let go)
     let track = Bed.track(plan.zone);
     root.classList.add('d2-screen');
     Music.stop(0.8); Ambience.set(0.06);
-    Ocean.scene(plan.zone === 'shelf' ? 'shelf' : 'twilight'); Ocean.keel(true, { y: 0.27 }); Ocean.focusY(0.3);
-    Ocean.depth(plan.zone === 'shelf' ? 0.3 : 0.65); Ocean.lamp(0); Ocean.danger(0); Ocean.eye(0);
+    const compound = !!meter.compound;   // the Vents (6/8) and the Trench (12/8)
+    Ocean.scene({ shelf: 'shelf', vents: 'vents', trench: 'trench' }[plan.zone] || 'twilight'); Ocean.keel(true, { y: 0.27 }); Ocean.focusY(0.3);
+    Ocean.depth({ shelf: 0.3, vents: 0.8, trench: 1 }[plan.zone] || 0.65); Ocean.lamp(0); Ocean.danger(0); Ocean.eye(0);
 
     // ---------------------------------------------------------------- layout
     const segs = Array.from({ length: 5 }, (_, i) => U.el('i', { style: { '--i': i } }));
@@ -11181,7 +11440,7 @@ Game.screen('dive', {
     // too (teacher, 2026-11-30). The tempo is the recording's when it has loaded, so this is set again in begin().
     // Teacher, 2026-11-30 (later, after playing on a phone): hold every quarter-length note and longer at any tempo, dotted and
     // tied quarters included (ties count as one note of their total length). This replaces "80 BPM or slower".
-    const holdBeatsAt = () => 1;
+    const holdBeatsAt = () => 480 / beatTicks;   // a quarter note's length in beats: 1 in 4/4, 2/3 of a dotted-quarter beat in 6/8 and 12/8
     const hintText = () => 'Read ahead · tap anywhere, or Space / F / J · hold quarter notes and longer (dots and ties too) · Esc ends the dive';
     const hintEl = U.el('div.d2-hint', { text: hintText(holdBeatsAt(track ? track.bpm : plan.bpm)) });
     const tape = U.el('div.d2-tape', U.el('div.d2-tape-meta', U.el('span', { text: plan.title }), barNo), page);
@@ -11461,7 +11720,8 @@ Game.screen('dive', {
       expect: { rhythm: plan.text, at: 0, lanes: 'one', windows: Phone.is() ? Phone.windows(plan.bpm, meter) : 'reading', holds: 'long', holdMin: holdBeats,
         holdTolerance: Phone.is() ? 0.5 : 0.4 },
       autoDelay: true,
-      metronome: { mode: 'countin' },
+      // compound zones: the count-in clicks soft eighths under the big beats (1 la li 2 la li), so the threes are in the ear first
+      metronome: { mode: 'countin', subGain: 0.32, countInLevel: compound ? 'subdiv' : 'beats' },
       groove: track ? null : { style: plan.style, intensity: 0, adaptive: false, real: st.recovered.slice(), materialize: true, seed: plan.seed },
       hitSound: null,   // the part plays on the grid instead (below)
       target: root,
@@ -11615,11 +11875,17 @@ Game.screen('dive', {
     // 4 seconds for it; after that (offline, slow network) the Ghost Band plays instead.
     if (track || !Bed.pending(plan.zone)) begin();
     else {
-      caption('Lowering the hydrophone', 'the band is on its way down', 4200);
+      // wait up to 15 s for the recorded band (was 4 s: phones decode more slowly; 2026-12-01 the dives fell back to the Ghost
+      // Band on an iPhone); only if it fails or takes longer does the Ghost Band play, and the student is told why
+      caption('Lowering the hydrophone', 'the band is on its way down', 15500);
       let go = false;
-      const start = () => { if (go) return; go = true; track = Bed.track(plan.zone); begin(); };
+      const start = () => {
+        if (go) return; go = true; track = Bed.track(plan.zone);
+        if (!track) { Snd.loadSampleSet('snd/manifest.json').catch(() => {}); Game.toast('The recorded band is still loading: the Ghost Band plays this dive.', { icon: '🎛', ms: 4500 }); }
+        begin();
+      };
       Media.when(Bed.idFor(plan.zone), () => setTimeout(start, 50));
-      later(4000, start);
+      later(15000, start);
     }
     const end = () => { if (run) run.stop(); else { ended = true; Game.go('line', {}, { replace: true }); } };
     quit.onclick = end;
@@ -12200,7 +12466,7 @@ Game.screen('report', {
     if (started) return;
     started = true;
     Snd.init();
-    Snd.loadSampleSet('snd/manifest.json').catch(() => {});   // the Ghost Band's recorded instruments (shared with v1)
+    // (the Ghost Band's recorded instruments now load only for practice mode or a dive's fallback: memory, 2026-12-01)
     const id = Game.current && Game.current.id;
     if (id === 'line') { Music.play('menu'); Ambience.set(0.12, { menu: true }); }
   };
@@ -12218,6 +12484,8 @@ Game.screen('report', {
     if (pendingEars && !busy()) { const r = pendingEars; pendingEars = null; setTimeout(() => showEars(r), 500); }
     const id = Game.current && Game.current.id;
     document.body.dataset.screen = id || '';
+    // memory (2026-12-01): the title song is decoded only on the title screen; the next dive's songs load early
+    if (id === 'title') { Media.need('title', true); try { Bed.prepare(Bed.nextZone(Game.state)); } catch (e) {} } else Media.drop('title');
     if (id === 'tuning') { Music.stop(0.6); Ambience.set(0); Ocean.keel(true, { y: 0.25 }); }   // tuning listens for clicks: no music
     // leaving the Soundtrack drops the #soundtrack link, so a reload goes to the title as usual
     if (id !== 'soundtrack' && /^#soundtrack$/i.test(location.hash)) { try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} }
