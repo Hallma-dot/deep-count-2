@@ -785,6 +785,48 @@ html.lite .ms-btn { background: rgba(9, 13, 30, .9); }
 /* count-in numbers: beat 1 of every bar brighter (the voice accents it too); 2-4 a little softer */
 .d2-cap.num b.down { color: #fbffd6; text-shadow: 0 0 70px rgba(228, 242, 92, .95), 0 0 20px rgba(255, 255, 255, .75); }
 .d2-cap.num b:not(.down) { color: #d6e44e; }
+.pr-locked .pr-tempo button, .pr-locked input[type=range] { opacity: .45; pointer-events: none; }
+.pr-opt .pr-note:empty { display: none; }
+
+/* ---------------------------------------------------------------- the Wedding Wreck (7/8 bonus round, 2026-12-01; src/46_bonus.js) */
+.bn-screen .d2-hud { background: rgba(10, 18, 30, .6); box-shadow: inset 0 0 0 1px rgba(255, 210, 122, .32); }
+.bn-stages .d2-segs i { width: 34px; }
+.bn-stages .d2-segs i.on { background: linear-gradient(90deg, #c9a45c, #ffd27a); box-shadow: 0 0 12px rgba(255, 210, 122, .7); }
+.bn-stages .d2-segs i.now { animation: bn-now 1.1s ease-in-out infinite; }
+@keyframes bn-now { 50% { box-shadow: 0 0 20px rgba(255, 210, 122, 1); } }
+html.lite .bn-stages .d2-segs i.now { animation: none; }
+.bn-stages b { color: #ffe3a3 !important; }
+.bn-sheet .r2-head small { color: #8a5a1c; }
+.bn-stagebars { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 4px; }
+.bn-stagebar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
+.bn-stagebar b { font: 600 14px var(--font-display); color: var(--ink-dark); }
+.bn-stagebar .sh-bar { height: 8px; border-radius: 4px; background: rgba(110, 80, 56, .18); overflow: hidden; }
+.bn-stagebar .sh-bar i { display: block; height: 100%; width: calc(var(--p) * 100%); background: linear-gradient(90deg, #c9a45c, #2bb39a); }
+.bn-stagebar small { font: 12px var(--font-mono); color: var(--sepia); }
+.bn-relic { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px; border-radius: 14px; margin: 8px 0;
+  background: radial-gradient(circle at 15% 50%, color-mix(in srgb, var(--glow) 28%, transparent), transparent 60%), #120c06; color: #f6ead2;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--glow) 70%, transparent), 0 0 30px color-mix(in srgb, var(--glow) 35%, transparent); }
+.bn-relic img { width: 96px; height: 96px; object-fit: contain; border-radius: 10px; background: #000; }
+.bn-relic small { font: 11px var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: #ffd27a; }
+.bn-relic b { display: block; font: 700 20px var(--font-display); margin: 2px 0; } .bn-relic p { margin: 0; font-size: 14px; color: #e8dcc0; }
+.bn-relic.new { animation: bn-up .9s cubic-bezier(.2, .9, .2, 1) both; }
+@keyframes bn-up { from { transform: translateY(24px) scale(.96); opacity: 0; } }
+.bn-relics { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.bn-relic-mini { width: 58px; height: 58px; border-radius: 12px; background: #050505; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); overflow: hidden; display: grid; place-items: center; }
+.bn-relic-mini img { width: 100%; height: 100%; object-fit: contain; filter: brightness(0) drop-shadow(0 0 1px rgba(200, 245, 235, .5)); opacity: .5; }
+.bn-relic-mini.has { box-shadow: inset 0 0 0 2px var(--glow), 0 0 14px color-mix(in srgb, var(--glow) 45%, transparent); }
+.bn-relic-mini.has img { filter: none; opacity: 1; }
+.bn-offer { margin: 10px 0 4px; padding: 14px 16px; border-radius: 14px; background: linear-gradient(135deg, #1a1208, #2a1a08); color: #f6ead2;
+  box-shadow: inset 0 0 0 2px rgba(255, 210, 122, .7), 0 0 28px rgba(255, 190, 90, .35); animation: bn-up .9s .6s cubic-bezier(.2, .9, .2, 1) both; }
+.bn-offer small { font: 11px var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: #ffd27a; }
+.bn-offer p { margin: 4px 0 10px; font-size: 15px; }
+.bn-go { width: 100%; }
+.bn-guide { border-left: 0; box-shadow: inset 0 0 0 1px rgba(255, 210, 122, .45), 0 16px 50px rgba(30, 20, 0, .35) !important; }
+.s2-lamp span.grp { font-weight: 800; box-shadow: inset 0 0 0 2px rgba(255, 210, 122, .55); }
+.bn-sheet .sh-custom, .bn-sheet .btn2.sh-custom { color: #3a2a10 !important; background: linear-gradient(135deg, #ffe6a8, #cdeee3) !important; box-shadow: inset 0 0 0 1px rgba(122, 90, 38, .5) !important; }
+/* relics still in the wreck: a dim grey ghost of their shape (the paintings sit on black, so a black silhouette would vanish) */
+.bn-relic-mini img { filter: grayscale(1) brightness(.42) contrast(1.3); opacity: .55; }
+.bn-guide .g2-ch-desc { flex: none; margin: 0; }
 /* Soundtrack screen: a sticky player (painting, count lamp, seek, controls) beside the track list; on phones the
    player is a compact bar stuck to the top while the list scrolls under it. */
 body[data-screen="soundtrack"] .oc-vignette { background: radial-gradient(ellipse 120% 90% at 50% 30%, transparent 30%, rgba(2, 3, 10, .82) 100%), rgba(2, 3, 10, .42); }
@@ -892,7 +934,7 @@ body[data-screen="line"] .screen.is-on, body[data-screen="report"] .screen.is-on
 </style></head><body data-screen="title">
 <div id="ocean" aria-hidden="true"></div><div id="app"></div>
 <script>
-window.DC_BUILD = 'Dec 1, 2026 9:40 PM';
+window.DC_BUILD = 'Dec 1, 2026 11:24 PM';
 /*
  * RT: the rhythm model ("rhythm theory").
  *
@@ -8727,12 +8769,13 @@ const Media = (() => {
     midnight: 'music/midnight.m4a', floor: 'music/floor.m4a', pursuit_shelf: 'music/pursuit_shelf.m4a', pursuit_twilight: 'music/pursuit_twilight.m4a',
     hush: 'music/hush.m4a', storm: 'music/storm.m4a', curious: 'music/curious.m4a', logged: 'sfx/logged.m4a', find: 'sfx/find.m4a',
     pell: 'voice/pell.mp3', keel: 'voice/keel.mp3', count: 'voice/count.mp3',
-    pell2: 'voice/pell2.mp3', keel2: 'voice/keel2.mp3', count2: 'voice/count2.mp3', count3: 'voice/count3.mp3', count6: 'voice/count6.mp3', megalamp: 'sfx/megalamp.m4a', ultralamp: 'sfx/ultralamp.m4a',
+    pell2: 'voice/pell2.mp3', keel2: 'voice/keel2.mp3', count2: 'voice/count2.mp3', count3: 'voice/count3.mp3', count6: 'voice/count6.mp3', count7: 'voice/count7.mp3', pell8: 'voice/pell8.mp3', keel5: 'voice/keel5.mp3', megalamp: 'sfx/megalamp.m4a', ultralamp: 'sfx/ultralamp.m4a',
     // the rarity radio (2026-11-30): more Pell and Keel, four unlockable voices, and sounds for the sightings
     pell3: 'voice/pell3.mp3', pell4: 'voice/pell4.mp3', pell5: 'voice/pell5.mp3', pell6: 'voice/pell6.mp3', pell7: 'voice/pell7.mp3', keel3: 'voice/keel3.mp3', keel4: 'voice/keel4.mp3',
     wren: 'voice/wren.m4a', lux: 'voice/lux.m4a', sphere: 'voice/sphere.mp3', choir: 'voice/choir.mp3',
     skipper: 'voice/skipper.mp3', skipper2: 'voice/skipper2.mp3',   // practice mode's coach
-    vents: 'music/vents.m4a', pursuit_vents: 'music/pursuit_vents.m4a',   // item 2 (2026-12-01): the Vents (6/8) and its chase
+    vents: 'music/vents.m4a', pursuit_vents: 'music/pursuit_vents.m4a',
+    brass: 'music/brass.m4a', brass_slow: 'music/brass_slow.m4a',   // the Black Sea Brass bonus round and practice band (7/8, 2026-12-01)   // item 2 (2026-12-01): the Vents (6/8) and its chase
     ev_milky: 'sfx/ev_milky.m4a', ev_sub: 'sfx/ev_sub.m4a', ev_duck: 'sfx/ev_duck.m4a', ev_tentacle: 'sfx/ev_tentacle.m4a', ev_snore: 'sfx/ev_snore.m4a',
     ev_lightning: 'sfx/ev_lightning.m4a', ev_chime: 'sfx/ev_chime.m4a', ev_wink: 'sfx/ev_wink.m4a',
     ambience: 'sfx/ambience.m4a', divestart: 'sfx/divestart.m4a', pursuit: 'sfx/pursuit.m4a', eye: 'sfx/eye.m4a',
@@ -8745,7 +8788,10 @@ const Media = (() => {
     'tubeworm', 'ventshrimp', 'yeticrab', 'eelpout', 'casper', 'scalyfoot', 'pompeii', 'ventoctopus', 'amphipod', 'cuskeel', 'chickenmonster', 'snailfish', 'dumbo', 'bigfin'];
   // practice mode (the Shallows, 2026-11-30): its backdrop, Skipper the otter and the tide pool creatures (one per rhythm family)
   const PRACTICE_ART = ['skipper', 'p_seastar', 'p_garibaldi', 'p_seal', 'p_hermit', 'p_leopard', 'p_otters', 'p_nudibranch', 'p_urchin', 'p_sandcrab', 'p_anemone', 'p_batray', 'p_sealion', 'p_anchovy'];
-  const IMAGES = Object.assign({ title: 'art/title.jpg', bg_shelf: 'art/bg_shelf.jpg', bg_twilight: 'art/bg_twilight.jpg', keel: 'art/keel.jpg', bg_shallows: 'art/bg_shallows.jpg', bg_vents: 'art/bg_vents.jpg', bg_trench: 'art/bg_trench.jpg' },
+  // the Wedding Wreck (bonus round, 2026-12-01): its backdrop and the seven relics (src/46_bonus.js)
+  const RELIC_ART = ['r_trumpet', 'r_tuba', 'r_tapan', 'r_clarinet', 'r_ring', 'r_amphora', 'r_bell'];
+  const IMAGES = Object.assign({ title: 'art/title.jpg', bg_shelf: 'art/bg_shelf.jpg', bg_twilight: 'art/bg_twilight.jpg', keel: 'art/keel.jpg', bg_shallows: 'art/bg_shallows.jpg', bg_vents: 'art/bg_vents.jpg', bg_trench: 'art/bg_trench.jpg', bg_wreck: 'art/bg_wreck.jpg' },
+    ...RELIC_ART.map(c => ({ [c]: 'art/' + c + '.jpg' })),
     ...PRACTICE_ART.map(c => ({ [c]: 'art/' + c + '.jpg' })),
     ...CREATURES.map(c => ({ ['c_' + c]: 'art/c_' + c + '.jpg' })));
   const buf = {}, imgs = {}, sprites = {}, waits = {}, failed = {};
@@ -8824,7 +8870,7 @@ const Media = (() => {
     started = true;
     // the count-in and the voices of the first screens first, then the menu music, effects and the other voices;
     // the dive songs only when a screen asks for its zone (Bed.prepare)
-    need(['count', 'count2', 'count3', 'count6', 'menu', 'title', 'pell', 'keel', 'divestart', 'ambience', 'fulllamp', 'logged', 'find', 'pursuit', 'eye', 'typewriter']);
+    need(['count', 'count2', 'count3', 'count6', 'count7', 'menu', 'title', 'pell', 'keel', 'divestart', 'ambience', 'fulllamp', 'logged', 'find', 'pursuit', 'eye', 'typewriter']);
     need(Object.keys(AUDIO).filter(id => !isSong(id)));
     for (const id of Object.keys(IMAGES)) {
       const im = new Image();
@@ -8965,6 +9011,14 @@ const Bed = (() => {
     // 1% slower), even triplet eighths (onset fold peaks on eighths 1-2-3), drift under 20 ms in bars 25-55 (48-108 s); the song speeds
     // up and slows a little outside that stretch, so it loops there. Beat 1 = the bass entrances (82.7 s, 105.7 s, 121.0 s: even beats).
     pursuit_vents: { beat: 0.95758, first: 0.358, bpb: 2, meter: '6/8', loopFrom: 25, loopTo: 55, key: 43, gain: 0.9 },
+    // Black Sea Brass (7/8, 2+2+3; 2026-12-01): Suno performed an original score (v2/tools/balkan78.py, v2/music-raw/midi), because
+    // its text prompts kept coming back in 4/4. Both versions follow the score: 58 bars (intro 4, A 8, A' 8, B 8, B' 8, A'' 8,
+    // break 4, A 8, tag 2), bar 1 at 0:00. Measured with v2/tools/seven.js: true 7/8 (spectral self-similarity peaks at 7, 14, 21,
+    // 28 eighths, none at 6 or 8), grouping 2+2+3 with the tapan's DUM on beat 1. beat = a quarter (the short group), bpb = 3.5.
+    //   brass: Suno 5ca7200e (fast take 1, the teacher's pick), quarter 139.99, drift within ~10 ms (20 ms twice)
+    //   brass_slow: Suno 36285887 (downtempo take 2), quarter 70.0, drift within ~3 ms (30 ms around bars 6-10)
+    brass: { beat: 0.42862, first: -0.0043, bpb: 3.5, meter: '7/8', countBar: 3, loopFrom: 4, loopTo: 56, key: 43, gain: 0.95 },
+    brass_slow: { beat: 0.8571, first: -0.0026, bpb: 3.5, meter: '7/8', countBar: 3, loopFrom: 4, loopTo: 56, key: 43, gain: 0.8 },
   };
   const ZONE_TRACK = { shelf: 'shelf', twilight: 'twilight', midnight: 'midnight', floor: 'floor', vents: 'vents', trench: 'trench' };
   // which music each dive section gets (anything else: the zone's own track)
@@ -8993,7 +9047,8 @@ const Bed = (() => {
     let best = -1, bo = 0;
     for (let o = -0.08; o <= 0.08; o += 0.001) {
       let s = 0;
-      for (let t = tr.first + o; t < n / sr - 0.1; t += tr.beat) { const i = Math.round(t / 0.005); if (i >= 0 && i < env.length) s += env[i] + 0.5 * ((env[i - 1] || 0) + (env[i + 1] || 0)); }
+      const step = (tr.bpb || 4) % 1 ? tr.beat / 2 : tr.beat;   // 7/8: eighths (its quarter isn't a steady pulse)
+      for (let t = tr.first + o; t < n / sr - 0.1; t += step) { const i = Math.round(t / 0.005); if (i >= 0 && i < env.length) s += env[i] + 0.5 * ((env[i - 1] || 0) + (env[i + 1] || 0)); }
       if (s > best) { best = s; bo = o; }
     }
     shift[id] = Math.abs(bo) < 0.0015 ? 0 : bo;
@@ -9034,6 +9089,21 @@ const Bed = (() => {
     const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.5; lp.frequency.value = CUT[0];
     const lvl = c.createGain(); lvl.gain.value = LEVEL[0] * tr.gain * (Snd.levels.music / 0.7);
     lp.connect(lvl).connect(out).connect(duckBus(c));
+    // o.wet (0..1): reverb + an echo on the beat, on top of the recording (teacher, 2026-12-01: "the slower it's played the more
+    // reverb/delay and the faster the tempo the drier"). setWet() moves it.
+    let wetGain = null;
+    if (o.wet != null) {
+      const len = Math.round(c.sampleRate * 3.4), ir = c.createBuffer(2, len, c.sampleRate);
+      for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3) * (i < 0.02 * c.sampleRate ? i / (0.02 * c.sampleRate) : 1); }
+      const conv = c.createConvolver(); conv.buffer = ir;
+      const dl = c.createDelay(2), fb = c.createGain(), dlp = c.createBiquadFilter();
+      dl.delayTime.value = Math.min(1.9, tr.beat * 1.5); fb.gain.value = 0.38; dlp.type = 'lowpass'; dlp.frequency.value = 2600;
+      wetGain = c.createGain(); wetGain.gain.value = o.wet;
+      lvl.connect(wetGain);
+      wetGain.connect(conv); wetGain.connect(dl); dl.connect(dlp).connect(fb).connect(dl);
+      const wetOut = c.createGain(); wetOut.gain.value = 0.55;
+      conv.connect(wetOut); dlp.connect(wetOut); wetOut.connect(out);
+    }
     const usable = id => !!TRACKS[id] && Media.ready(id) && meterOf(TRACKS[id]) === meterOf(tr) && Math.abs(TRACKS[id].beat / tr.beat - 1) <= 0.03;
     const prog = (o.program && o.program.length ? o.program : [{ bar0: 0 }]).map(p => {
       const f = p.section && SECTION[p.section], id = f ? f(o.zone) : zoneId;
@@ -9082,6 +9152,7 @@ const Bed = (() => {
     };
     return {
       track: o.track,
+      setWet(x, sec) { if (!wetGain) return; const t = c.currentTime; wetGain.gain.cancelScheduledValues(t); wetGain.gain.setValueAtTime(wetGain.gain.value, t); wetGain.gain.linearRampToValueAtTime(Math.max(0, x), t + (sec || 2)); },
       setIntensity(k) { k = Math.max(0, Math.min(4, k | 0)); if (k === tier) return; tier = k; toTier(k, 0.25); },
       muffle(x) {
         const t = c.currentTime; lp.frequency.cancelScheduledValues(t);
@@ -9096,7 +9167,9 @@ const Bed = (() => {
       },
     };
   }
-  return { TRACKS, SECTION, align, track, start, idFor, pending, duck, prepare, nextZone };
+  // a track by its own id (the bonus round and practice's Black Sea Brass band), ready or null
+  const trackById = id => (TRACKS[id] && Media.ready(id) ? Object.assign({ id, bpm: 60 / TRACKS[id].beat }, TRACKS[id]) : null);
+  return { TRACKS, SECTION, align, track, trackById, start, idFor, pending, duck, prepare, nextZone };
 })();
 
 // ------------------------------------------------------------------------------------------------ Voice
@@ -9145,6 +9218,9 @@ const Voice = (() => {
     count6: { count: true, gain: 0.78, lines: ['One.', 'Two.', 'Three.', 'Four.', 'Five.', 'Six.'],
       // each line starts 60 ms before its word's onset (measured, 5 ms frames), like One-Four above
       seg: [[0.145, 0.64], [1.12, 1.605], [2.13, 2.58], [3.14, 3.63], [4.125, 4.555], [5.02, 5.67]], lg: [0.97, 1.95, 1.64, 1.64, 1.06, 2.63] },
+    // 7/8 count-ins (2026-12-01, the Black Sea Brass bonus round): "Seven." for the seventh eighth. Same voice and flow, node
+    // 5wjtVDezVcZ9ur1EvE2N, take b (generation oR9xhIwvyzuFE9Yu6tED), its middle one of three; levelled like count6.
+    count7: { count: true, gain: 0.78, lines: ['Seven.'], seg: [[1.285, 1.86]], lg: [1.11] },
     pell2: { radio: true, gain: 0.46, lines: [   // 0.52 → 0.46 after measuring speech loudness the same way as the rest
       'Mega lamp! The whole canyon is lit up! Is that you? That is you!', 'Topside! Our instruments say mega! We did not know they said mega!',
       'The jellies are rising! They only do that for good readers! I made that up! It is true now!',
@@ -9240,11 +9316,19 @@ const Voice = (() => {
   // ONE two three four"; 6/8 counts all six eighths, "ONE two three FOUR five six", accents on 1 and 4 (its two dotted-quarter
   // beats). 9/8 and 12/8 count their big beats, beat 1 accented (their eighths are clicked). If the six-count recording is
   // missing, 6/8 counts its two big beats. -> [{ tick (negative: before bar 1), n (the number to show), accent, set, i }]
+  // 7/8 (and other odd eighth meters up to 7) counts every eighth too, accents on each group's first eighth: 2+2+3 = "ONE two
+  // THREE four FIVE six seven" (teacher's 6/8 rule, 2026-12-01).
   function countInCalls(meter, bars) {
-    const out = [], six = meter.beats.length === 2 && RT.isCompoundBeat(meter.beats[0].len, meter) && !!SETS.count6.seg.length && Media.ready('count6');
+    const out = [], ready = id => !!SETS[id].seg.length && Media.ready(id);
+    const six = meter.beats.length === 2 && RT.isCompoundBeat(meter.beats[0].len, meter) && ready('count6');
+    const odd = meter.irregular && meter.den === 8 && meter.num <= 7 && ready('count6') && (meter.num < 7 || ready('count7'));
     for (let bi = 0; bi < bars; bi++) {
       const bar0 = -(bars - bi) * meter.barTicks;
       if (six) for (let e = 0; e < 6; e++) { const b = meter.beats[Math.floor(e / 3)]; out.push({ tick: bar0 + b.start + (e % 3) * b.len / 3, n: e + 1, accent: e % 3 === 0, set: 'count6', i: e }); }
+      else if (odd) for (let e = 0; e < meter.num; e++) {
+        const tick = e * meter.unit, accent = meter.beats.some(b => b.start === tick);
+        out.push({ tick: bar0 + tick, n: e + 1, accent, set: e < 6 ? 'count6' : 'count7', i: e < 6 ? e : 0 });
+      }
       else for (let k = 0; k < meter.beats.length && k < 4; k++) out.push({ tick: bar0 + meter.beats[k].start, n: k + 1, accent: k === 0, set: 'count', i: k });
     }
     return out;
@@ -9254,10 +9338,12 @@ const Voice = (() => {
   // and the click plays every eighth).
   function sayCount(c, at, gap) {
     const gain = c.accent ? 1.25 : 0.8;
-    if (c.set !== 'count6') return play(c.set, c.i, { at, interrupt: false, gain });
-    const fast = gap > 0 && gap < 0.2;
+    if (c.set === 'count') return play(c.set, c.i, { at, interrupt: false, gain });
+    // the quick eighth counts: a word that can't fit its eighth (most need 0.2 s, two-syllable "Seven" 0.3 s) is left out unless
+    // it is an accent; an accent may run on to the next accent (two or three eighths later)
+    const need = c.set === 'count7' ? 0.3 : 0.2, fast = gap > 0 && gap < need;
     if (fast && !c.accent) return 0;
-    return play('count6', c.i, { at, interrupt: false, gain, maxDur: (fast ? 3 * gap : gap) * 0.97 });
+    return play(c.set, c.i, { at, interrupt: false, gain, maxDur: (fast ? 2 * gap : gap) * 0.97 });
   }
   // The count-in word should land on the beat: the line starts 60 ms (its padding) plus the attack earlier.
   const LEAD = 0.075;
@@ -11136,6 +11222,16 @@ Game.screen('line', {
       U.el('div.g2-ch-row', U.el('span.g2-ch-label', { text: 'Challenge' }), U.el('div.g2-ch-group', { attrs: { role: 'group', 'aria-label': 'Challenge' } }, chBtns), chDesc),
       U.el('div.g2-ch-row', U.el('span.g2-ch-label', { text: 'Count-in' }), U.el('div.g2-ch-group', { attrs: { role: 'group', 'aria-label': 'Count-in' } }, cinBtns), cinDesc)));
 
+    // the Wedding Wreck (7/8 bonus round, src/46_bonus.js): once a good dive has found it, it stays here with its relics
+    if (typeof Bonus !== 'undefined' && Bonus.ready() && Bonus.found(st)) {
+      const bb = Bonus.state(st);
+      root.appendChild(U.el('section.g2-zone.g2-glass.bn-guide',
+        U.el('div.g2-zone-head', U.el('h2', { text: '🎺 The Wedding Wreck' }), U.el('span', { text: 'bonus round · 7/8 · relics ' + bb.relics.length + ' of 7' })),
+        U.el('p.g2-ch-desc', { text: 'A ghost brass band in a Black Sea shipwreck, playing in seven-eight (2+2+3). It starts slow and echoing and ends fast and dry. Read it well and a relic floats up.' }),
+        U.el('div.bn-relics', Bonus.RELICS.map(r => { const has = bb.relics.indexOf(r.id) >= 0; return U.el('div.bn-relic-mini' + (has ? '.has' : ''), { style: { '--glow': r.glow }, attrs: { title: has ? r.name + ': ' + r.note : 'Still in the wreck' } }, U.el('img', { attrs: { src: 'assets/art/' + r.art + '.jpg', alt: has ? r.name : '' } })); })),
+        U.el('div.row', U.el('button.btn2.primary', { type: 'button', text: '▶ Play the bonus round', on: { click: () => { Snd.init(); Game.go('bonus'); } } }))));
+    }
+
     const stars = n => '★'.repeat(n) + '☆'.repeat(Math.max(0, 5 - n));
     for (const z of Survey.ZONES.filter(z => all.some(c => c.zone === z.id))) {
       const cs = all.filter(c => c.zone === z.id);
@@ -11290,6 +11386,7 @@ Game.screen('soundtrack', {
       { id: 'top', name: 'Topside', note: 'Before and after the dive.' },
       { id: 'dive', name: 'Dives', note: 'One song for each ocean zone. Down to the Floor, the deeper the zone, the faster the song; the Vents switch to six-eight.' },
       { id: 'section', name: 'Sections', note: 'Special sections of a dive get their own music, fitted to the zone song’s tempo. Pursuit (Shelf) and Ink Storm are twice as fast: in a dive, every beat you read is two of theirs.' },
+      { id: 'bonus', name: 'Bonus round', note: 'The Wedding Wreck: a ghost brass band in seven-eight, grouped 2 + 2 + 3. The same tune twice: slow and echoing, then twice as fast and dry. The lamp counts the seven eighths, the group starts bright.' },
       { id: 'fanfare', name: 'Fanfares', note: 'Short stingers from the Survey Report.' },
     ];
     const T = [
@@ -11320,16 +11417,23 @@ Game.screen('soundtrack', {
         desc: 'Almost nothing: a soft pulse, a deep drone, sparse harp and distant whale groans. Something enormous is asleep nearby.' },
       { id: 'storm', g: 'section', name: 'Ink Storm', where: 'Ink Storm sections', art: 'c_octotwins', dur: 119.72,
         desc: 'A dense electronic storm. Rolling toms and shakers, swirling arpeggios, tremolo guitar and churning sub bass.' },
+      // the 7/8 bonus round (2026-12-01, src/46_bonus.js): Suno performing an original 7/8 score (v2/tools/balkan78.py)
+      { id: 'brass_slow', g: 'bonus', name: 'Black Sea Brass (Downtempo)', where: 'The Wedding Wreck · stage I · 7/8', art: 'bg_wreck', dur: 176.08,
+        desc: 'Seven-eight, slow and drenched in echo: the ghost band waking up in the wreck. Count ONE two THREE four FIVE six seven.' },
+      { id: 'brass', g: 'bonus', name: 'Black Sea Brass', where: 'The Wedding Wreck · stages II and III · 7/8', art: 'bg_wreck', dur: 87.32,
+        desc: 'The same tune at full speed: blaring trumpets, tenor horns on the off-beats, the tuba on every group and the tapan on beat one.' },
       { id: 'logged', g: 'fanfare', name: 'Logged!', where: 'A creature Logged, or a Fair Copy', art: 'keel', dur: 4.8, file: 'sfx/logged.m4a',
         desc: 'Plays on the Survey Report when a dive logs a new creature or earns a Fair Copy.' },
       { id: 'find', g: 'fanfare', name: 'Lost Property', where: 'Something dredged up', art: 'title', dur: 3.08, file: 'sfx/find.m4a',
         desc: 'Plays on the Survey Report when a good dive turns up something for the Lost Property drawer.' },
     ];
     const DOUBLE = { pursuit_shelf: 2, storm: 2 };   // counted at 143 and 146 BPM (teacher)
-    const grid = id => { const t = Bed.TRACKS[id]; return t ? [t.beat / (DOUBLE[id] || 1), t.first] : null; };
-    const bpbOf = id => (!DOUBLE[id] && Bed.TRACKS[id] && Bed.TRACKS[id].bpb) || 4;   // 6/8 songs: 2 big beats
-    const bpmOf = id => { const g = grid(id); return g ? String(Math.round(60 / g[0])) : null; };
-    const sceneOf = t => (t.g === 'top' || t.g === 'fanfare') ? 'title' : /shelf/.test(t.id) ? 'shelf' : /vents/.test(t.id) ? 'vents' : 'twilight';
+    // 7/8 songs (bpb 3.5): the lamp counts the seven eighths; the tempo shown is the quarter note (the short group)
+    const seven = id => !!(Bed.TRACKS[id] && (Bed.TRACKS[id].bpb || 4) % 1);
+    const grid = id => { const t = Bed.TRACKS[id]; return t ? [t.beat / (seven(id) ? 2 : DOUBLE[id] || 1), t.first] : null; };
+    const bpbOf = id => (seven(id) ? 7 : (!DOUBLE[id] && Bed.TRACKS[id] && Bed.TRACKS[id].bpb) || 4);   // 6/8 songs: 2 big beats
+    const bpmOf = id => { const g = grid(id); return g ? String(Math.round(60 / (seven(id) ? Bed.TRACKS[id].beat : g[0]))) : null; };
+    const sceneOf = t => (t.g === 'top' || t.g === 'fanfare') ? 'title' : /shelf/.test(t.id) ? 'shelf' : /vents/.test(t.id) ? 'vents' : /brass/.test(t.id) ? 'wreck' : 'twilight';
     const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
     const PLAY = 'M8 5v14l11-7z', PAUSE = 'M7 5h4v14H7zM13 5h4v14h-4z';
     const icon = d => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '" fill="currentColor"/></svg>';
@@ -11341,7 +11445,7 @@ Game.screen('soundtrack', {
     // ---------------------------------------------------------------- player
     const art = U.el('img.s2-art', { alt: '', src: 'assets/art/title.jpg', attrs: { width: '640', height: '640', decoding: 'async' } });
     const npTitle = U.el('h2.s2-np-title'), npWhere = U.el('p.s2-np-where');
-    const dots = [1, 2, 3, 4].map(n => U.el('span', { text: String(n) }));
+    const dots = [1, 2, 3, 4, 5, 6, 7].map(n => U.el('span', { text: String(n) }));
     const lamp = U.el('div.s2-lamp', { attrs: { 'aria-hidden': 'true' } }, dots);
     const lampRead = U.el('p.s2-lamp-read');
     const seek = U.el('input.s2-seek', { type: 'range', attrs: { min: '0', max: '1000', value: '0', step: '1', 'aria-label': 'Position in the song' } });
@@ -11402,7 +11506,7 @@ Game.screen('soundtrack', {
       npTitle.textContent = t.name; npWhere.textContent = t.where;
       durEl.textContent = fmt(t.dur); curEl.textContent = '0:00'; seek.value = '0'; lastKey = '';
       lamp.classList.toggle('free', !grid(t.id));
-      dots.forEach((d, k) => { d.hidden = k >= bpbOf(t.id); });
+      dots.forEach((d, k) => { d.hidden = k >= bpbOf(t.id); d.classList.toggle('grp', seven(t.id) && (k === 0 || k === 2 || k === 4)); });
       setLamp(0, resting(t));
       rows.forEach((r, k) => { if (k === i) r.setAttribute('aria-current', 'true'); else r.removeAttribute('aria-current'); });
       setIcon(false);
@@ -11429,7 +11533,7 @@ Game.screen('soundtrack', {
       if (g && !audio.paused) {
         const k = Math.floor((t - g[1]) / g[0] + 0.001);
         if (k < 0) { key = 'pre'; text = 'Listen for the first downbeat…'; }
-        else { const nb = bpbOf(T[cur].id); beat = k % nb + 1; key = k; text = 'Bar ' + (Math.floor(k / nb) + 1) + ' · beat ' + beat + ' · ' + bpmOf(T[cur].id) + ' BPM'; }
+        else { const nb = bpbOf(T[cur].id); beat = k % nb + 1; key = k; text = 'Bar ' + (Math.floor(k / nb) + 1) + ' · ' + (nb === 7 ? 'eighth ' + beat + ' of 7 (2+2+3)' : 'beat ' + beat) + ' · ' + bpmOf(T[cur].id) + ' BPM'; }
       } else key = 'idle';
       if (key !== lastKey) { lastKey = key; setLamp(beat, text); }
     }
@@ -11518,9 +11622,14 @@ const Practice = (() => {
     { id: 'compound2', name: 'Compound sixteenths & duplets', cells: ['c_ssee', 'c_esse', 'c_eess', 'c_6s', 'c_sic', 'c_duo'], art: 'p_anchovy', cname: 'Anchovy Bait Ball', glow: '#CFE6F2', kind: 'c' },
   ];
   const METERS = [{ id: '2/4', name: '2/4', kind: 's' }, { id: '3/4', name: '3/4', kind: 's' }, { id: '4/4', name: '4/4', kind: 's' },
-    { id: '6/8', name: '6/8', kind: 'c' }, { id: '9/8', name: '9/8', kind: 'c' }, { id: '12/8', name: '12/8', kind: 'c' }];
+    { id: '6/8', name: '6/8', kind: 'c' }, { id: '9/8', name: '9/8', kind: 'c' }, { id: '12/8', name: '12/8', kind: 'c' },
+    // 7/8, grouped 2+2+3 (teacher, 2026-12-01: "7/8 should be a bonus round somehow in the main game. But fully available for
+    // practice."): kind 'a', the two quarter-note groups take simple rhythms, the dotted-quarter group takes compound ones
+    { id: '7/8', name: '7/8', kind: 'a' }];
   const BANDS = [{ id: 'reggae', name: 'Kelp Skank' }, { id: 'surf', name: 'Surf Noir' }, { id: 'pulse', name: 'Pulse' },
-    { id: 'funk', name: 'Funk' }, { id: 'march', name: 'March' }, { id: 'click', name: 'Click only' }];
+    { id: 'funk', name: 'Funk' }, { id: 'march', name: 'March' }, { id: 'click', name: 'Click only' },
+    // 7/8 only: the Black Sea Brass recordings (the bonus round's songs); the recording sets the tempo
+    { id: 'brass_slow', name: 'Black Sea Brass, slow', meter: '7/8', track: 'brass_slow' }, { id: 'brass', name: 'Black Sea Brass', meter: '7/8', track: 'brass' }];
   const SHAPES = [{ id: 'mixed', name: 'Mixed' }, { id: 'plain', name: 'Plain' }, { id: 'call', name: 'Call & response' }, { id: 'mimic', name: 'Mimic' },
     { id: 'build', name: 'Build' }, { id: 'thin', name: 'Thin out' }, { id: 'hush', name: 'Hush' }, { id: 'storm', name: 'Storm' }, { id: 'motif', name: 'Motif' }, { id: 'retro', name: 'Retrograde' }];
   const COUNTS = [{ id: '', name: 'None' }, { id: 'numbers', name: '1 e & a' }, { id: 'takadimi', name: 'Takadimi' }, { id: 'kodaly', name: 'Kodály' },
@@ -11530,6 +11639,13 @@ const Practice = (() => {
     countIn: 1, counts: '', holds: true, warm: true };
   const fam = id => FAMILIES.find(f => f.id === id);
   const meterKind = m => (METERS.find(x => x.id === m) || METERS[2]).kind;
+  // which rhythms fit a meter kind: 7/8 takes simple rhythms one or two quarter beats long (the 2+2 groups) and compound
+  // rhythms one dotted-quarter beat long (the 3 group)
+  const fitsAdd = c => { const g = Gen.cell(c); return !!g && ((g.beatLen === 480 && g.beats <= 2) || (g.beatLen === 720 && g.beats === 1)); };
+  const cellOk = (c, kind) => !!Gen.cell(c) && (kind === 'a' ? fitsAdd(c) : kind === 'c' ? /^c_/.test(c) : !/^c_/.test(c));
+  const forKind = (f, kind) => real(f).filter(c => cellOk(c, kind));   // the rhythms of a family that fit this kind of meter
+  const inKind = (f, kind) => kind === 'a' ? forKind(f, 'a').length > 0 : f.kind === kind;
+  const bandOk = (b, meter) => !b.meter || b.meter === meter;
   const real = f => f.cells.filter(c => Gen.cell(c));
   const familiesOf = cell => FAMILIES.filter(f => f.cells.indexOf(cell) >= 0);
   function state(st) {
@@ -11548,30 +11664,33 @@ const Practice = (() => {
     // weak spots in the STORY (dive mastery): what is hard in the dives is what to practice (Mastery.stat would create empty records)
     const dm = st.mastery || Mastery.blank();
     const played = f => f.cells.some(c => { const m = dm.cells && dm.cells[c]; return !!(m && m.n > 0); });
-    const list = FAMILIES.filter(f => f.kind === kind && f.id !== 'quarters').map(f => ({ f, s: famStars(st, f, dm), p: played(f) }));
+    const list = FAMILIES.filter(f => inKind(f, kind) && f.id !== 'quarters').map(f => ({ f, s: famStars(st, f, dm), p: played(f) }));
     const met = list.filter(x => x.p).sort((a, b) => a.s - b.s);
     const pick = (met.length ? met : list.slice(0, 2)).slice(0, met.length >= 3 ? 3 : 2).map(x => x.f);
-    return pick.length ? pick : [FAMILIES.find(f => f.kind === kind)];
+    return pick.length ? pick : [FAMILIES.find(f => inKind(f, kind))];
   }
   const beatsOf = m => RT.meter(m).beats.length;
   // a practice set: optional warm-up (plain beats; the sonar learns the player's delay there, not scored), then sections of
   // up to 8 bars, each after a whole-bar rest
   function plan(st, o) {
-    const day = Store.today(), kind = meterKind(o.meter), filler = kind === 'c' ? 'c_qd' : 'q';
-    let cells = o.cells.filter(c => { const g = Gen.cell(c); return g && (kind === 'c' ? /^c_/.test(c) : !/^c_/.test(c)); });
-    if (o.filler && cells.indexOf(filler) < 0) cells.push(filler);
-    if (!cells.length) cells = [filler];
+    const day = Store.today(), kind = meterKind(o.meter), fillers = kind === 'c' ? ['c_qd'] : kind === 'a' ? ['q', 'c_qd'] : ['q'];
+    let cells = o.cells.filter(c => cellOk(c, kind));
+    if (o.filler) fillers.forEach(f => { if (cells.indexOf(f) < 0) cells.push(f); });
+    // 7/8 needs a rhythm for both kinds of group: the plain one stands in when only one kind was picked
+    const stand = [];
+    if (kind === 'a') { if (!cells.some(c => !/^c_/.test(c))) stand.push('q'); if (!cells.some(c => /^c_/.test(c))) stand.push('c_qd'); cells = cells.concat(stand); }
+    if (!cells.length) cells = fillers.slice();
     const weights = Mastery.weights(pm(st), cells, day, []);   // practice's own record: weak practice rhythms come up more often here
-    if (o.filler && o.cells.indexOf(filler) < 0) weights[filler] = Math.min(weights[filler] || 0.4, 0.35);
+    fillers.forEach(f => { if (o.filler && o.cells.indexOf(f) < 0) weights[f] = Math.min(weights[f] || 0.4, 0.35); });
     const seed = 'practice:' + Date.now().toString(36);
     const total = Math.max(4, o.bars || 16), secLen = Math.min(8, total), nSec = Math.max(1, Math.round(total / secLen));
     const flavors = o.shape === 'mixed' ? ['plain', 'call', 'mimic', 'build', 'motif'] : [o.shape];
     const rest = o.rests === 'few' ? 0.12 : o.rests === 'lots' ? 0.7 : 0.4;
-    const plainBar = Array(beatsOf(o.meter)).fill(kind === 'c' ? 'q.' : 'q').join(' ');
+    const plainBar = RT.meter(o.meter).beats.map(b => (b.len === 720 ? 'q.' : 'q')).join(' ');   // 4/4 q q q q, 6/8 q. q., 7/8 q q q.
     const bars = [], sections = [], breathers = [];
     if (o.warm !== false) { bars.push(plainBar, plainBar); sections.push({ id: 'warm', name: 'Warm-up', bar0: 0, bars: 2 }); }
     // one or two of each picked family per section, so every choice really shows up
-    const famsPicked = FAMILIES.filter(f => f.cells.some(c => cells.indexOf(c) >= 0 && c !== filler));
+    const famsPicked = FAMILIES.filter(f => f.cells.some(c => cells.indexOf(c) >= 0 && fillers.indexOf(c) < 0 && stand.indexOf(c) < 0));
     for (let i = 0; i < nSec; i++) {
       const bar0 = bars.length; breathers.push(bar0); bars.push('R');
       const require = {};
@@ -11590,7 +11709,7 @@ const Practice = (() => {
       title: names.length === 1 ? names[0] : names.length ? names.length + ' rhythm families' : 'Plain beats',
       pageText: s => o.meter + ' | ' + bars.slice(s.bar0, s.bar0 + s.bars).join(' | ') + ' |' };
   }
-  return { FAMILIES, METERS, BANDS, SHAPES, COUNTS, LEVELS, DEFAULTS, fam, real, meterKind, familiesOf, state, level, famStars, suggest, plan };
+  return { FAMILIES, METERS, BANDS, SHAPES, COUNTS, LEVELS, DEFAULTS, fam, real, meterKind, cellOk, forKind, inKind, bandOk, familiesOf, state, level, famStars, suggest, plan };
 })();
 
 Game.screen('practice', {
@@ -11598,7 +11717,8 @@ Game.screen('practice', {
   mount(root) {
     const st = Game.state, p = Practice.state(st), opt = Object.assign({}, p.last), sel = new Set(opt.cells);
     root.classList.add('g2-screen', 'pr-screen');
-    Snd.loadSampleSet('snd/manifest.json').catch(() => {});   // the Ghost Band's recorded instruments: loaded only for practice (and dive fallback)
+    Snd.loadSampleSet('snd/manifest.json').catch(() => {});
+    { const bd = Practice.BANDS.find(x => x.id === opt.band && x.track); if (bd && Practice.bandOk(bd, opt.meter)) Media.need([bd.track], true); }   // the Ghost Band's recorded instruments: loaded only for practice (and dive fallback)
     Ocean.scene('shallows'); Ocean.keel(true, { who: 'skipper', y: 0.2 }); Ocean.depth(0); Ocean.lamp(2); Ocean.danger(0); Ocean.eye(0); Ocean.beats(null);
     if (Snd.ctx) { Music.play('menu'); Ambience.set(0.08, { menu: true }); }
     let stopHear = null;
@@ -11621,21 +11741,28 @@ Game.screen('practice', {
 
     // ---------------------------------------------------------------- choice helpers
     const chips = (items, get, set, cls) => {
-      const btns = items.map(it => U.el('button.g2-ch-btn', { type: 'button', text: it.name, attrs: { 'aria-pressed': String(it.id === get()) } }));
+      const btns = items.map(it => U.el('button.g2-ch-btn', { type: 'button', text: it.name, attrs: { 'aria-pressed': String(it.id === get()), 'data-id': String(it.id) } }));
       btns.forEach((b, i) => { b.onclick = () => { set(items[i].id); btns.forEach((x, j) => x.setAttribute('aria-pressed', String(items[j].id === get()))); refresh(); }; });
       return U.el('div.g2-ch-group' + (cls ? '.' + cls : ''), btns);
     };
     const opt1 = (label, ctl, note) => U.el('div.pr-opt', U.el('span.g2-ch-label', { text: label }), ctl, note ? U.el('small.pr-note', { text: note }) : null);
 
     // ---------------------------------------------------------------- meter + rhythms
-    const meterRow = opt1('Meter', chips(Practice.METERS, () => opt.meter, v => { const was = Practice.meterKind(opt.meter); opt.meter = v; if (Practice.meterKind(v) !== was) { sel.clear(); Practice.real(Practice.FAMILIES.find(f => f.kind === Practice.meterKind(v) && f.id !== 'quarters' && f.id !== 'compound2') || Practice.FAMILIES[0]).forEach(c => sel.add(c)); } buildFams(); }), 'compound meters (6/8, 9/8, 12/8) use the compound rhythms');
+    // a new kind of meter starts from plain choices: eighths (simple), compound beats (6/8...), or both (7/8)
+    const START = { s: ['eighths'], c: ['compound'], a: ['eighths', 'compound'] };
+    const meterRow = opt1('Meter', chips(Practice.METERS, () => opt.meter, v => {
+      const was = Practice.meterKind(opt.meter); opt.meter = v; const k = Practice.meterKind(v);
+      if (k !== was) { sel.clear(); START[k].forEach(id => Practice.forKind(Practice.fam(id), k).forEach(c => sel.add(c))); }
+      if (!Practice.bandOk(Practice.BANDS.find(b => b.id === opt.band) || {}, v)) opt.band = Practice.DEFAULTS.band;
+      buildFams();
+    }), 'compound meters (6/8, 9/8, 12/8) use the compound rhythms; 7/8 (2+2+3) mixes them: two quarter-note groups, then a dotted quarter');
     const grid = U.el('div.pr-fams'), fine = U.el('div.pr-fine');
     const stars = n => '★'.repeat(Math.round(n)) + '☆'.repeat(Math.max(0, 5 - Math.round(n)));
     function buildFams() {
       grid.replaceChildren(); fine.replaceChildren();
       const kind = Practice.meterKind(opt.meter);
-      Practice.FAMILIES.filter(f => f.kind === kind).forEach(f => {
-        const cells = Practice.real(f), lv = Practice.level(((p.fam[f.id] || {}).clean) || 0);
+      Practice.FAMILIES.filter(f => Practice.inKind(f, kind)).forEach(f => {
+        const cells = Practice.forKind(f, kind), lv = Practice.level(((p.fam[f.id] || {}).clean) || 0);
         const card = U.el('button.pr-fam', { type: 'button', style: { '--glow': f.glow }, data: { fam: f.id } },
           U.el('div.pr-fam-art', U.el('img', { attrs: { src: 'assets/art/' + f.art + '.jpg', alt: '', draggable: 'false' } })),
           U.el('b', { text: f.name }), U.el('div.pr-fam-cells', { html: cells.slice(0, 4).map(c => Engrave.cell(Gen.cell(c).text, { space: 6 })).join('') }),
@@ -11656,7 +11783,7 @@ Game.screen('practice', {
     }
     const suggestBtn = U.el('button.btn2.small', { type: 'button', text: '🦦 Suggest my weak spots' });
     suggestBtn.onclick = () => {
-      Snd.init(); sel.clear(); Practice.suggest(st, Practice.meterKind(opt.meter)).forEach(f => Practice.real(f).forEach(c => sel.add(c))); refresh();
+      Snd.init(); sel.clear(); const k = Practice.meterKind(opt.meter); Practice.suggest(st, k).forEach(f => Practice.forKind(f, k).forEach(c => sel.add(c))); refresh();
       const l = Radio.pick(st, { speaker: 'skipper', ctx: ['practice.suggest'] });
       if (l) { Music.duck(true); const d = Voice.say(l.text); Radio.heard(st, l); clearTimeout(stopHear); stopHear = setTimeout(() => Music.duck(false), ((d || 1) + 0.4) * 1000); }
     };
@@ -11670,7 +11797,7 @@ Game.screen('practice', {
     // ---------------------------------------------------------------- speed & length
     const tempoVal = U.el('b.pr-bpm', { text: '' });
     const tempo = U.el('input', { attrs: { type: 'range', min: 40, max: 140, step: 1, value: opt.bpm, 'aria-label': 'Tempo' } });
-    const showBpm = () => { tempoVal.textContent = opt.bpm + ' BPM' + (Practice.meterKind(opt.meter) === 'c' ? ' (dotted-quarter beat)' : ''); };
+    const showBpm = () => { const k = Practice.meterKind(opt.meter); tempoVal.textContent = opt.bpm + ' BPM' + (k === 'c' ? ' (dotted-quarter beat)' : k === 'a' ? ' (quarter note: the short groups)' : ''); };
     tempo.oninput = () => { opt.bpm = +tempo.value; showBpm(); refresh(); };
     const quick = [['Slow', 56], ['Medium', 72], ['Dive', 84], ['Fast', 104]].map(([n, v]) => U.el('button.btn2.ghost.small', { type: 'button', text: n + ' ' + v, on: { click: () => { opt.bpm = v; tempo.value = v; showBpm(); refresh(); } } }));
     const nudge = d => U.el('button.btn2.ghost.small', { type: 'button', text: (d > 0 ? '+' : '−') + Math.abs(d), on: { click: () => { opt.bpm = Math.max(40, Math.min(140, opt.bpm + d)); tempo.value = opt.bpm; showBpm(); refresh(); } } });
@@ -11682,7 +11809,9 @@ Game.screen('practice', {
     // ---------------------------------------------------------------- sound
     const CLICKS = [{ id: 'off', name: 'Off' }, { id: 'beats', name: 'Beats' }, { id: 'subdiv', name: 'Eighth notes' }];
     const COUNTINS = [{ id: 1, name: '1 bar' }, { id: 2, name: '2 bars' }];
-    const bandRow = opt1('Band', chips(Practice.BANDS, () => opt.band, v => { opt.band = v; }, 'chwrap'));
+    const bandNote = U.el('small.pr-note');
+    const bandRow = opt1('Band', chips(Practice.BANDS, () => opt.band, v => { opt.band = v; const bd = Practice.BANDS.find(x => x.id === v); if (bd && bd.track) Media.need([bd.track], true); }, 'chwrap'), null);
+    bandRow.appendChild(bandNote);
     const clickRow = opt1('Click track', chips(CLICKS, () => opt.click, v => { opt.click = v; }),
       'eighth-note clicks are softer than the beats; in 6/8, 9/8 and 12/8 they fill in 1 la li 2 la li under the accented big beats');
     const tapRow = opt1('Tap sound', chips(TapSound.OPTIONS, () => TapSound.get(), v => { TapSound.set(v); Snd.init(); TapSound.play(Snd.now() + 0.02); }, 'chwrap'),
@@ -11722,8 +11851,8 @@ Game.screen('practice', {
     const rhythmsText = mine => {
       if (!mine.length) return 'none yet';
       const kind = Practice.meterKind(opt.meter);
-      const full = Practice.FAMILIES.filter(f => f.kind === kind && Practice.real(f).length && Practice.real(f).every(c => sel.has(c)));
-      const covered = new Set(); full.forEach(f => Practice.real(f).forEach(c => covered.add(c)));
+      const full = Practice.FAMILIES.filter(f => Practice.inKind(f, kind) && Practice.forKind(f, kind).length && Practice.forKind(f, kind).every(c => sel.has(c)));
+      const covered = new Set(); full.forEach(f => Practice.forKind(f, kind).forEach(c => covered.add(c)));
       const extra = mine.filter(c => !covered.has(c)).length;
       if (!full.length) return mine.length + (mine.length === 1 ? ' rhythm' : ' rhythms');
       const base = full.length === 1 ? full[0].name : full.length + ' families';
@@ -11775,10 +11904,10 @@ Game.screen('practice', {
     surpriseBtn.onclick = () => {
       Snd.init();
       const pick = a => a[Math.floor(Math.random() * a.length)], kind = Practice.meterKind(opt.meter);
-      const fams = Practice.FAMILIES.filter(f => f.kind === kind && Practice.real(f).length).sort(() => Math.random() - 0.5).slice(0, 1 + Math.floor(Math.random() * 3));
-      const cells = []; fams.forEach(f => Practice.real(f).forEach(c => cells.push(c)));
+      const fams = Practice.FAMILIES.filter(f => Practice.inKind(f, kind) && Practice.forKind(f, kind).length).sort(() => Math.random() - 0.5).slice(0, 1 + Math.floor(Math.random() * 3));
+      const cells = []; fams.forEach(f => Practice.forKind(f, kind).forEach(c => cells.push(c)));
       p.last = Object.assign({}, opt, { cells, meter: pick(Practice.METERS.filter(m => m.kind === kind)).id, bpm: pick([60, 66, 72, 80, 88, 96]), bars: pick([8, 16]),
-        band: pick(Practice.BANDS.filter(x => x.id !== 'click')).id, shape: pick(Practice.SHAPES).id, rests: pick(RESTS).id });
+        band: pick(Practice.BANDS.filter(x => x.id !== 'click' && !x.meter)).id, shape: pick(Practice.SHAPES).id, rests: pick(RESTS).id });
       Game.save(); remount();
       Game.toast('New set: ' + fams.map(f => f.name).join(', ') + ' · ' + p.last.meter + ' · ' + p.last.bpm + ' BPM. Change anything you like.', { icon: '🎲', ms: 4500 });
     };
@@ -11799,12 +11928,18 @@ Game.screen('practice', {
     function refresh() {
       const kind = Practice.meterKind(opt.meter);
       grid.querySelectorAll('.pr-fam').forEach(card => {
-        const cells = Practice.real(Practice.fam(card.dataset.fam)), n = cells.filter(c => sel.has(c)).length;
+        const cells = Practice.forKind(Practice.fam(card.dataset.fam), kind), n = cells.filter(c => sel.has(c)).length;
         card.classList.toggle('on', n === cells.length && n > 0); card.classList.toggle('part', n > 0 && n < cells.length);
         card.setAttribute('aria-pressed', String(n > 0));
       });
       fine.querySelectorAll('.pr-cell').forEach(ch => { const on = sel.has(ch.dataset.cell); ch.classList.toggle('on', on); ch.setAttribute('aria-pressed', String(on)); });
-      const mine = Array.from(sel).filter(c => kind === 'c' ? /^c_/.test(c) : !/^c_/.test(c));
+      const mine = Array.from(sel).filter(c => Practice.cellOk(c, kind));
+      // bands that belong to one meter (the Black Sea Brass recordings: 7/8) show only there; a recording sets the tempo
+      bandRow.querySelectorAll('.g2-ch-btn').forEach(b => { const band = Practice.BANDS.find(x => x.id === b.dataset.id); b.hidden = !Practice.bandOk(band || {}, opt.meter); });
+      const rec = Practice.BANDS.find(x => x.id === opt.band && x.track), tr = rec && Bed.TRACKS[rec.track];
+      if (tr) { opt.bpm = Math.round(60 / tr.beat); tempo.value = opt.bpm; showBpm(); }
+      tempo.disabled = !!tr; tempoRow.classList.toggle('pr-locked', !!tr);
+      bandNote.textContent = tr ? 'the real recording plays, so it sets the tempo: ' + opt.bpm + ' BPM' + (rec.id === 'brass_slow' ? ' (slow, with lots of echo)' : ' (fast and dry)') : kind === 'a' ? 'in 7/8 you can also play along with the Black Sea Brass recordings (slow or fast)' : '';
       start.disabled = !mine.length;
       startSub.textContent = mine.length ? '' : 'pick at least one rhythm';
       summary(mine);
@@ -12542,7 +12677,9 @@ Game.screen('shallows', {
 
     // ---------------------------------------------------------------- state
     let run = null, cur = null, raf = 0, combo = 0, tier = 0, stamped = 0, ended = false, hold = null, lastSpawn = 0, misses = 0, talked = 0;
-    let partOpen = false, partNext = 0, partTimer = 0, maxCombo = 0, goldenBars = 0;
+    let partOpen = false, partNext = 0, partTimer = 0, maxCombo = 0, goldenBars = 0, bedP = null;
+    // 7/8's Black Sea Brass bands play the real recording (src/00_media.js Bed), which sets the tempo; the slow one gets echo
+    const recBand = Practice.BANDS.find(x => x.id === o.band && x.track && Practice.bandOk(x, o.meter)) || null;
     const strays = [], stamps = [], timers = [], partPads = new Map();
     const later = (ms, fn) => timers.push(setTimeout(fn, ms));
     const bars = Array.from({ length: plan.bars }, () => ({ n: 0, perfect: 0, great: 0, good: 0, strays: 0, short: 0 }));
@@ -12573,6 +12710,7 @@ Game.screen('shallows', {
       sunName.textContent = SUN[tier];
       Ocean.lamp(Math.max(1, tier)); Ocean.full(tier === 4, { residents });
       if (run && run.band) run.band.setIntensity(tier);
+      if (bedP) bedP.setIntensity(Math.max(2, tier));
       if (up && tier === 4) { caption('GOLDEN HOUR', residents.length ? 'Your tide pool swims out to join you' : 'The whole cove lights up', 2600); if (!Sfx.play('fulllamp')) Groove.sting('lampfull', 0); Ocean.flash('#FFE29A'); }
     }
     segs[0].classList.add('on');
@@ -12621,12 +12759,15 @@ Game.screen('shallows', {
     // ---------------------------------------------------------------- the run
     function begin() {
       if (ended) return;
+      const track = recBand ? Bed.trackById(recBand.track) : null;
+      if (recBand && !track) { Media.need([recBand.track], true); caption('Tuning up the brass band', 'one moment…', 5000); Media.when(recBand.track, () => later(60, begin)); return; }
       Input.attach(root); U.wake(true); Snd.init();
       const holdMin = compound ? 480 / beatTicks : 1;   // a quarter note's length and longer, in any meter
       const click = o.band === 'click' ? (o.click === 'subdiv' ? 'subdiv' : 'beats') : (o.click === 'off' ? 'countin' : o.click);
+      const bpm = track ? track.bpm : o.bpm;
       run = Run.start({
-        bpm: o.bpm, countIn: o.countIn || 1, lead: 1.1,
-        expect: { rhythm: plan.text, at: 0, lanes: 'one', windows: Phone.is() ? Phone.windows(o.bpm, meter) : 'reading', holds: o.holds ? 'long' : false, holdMin,
+        bpm, countIn: o.countIn || 1, lead: 1.1,
+        expect: { rhythm: plan.text, at: 0, lanes: 'one', windows: Phone.is() ? Phone.windows(bpm, meter) : 'reading', holds: o.holds ? 'long' : false, holdMin,
           holdTolerance: Phone.is() ? 0.5 : 0.4 },
         autoDelay: true,
         delayGuard: true,   // a few late taps can't fool the delay learning any more (src/game/10_run.js, 2026-12-01)
@@ -12634,8 +12775,8 @@ Game.screen('shallows', {
         // the clicks under the band are 4.4 dB softer, under no band 2 dB (2026-12-01: click + kick + tap sound landing on the
         // same beat peaked 1.5 on the master, about 5 dB into the soft limiter, on every beat); the count-in stays full
         // compound meters click the count-in's eighths too (soft), under accented big beats: 1 and 4 in 6/8, like the voice
-        metronome: { mode: click, subGain: 0.32, countInLevel: click === 'subdiv' || RT.isCompoundBeat(meter.beats[0].len, meter) ? 'subdiv' : 'beats', gain: o.band === 'click' ? 0.8 : 0.6 },
-        groove: o.band === 'click' ? null : { style: o.band, intensity: 1, adaptive: false, real: st.recovered.slice(), materialize: false, seed: plan.seed },
+        metronome: { mode: click, subGain: 0.32, countInLevel: click === 'subdiv' || RT.isCompoundBeat(meter.beats[0].len, meter) || meter.irregular ? 'subdiv' : 'beats', gain: o.band === 'click' ? 0.8 : 0.6 },
+        groove: o.band === 'click' || recBand ? null : { style: o.band, intensity: 1, adaptive: false, real: st.recovered.slice(), materialize: false, seed: plan.seed },
         hitSound: null,
         target: root,
         hooks: {
@@ -12655,6 +12796,7 @@ Game.screen('shallows', {
           onMiss(note) {
             if (cur && note && note.page === cur.i && note.local != null) { const el = cur.layout.noteEl(note.local, 0); if (el) el.classList.add('is-miss'); }
             if (run && run.band) run.band.muffle && run.band.muffle(0.4);
+            if (bedP) bedP.muffle(0.4);
             partOpen = false; misses++;
             setSun(Survey.lampAfter(combo));
           },
@@ -12679,6 +12821,7 @@ Game.screen('shallows', {
           },
         },
       });
+      if (track) { bedP = Bed.start({ transport: run.transport, track, bars: plan.bars, countIn: o.countIn || 1, wet: recBand.id === 'brass_slow' ? 0.7 : 0, program: [{ bar0: 0 }] }); bedP.setIntensity(2); }
       // the Counting Engine counts in out loud (every beat of the count-in, up to four per bar), beat 1 of every bar accented
       // (teacher, 2026-12-01: "ONE two three four ONE two three four"), the 1 brighter on screen
       // (6/8: all six eighths, "ONE two three FOUR five six": Voice.countInCalls)
@@ -12735,6 +12878,7 @@ Game.screen('shallows', {
       raf = requestAnimationFrame(loop);
       run.done.then(res => {
         ended = true;
+        if (bedP) bedP.stop(res && !res.aborted ? 2.5 : 0.5);
         if (Game.current && Game.current.id !== 'shallows') return;
         if (!res || res.aborted) { Game.go('practice', {}, { replace: true }); return; }
         while (stamped < plan.bars) finalizeBar(stamped++);
@@ -12808,8 +12952,8 @@ Game.screen('shallows', {
       // customization in the loop (2026-12-01: "promote customization"): the same rhythms 5 BPM faster or slower in one tap, and
       // "Customize" (was a ghost "Change settings") goes back to every setting
       const at = bpm => { bpm = Math.max(40, Math.min(140, bpm)); const s2 = Object.assign({}, o, { bpm }); p.last = Object.assign({}, p.last || {}, { bpm }); Game.save(); Game.go('shallows', { settings: s2, plan }, { replace: true }); };
-      const faster = U.el('button.btn2', { type: 'button', text: 'Same, 5 faster (' + Math.min(140, o.bpm + 5) + ')', disabled: o.bpm >= 140, on: { click: () => at(o.bpm + 5) } });
-      const slower = U.el('button.btn2', { type: 'button', text: 'Same, 5 slower (' + Math.max(40, o.bpm - 5) + ')', disabled: o.bpm <= 40, on: { click: () => at(o.bpm - 5) } });
+      const faster = recBand ? null : U.el('button.btn2', { type: 'button', text: 'Same, 5 faster (' + Math.min(140, o.bpm + 5) + ')', disabled: o.bpm >= 140, on: { click: () => at(o.bpm + 5) } });
+      const slower = recBand ? null : U.el('button.btn2', { type: 'button', text: 'Same, 5 slower (' + Math.max(40, o.bpm - 5) + ')', disabled: o.bpm <= 40, on: { click: () => at(o.bpm - 5) } });
       const change = U.el('button.btn2.sh-custom', { type: 'button', text: '🎛 Customize your set', on: { click: () => Game.go('practice', {}, { replace: true }) } });
       const guide = U.el('button.btn2.ghost', { type: 'button', text: 'Field Guide', on: { click: () => Game.go('line', {}, { replace: true }) } });
       sheet.appendChild(U.el('div.row.sh-actions', again, faster, slower, fresh, change, guide));
@@ -12849,9 +12993,410 @@ Game.screen('shallows', {
       cancelAnimationFrame(raf); clearInterval(partTimer); timers.forEach(clearTimeout);
       document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize);
       if (run && Run.current === run) run.stop();
+      if (bedP) bedP.stop(0.5);
       try { Input.detach(); } catch (e) {}
       U.wake(false);
       Ocean.beats(null); Ocean.lamp(0); Ocean.full(false);
+    };
+  },
+});
+/*
+ * The Wedding Wreck: the 7/8 bonus round. Teacher, 2026-12-01: "Consider one more song and meter: 7/8. Bulgarian. Serbian.
+ * Horn-heavy." / "7/8 should be a bonus round somehow in the main game. But fully available for practice." / "Consider a tempo
+ * increase from very slow to very fast in 7/8. This will teach it." / "the slower it's played the more reverb/delay and the
+ * faster the tempo the drier" / "Both downtempo and uptempo".
+ * A wedding ship sank in the Black Sea (whose deep water keeps wrecks almost perfectly); its ghost brass band still plays in 7/8.
+ *  - Earned: a dive read at 85% or better offers it on the Survey Report (src/50_report.js); after that the Field Guide has it
+ *    too, with the relics found so far (src/30_guide.js). It never changes depth, creatures or mastery: it is a bonus.
+ *  - Three stages, slow to fast and wet to dry, on the two Black Sea Brass recordings (Bed.TRACKS brass_slow / brass, the same
+ *    7/8 tune at quarter = 70 and 140; src/00_media.js):
+ *      I   The band wakes:   slow, lots of reverb and echo; quarters, dotted quarters and eighths (8 bars)
+ *      II  The procession:   the band doubles the tempo; only the big groups (quarters and dotted quarters), a little echo (8)
+ *      III The wedding:      eighth notes, dry (8). II and III are one run, so the music never stops between them.
+ *    Count-ins count the eighths with the groups accented: "ONE two THREE four FIVE six seven" (Voice.countInCalls); at the fast
+ *    tempo the voice keeps to the group starts and the click plays every eighth.
+ *  - Rewards: the wreck's seven relics (one per eighth of the bar), one for each bonus round read at 80% or better.
+ * Same reading rules as a dive (reading windows, holds a quarter long and longer, the delay learning, phones more forgiving).
+ */
+// The Wedding Wreck's lines (ElevenLabs flow O5Jz2K3DgEq8ZFXOINys, take a of each; Dr. Pell node fe9p2Z798hA9VC72xdQi, Keel node
+// mihUl69GHEQHxGUT7SSO). lg levels each line to its voice's target (Pell -21.0 dB, Keel -18.1 dB, like v2/src/06_radio_lines.js).
+Voice.addSets({
+  pell8: { radio: true, gain: 1, lines: [
+    'Topside! Sonar found a shipwreck, and it is playing music! A wedding band... in seven-eight!',
+    'They\u2019re doubling the tempo! Hold on to your snorkel!',
+    'Eighth notes! The whole wedding is dancing!'],
+    seg: [[0.06, 6.47], [6.79, 9.83], [10.05, 12.84]], lg: [0.525, 0.442, 0.473] },
+  keel5: { gain: 1, lines: [
+    'Seven eighths to a bar. Two, two, three. Count with me.',
+    'The band thanks you. Something floated up from the wreck.',
+    'Close. The band will play again whenever you are ready.',
+    'Every relic recovered. The wedding can finally end.'],
+    seg: [[0.06, 4.89], [5.41, 9.21], [9.6, 12.71], [13.1, 16.97]], lg: [1.259, 0.881, 0.923, 1.096] },
+});
+
+const Bonus = (() => {
+  'use strict';
+  const RELICS = [
+    { id: 'trumpet', art: 'r_trumpet', name: 'The Bandleader’s Trumpet', glow: '#FFD27A', note: 'Still in tune after all this time. It wants the melody back.' },
+    { id: 'tuba', art: 'r_tuba', name: 'The Tuba', glow: '#E8C46A', note: 'Oom on one, oom on three, oom on five: it plays every group start.' },
+    { id: 'tapan', art: 'r_tapan', name: 'The Tapan', glow: '#7FF0D8', note: 'A two-headed drum: DUM on beat one, tek on the rest.' },
+    { id: 'clarinet', art: 'r_clarinet', name: 'The Clarinet', glow: '#BFE8F0', note: 'It plays the quick ornaments between the horn lines.' },
+    { id: 'ring', art: 'r_ring', name: 'The Wedding Ring', glow: '#FF8FA3', note: 'Someone was getting married. The band never stopped playing.' },
+    { id: 'amphora', art: 'r_amphora', name: 'The Amphora', glow: '#F2A07B', note: 'Far older than the ship. The Black Sea keeps everything.' },
+    { id: 'bell', art: 'r_bell', name: 'The Ship’s Bell', glow: '#C9A45C', note: 'It rang once for every bar of seven. That is a lot of ringing.' },
+  ];
+  const OFFER_AT = 0.85, RELIC_AT = 0.8;
+  const state = st => { const b = st.bonus || (st.bonus = {}); b.relics = b.relics || []; b.rounds = b.rounds || 0; return b; };
+  const found = st => !!(st && st.bonus && st.bonus.found);
+  const ready = () => !!(Bed.TRACKS.brass && Bed.TRACKS.brass_slow);
+  // rhythms for each stage (7/8 = two quarter-note groups and a dotted-quarter group; src/36_practice.js fits them the same way)
+  const POOL = {
+    I: { q: 1, ee: 1, rq: 0.25, c_qd: 1, c_eee: 1, c_qe: 0.8, c_eq: 0.6 },
+    II: { q: 1, rq: 0.3, h: 0.35, c_qd: 1, c_rqd: 0.25 },
+    III: { ee: 1.3, q: 0.5, c_eee: 1.2, c_qe: 1, c_eq: 1, c_qd: 0.35 },
+  };
+  function bars(pool, n, seed) {
+    const ex = Gen.exercise({ meter: '7/8', bars: n, pool, seed, flavor: 'plain', rest: 0.12 });
+    return ex.text.split('|').slice(1, -1).map(x => x.trim()).filter(Boolean);
+  }
+  function plan() {
+    const seed = 'wreck:' + Date.now().toString(36);
+    const part = (track, countIn, wet, secs) => {
+      let bar0 = 0; const sections = secs.map(s => { const o = Object.assign({ bar0 }, s, { bars: s.text.length }); bar0 += s.text.length; return o; });
+      const all = sections.reduce((a, s) => a.concat(s.text), []);
+      return { track, countIn, wet, sections, bars: all.length, text: '7/8 | ' + all.join(' | ') + ' |', pageText: s => '7/8 | ' + s.text.join(' | ') + ' |' };
+    };
+    return [
+      part('brass_slow', 2, 0.8, [{ stage: 0, name: 'I · The band wakes', sub: 'slow and echoing · quarter = 70', wet: 0.8, text: bars(POOL.I, 8, seed + ':I') }]),
+      part('brass', 1, 0.25, [{ stage: 1, name: 'II · The procession', sub: 'twice as fast · the big groups', wet: 0.25, text: bars(POOL.II, 8, seed + ':II') },
+        { stage: 2, name: 'III · The wedding', sub: 'eighth notes · dry', wet: 0, text: bars(POOL.III, 8, seed + ':III') }]),
+    ];
+  }
+  return { RELICS, OFFER_AT, RELIC_AT, state, found, ready, plan };
+})();
+
+Game.screen('bonus', {
+  back: 'line',
+  mount(root) {
+    const st = Game.state, b = Bonus.state(st);
+    if (!Bonus.ready()) { setTimeout(() => Game.go('line', {}, { replace: true }), 0); return; }
+    b.found = true; Game.save();
+    const parts = Bonus.plan();
+    const meter = RT.meter('7/8'), barTicks = meter.barTicks, beatTicks = meter.beats[0].len;
+    root.classList.add('d2-screen', 'bn-screen');
+    Music.stop(0.8); Ambience.set(0.06);
+    Ocean.scene('wreck'); Ocean.keel(true, { y: 0.3 }); Ocean.focusY(0.38); Ocean.depth(0.75); Ocean.lamp(1); Ocean.danger(0); Ocean.eye(0); Ocean.beyond(0);
+    Media.need(['brass_slow', 'brass'], true);
+
+    // ---------------------------------------------------------------- layout (the dive's parts, so NoteFit sizes the notation the same way)
+    const STAGES = ['I', 'II', 'III'];
+    const segs = STAGES.map((n, i) => U.el('i', { style: { '--i': i }, attrs: { title: n } }));
+    const stageName = U.el('b', { text: 'THE WRECK' });
+    const stageEl = U.el('div.d2-lamp.bn-stages', { attrs: { 'aria-label': 'Stage' } }, U.el('div.d2-segs', segs), stageName);
+    const sectName = U.el('b', { text: 'The Wedding Wreck' });
+    const quit = U.el('button.d2-quit', { type: 'button', text: '✕', attrs: { 'aria-label': 'Leave the bonus round' } });
+    const cap = U.el('div.d2-cap'), stage = U.el('div.d2-stage', cap);
+    const radio = U.el('div.d2-radio', { attrs: { 'aria-live': 'polite' } });
+    const page = U.el('div.d2-page'), playhead = U.el('div.d2-playhead'), stampEl = U.el('span.d2-stamp', { hidden: true }), barNo = U.el('span.d2-barno');
+    const metaTitle = U.el('span', { text: 'Black Sea Brass · 7/8 (2+2+3)' });
+    const hint = U.el('div.d2-hint', { text: 'Seven eighths to a bar: 2 + 2 + 3 · tap anywhere, or Space / F / J · hold quarter notes and longer · Esc leaves' });
+    const tape = U.el('div.d2-tape', U.el('div.d2-tape-meta', metaTitle, barNo), page);
+    const hud = U.el('header.d2-hud', U.el('div.d2-sect', U.el('small', { text: 'Bonus round' }), sectName), stageEl,
+      U.el('div.d2-depth', U.el('small', { text: 'Relics' }), U.el('b', { text: b.relics.length + '/7' })),
+      U.el('div.d2-hud-end', TapSound.control(() => 43), quit));
+    root.append(hud, stage, radio, tape, hint);
+
+    // ---------------------------------------------------------------- state
+    let run = null, bed = null, part = null, pi = -1, cur = null, raf = 0, combo = 0, tier = 0, ended = false, hold = null, lastSpawn = 0;
+    let partOpen = false, partNext = 0, partTimer = 0, stamped = 0, relicSwim = 0;
+    const timers = [], later = (ms, fn) => timers.push(setTimeout(fn, ms));
+    const results = [];   // per part: { res, strays }
+    let bars = [], stamps = [], strays = [];
+    const partPads = new Map();
+    function speak(who, text, color) {
+      radio.replaceChildren(U.el('span.d2-radio-who', { text: who, style: { color: color || '#FFD27A' } }), U.el('span', { text }));
+      radio.classList.remove('on'); void radio.offsetWidth; radio.classList.add('on');
+      const d = Voice.say(text);
+      if (d) { radio.classList.add('talking'); later(d * 1000, () => radio.classList.remove('talking')); }
+      return d || 0;
+    }
+    function caption(text, sub, ms) {
+      cap.replaceChildren(U.el('b', { text }), ...(sub ? [U.el('span', { text: sub })] : []));
+      cap.classList.remove('on', 'num'); void cap.offsetWidth; cap.classList.add('on');
+      clearTimeout(caption.h); caption.h = setTimeout(() => cap.classList.remove('on'), ms || 2200);
+    }
+    function setCombo(n) {
+      combo = n;
+      const t = Survey.lampTier(n);
+      if (t === tier) return;
+      tier = t; Ocean.lamp(Math.max(1, tier));
+      if (bed) bed.setIntensity(Math.max(2, tier));
+    }
+    function setStage(k) {
+      segs.forEach((d, i) => { d.classList.toggle('on', i <= k); d.classList.toggle('now', i === k); });
+      stageName.textContent = 'STAGE ' + STAGES[k];
+    }
+    // where the music is, in groups (two quarter-note groups and a dotted quarter): Keel and the jellies pulse on each group
+    const groupPos = tick => {
+      if (tick < 0) return tick / beatTicks;
+      const bar = Math.floor(tick / barTicks), off = tick - bar * barTicks;
+      let g = 0; while (g + 1 < meter.beats.length && off >= meter.beats[g + 1].start) g++;
+      return bar * meter.beats.length + g + (off - meter.beats[g].start) / meter.beats[g].len;
+    };
+
+    function showPage(i, redraw) {
+      const s = part.sections[i], r = RT.parse(part.pageText(s));
+      const w = Math.max(280, page.clientWidth || tape.clientWidth - 32), busy = NoteFit.busy(r);
+      const fit = NoteFit.fit({ root, hud, stage, radio, tape, page, hint, counts: null }, r, w, s.bars, busy);
+      const res = Engrave.render(r, { width: w, space: fit.space, counts: null, barsPerLine: fit.k });
+      const scroller = U.el('div.d2-scroll', res.svg, playhead);
+      page.replaceChildren(scroller, stampEl);
+      const sy = res.layout.systems, scrolls = sy.length > fit.vis;
+      page.classList.toggle('scrolls', scrolls);
+      page.style.height = scrolls ? Math.ceil(sy[fit.vis - 1].y + (res.layout.height - sy[sy.length - 1].y)) + 'px' : '';
+      cur = { i, s, layout: res.layout, tick0: s.bar0 * barTicks, scroller, scrolls, vis: fit.vis, line: 0 };
+      if (run) {
+        const local = RT.onsets(r).filter(x => x.voice === 0).sort((a, c) => a.t - c.t);
+        run.notes.filter(n => n.bar >= s.bar0 && n.bar < s.bar0 + s.bars).forEach((n, k) => { n.page = i; n.local = local[k] ? local[k].ev : null; });
+      }
+      requestAnimationFrame(() => { const q = stage.getBoundingClientRect(), y = Math.max(0.1, Math.min(0.5, (q.top + q.height * 0.35) / (innerHeight || 1))); Ocean.keel(true, { y }); Ocean.focusY(y + 0.08); });
+      if (redraw) return;
+      sectName.textContent = s.name.replace(/^[IV]+ · /, '');
+      setStage(s.stage);
+      tape.classList.remove('turn'); void tape.offsetWidth; tape.classList.add('turn');
+      if (i > 0) { Groove.sting('page', 0); caption(s.name, s.sub, 2400); }
+      if (bed && s.wet != null) bed.setWet(s.wet, s.stage === 2 ? 3 : 1);   // drier as it gets faster
+    }
+    function startHold(note) {
+      const L = cur.layout, p0 = L.tickToPos(note.tick - cur.tick0, 0), p1 = L.tickToPos(note.tick + note.durTicks - 1 - cur.tick0, 0);
+      const sys = L.systems[p0.system] || L.systems[0];
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('class', 'rg-sustain'); rect.setAttribute('x', p0.x); rect.setAttribute('y', sys.y - 0.4 * L.space);
+      rect.setAttribute('height', 0.8 * L.space); rect.setAttribute('width', 0); rect.setAttribute('rx', 0.4 * L.space);
+      const svg = page.querySelector('svg'); svg.insertBefore(rect, svg.firstChild);
+      hold = { note, rect, x0: p0.x, x1: Math.max(p0.x, p1.x), endTick: note.tick + note.durTicks, page: cur.i };
+    }
+    function finalizeBar(k) {
+      const stamp = Survey.barStamp(bars[k]);
+      stamps[k] = stamp; stampEl.hidden = false; stampEl.textContent = stamp;
+      stampEl.className = 'd2-stamp in ' + (stamp === 'LOGGED' || stamp === 'HELD' ? 'ink' : stamp === 'SMUDGED' ? 'sepia' : 'red');
+    }
+
+    // ---------------------------------------------------------------- one run (stage I, then stages II + III)
+    function playPart(k) {
+      if (ended) return;
+      pi = k; part = parts[k]; cur = null; hold = null; stamped = 0; partNext = 0; partOpen = false;
+      bars = Array.from({ length: part.bars }, () => ({ n: 0, perfect: 0, great: 0, good: 0, strays: 0, short: 0 }));
+      stamps = []; strays = [];
+      const track = Bed.trackById(part.track);
+      if (!track) { caption('Lowering the hydrophone', 'the band is still far away…', 4000); Media.when(part.track, () => later(60, () => playPart(k))); return; }
+      Input.attach(root); U.wake(true); Snd.init();
+      const bpm = track.bpm;
+      metaTitle.textContent = 'Black Sea Brass' + (k ? '' : ' (slow)') + ' · 7/8 (2+2+3) · ' + Math.round(bpm) + ' BPM';
+      run = Run.start({
+        bpm, countIn: part.countIn, lead: 1.1,
+        expect: { rhythm: part.text, at: 0, lanes: 'one', windows: Phone.is() ? Phone.windows(bpm, meter) : 'reading', holds: 'long', holdMin: 1,
+          holdTolerance: Phone.is() ? 0.5 : 0.4 },
+        autoDelay: true, delayGuard: true,
+        // count-in clicks every eighth, the group starts louder ("ONE two THREE four FIVE six seven"); no clicks under the band
+        metronome: { mode: 'countin', subGain: 0.32, countInLevel: 'subdiv' },
+        groove: null, hitSound: null, target: root,
+        hooks: {
+          onJudge(j, note) {
+            if (!note) return;
+            const q = bars[note.bar]; if (q) q[j.kind] = (q[j.kind] || 0) + 1;
+            if (cur && note.page === cur.i && note.local != null) {
+              const el = cur.layout.noteEl(note.local, 0);
+              if (el) { el.classList.add('is-read'); const p = FX.at(el); FX.burst(p.x, p.y, { n: 10, colors: ['#FFD27A', '#7FF0D8', '#FFFFFF'], shape: 'spark', speed: 120, life: 0.55, size: 3 }); Ocean.ping(p.x / innerWidth, p.y / innerHeight, '#FFD27A', 0.16); }
+            }
+            if (note.dur > 0 && cur && note.page === cur.i) startHold(note);
+            partOpen = true;
+            // now and then a relic drifts past (the ones already found first, then the rest as silhouettes of what is down there)
+            const now = performance.now();
+            if (now - lastSpawn > 2200) { lastSpawn = now; const r = Bonus.RELICS[(relicSwim++) % 7]; Ocean.spawn(r.id, { sprite: r.art, glow: r.glow, size: 0.8 }); }
+            setCombo(combo + 1);
+          },
+          onMiss(note) {
+            if (cur && note && note.page === cur.i && note.local != null) { const el = cur.layout.noteEl(note.local, 0); if (el) el.classList.add('is-miss'); }
+            if (bed) bed.muffle(0.4);
+            partOpen = false; setCombo(Survey.lampAfter(combo));
+          },
+          onRelease(r) {
+            if (!hold || r.note !== hold.note) return;
+            if (r.kind === 'short') {
+              hold.rect.classList.add('is-short');
+              const el = cur && hold.note.local != null ? cur.layout.noteEl(hold.note.local, 0) : null;
+              if (el) { el.classList.remove('is-read'); el.classList.add('is-short'); }
+              const q = bars[hold.note.bar]; if (q) q.short++;
+              const pad = partPads.get(hold.note); if (pad) { try { pad.stop(); } catch (e) {} }
+              setCombo(Survey.lampAfter(combo));
+            } else hold.rect.setAttribute('width', Math.max(0, hold.x1 - hold.x0));
+            hold = null;
+          },
+          onStray(evt) {
+            const tick = run.transport.timeToTick(evt.time - run.autoDelay());
+            strays.push(tick); partOpen = false;
+            const q = bars[Math.floor(tick / barTicks)]; if (q) q.strays++;
+            if (cur) cur.layout.mark(tick - cur.tick0, 'ink-stray');
+            setCombo(Survey.lampAfter(combo));
+          },
+        },
+      });
+      bed = Bed.start({ transport: run.transport, track, bars: part.bars, countIn: part.countIn, wet: part.wet, program: [{ bar0: 0 }] });
+      bed.setIntensity(2);
+      const T = run.transport, calls = Voice.countInCalls(meter, part.countIn);
+      calls.forEach((c, j) => {
+        const at = T.tickToTime(c.tick), gap = T.tickToTime(j + 1 < calls.length ? calls[j + 1].tick : 0) - at;
+        Voice.sayCount(c, at - Voice.LEAD, gap);
+        later(Math.max(0, (at - Snd.now()) * 1000 - 20), () => { cap.replaceChildren(U.el('b.d2-num' + (c.accent ? '.down' : ''), { text: String(c.n) })); cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on', 'num'); });
+      });
+      later(Math.max(0, (T.tickToTime(0) - Snd.now()) * 1000), () => { cap.classList.remove('on', 'num'); });
+      run.notes.forEach(n => { if (bars[n.bar]) bars[n.bar].n++; });
+      showPage(0);
+      if (k === 0) caption(part.sections[0].name, part.sections[0].sub, 2600);
+      Ocean.beats(() => (run ? groupPos(run.tickNow()) : null));
+      const schedulePart = () => {
+        if (!run || ended) return;
+        const now = Snd.now();
+        while (partNext < run.notes.length && run.notes[partNext].time - now < 0.16) {
+          const n = run.notes[partNext++];
+          if (!partOpen || n.time < now - 0.005) continue;
+          TapSound.play(n.time, 43);
+          if (n.dur > 0) partPads.set(n, Snd.play('pad', n.time, { chord: [55, 62, 67], dur: n.dur, gain: 0.2, bus: 'sfx' }));
+        }
+      };
+      clearInterval(partTimer); partTimer = setInterval(schedulePart, 40);
+      const loop = () => {
+        if (!run || ended) return;
+        const tick = run.tickNow(), bar = Math.max(0, Math.floor(tick / barTicks));
+        schedulePart();
+        let si = 0; part.sections.forEach((s, q) => { if (Math.min(part.bars - 1, bar) >= s.bar0) si = q; });
+        if (!cur || si !== cur.i) showPage(si);
+        if (tick >= cur.tick0 - barTicks && tick < (cur.s.bar0 + cur.s.bars) * barTicks) {
+          const q = cur.layout.tickToPos(Math.max(0, tick - cur.tick0), 0), sys = cur.layout.systems[q.system] || cur.layout.systems[0];
+          playhead.style.opacity = tick >= cur.tick0 ? 1 : 0.3;
+          playhead.style.transform = 'translate(' + (q.x - 2) + 'px,' + (sys.y - 3.4 * cur.layout.space) + 'px)';
+          playhead.style.height = (6.8 * cur.layout.space) + 'px';
+          if (cur.scrolls) {
+            const kk = Math.min(q.system, cur.layout.systems.length - cur.vis);
+            if (kk !== cur.line) { cur.line = kk; cur.scroller.style.transform = 'translateY(' + -(cur.layout.systems[kk].y - cur.layout.systems[0].y) + 'px)'; }
+          }
+        }
+        if (hold) {
+          if (hold.page !== cur.i) hold = null;
+          else {
+            const x = cur.layout.tickToPos(Math.min(tick, hold.endTick - 1) - cur.tick0, 0).x;
+            hold.rect.setAttribute('width', Math.max(0, Math.min(hold.x1, x) - hold.x0));
+            if (tick >= hold.endTick) { hold.rect.classList.add('is-held'); hold = null; }
+          }
+        }
+        barNo.textContent = tick < 0 ? 'count-in' : 'bar ' + Math.min(part.bars, bar + 1) + ' of ' + part.bars;
+        const grace = (0.26 + Math.max(0, run.autoDelay())) / run.transport.secPerTick;
+        while (stamped < part.bars && tick > (stamped + 1) * barTicks + grace) finalizeBar(stamped++);
+        raf = requestAnimationFrame(loop);
+      };
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+      const myBed = bed;
+      run.done.then(res => {
+        if (ended || (Game.current && Game.current.id !== 'bonus')) { myBed.stop(0.4); return; }
+        if (!res || res.aborted) { myBed.stop(0.5); ended = true; Game.go('line', {}, { replace: true }); return; }
+        while (stamped < part.bars) finalizeBar(stamped++);
+        results.push({ res, strays: strays.slice(), part });
+        if (k === 0) {
+          myBed.stop(3.5);   // the slow band rings out under the announcement
+          const d = speak('TOPSIDE', 'They’re doubling the tempo! Hold on to your snorkel!', '#7FF0D8');
+          caption('Faster!', 'The band doubles the tempo', 2200);
+          later(Math.max(1200, d * 1000 + 200), () => playPart(1));
+        } else {
+          myBed.stop(3);
+          Voice.count(7);
+          later(900, finish);
+        }
+      });
+    }
+
+    // ---------------------------------------------------------------- the log
+    function finish() {
+      if (ended) return;
+      ended = true;
+      const hit = q => q.kind !== 'miss' && !q.pending && !(q.hold && q.hold.kind === 'short');
+      const per = [0, 1, 2].map(() => ({ n: 0, hit: 0 }));
+      let extra = 0;
+      results.forEach(({ res, strays: sx, part: pt }) => {
+        extra += sx.filter(t => t >= 0).length;
+        (res.perNote || []).forEach(q => {
+          const n = res.notes && res.notes[q.i]; if (!n) return;
+          const s = pt.sections.filter(x => n.bar >= x.bar0).pop(); if (!s) return;
+          per[s.stage].n++; if (hit(q)) per[s.stage].hit++;
+        });
+      });
+      const notes = per.reduce((a, s) => a + s.n, 0), read = per.reduce((a, s) => a + s.hit, 0);
+      const accRead = notes ? read / notes : 0, mashing = extra > Math.max(4, notes * 0.6);
+      b.rounds++; b.best = Math.max(b.best || 0, accRead);
+      let relic = null;
+      if (accRead >= Bonus.RELIC_AT && !mashing) { relic = Bonus.RELICS.find(r => b.relics.indexOf(r.id) < 0) || null; if (relic) b.relics.push(relic.id); }
+      Game.save();
+
+      [hud, stage, radio, tape, hint].forEach(e => e.remove());
+      root.classList.remove('d2-screen'); root.classList.add('bn-done');
+      const sheet = U.el('div.r2-sheet.bn-sheet');
+      sheet.appendChild(U.el('div.r2-head', U.el('div.r2-title', U.el('small', { text: 'Bonus round · The Wedding Wreck · 7/8 (2+2+3)' }), U.el('h2', { text: 'Black Sea Brass' }))));
+      const allFound = b.relics.length >= Bonus.RELICS.length;
+      const verdict = relic && allFound ? 'Every relic recovered. The wedding can finally end.' : relic ? 'The band thanks you. Something floated up from the wreck.'
+        : 'Close. The band will play again whenever you are ready.';
+      sheet.appendChild(U.el('div.r2-verdict', U.el('div.r2-keel', U.el('img', { attrs: { src: 'assets/art/keel.jpg', alt: 'Keel' } })),
+        U.el('div', U.el('small', { text: 'Keel, metronome of the Survey' }), U.el('p', { text: '“' + verdict + '”' }))));
+      const tile = (n, of, what, cls) => U.el('div.r2-tile' + (cls ? '.' + cls : ''), U.el('b', { text: String(n) }), of != null ? U.el('i', { text: '/ ' + of }) : null, U.el('span', { text: what }));
+      sheet.appendChild(U.el('div.r2-tiles', tile(read, notes, 'notes read'), tile(extra, null, extra === 1 ? 'extra tap' : 'extra taps', extra ? 'warn' : ''), tile(b.relics.length, 7, 'relics found', 'full')));
+      const NAMES = ['I · The band wakes (slow, quarter = 70)', 'II · The procession (fast, quarter = 140)', 'III · The wedding (fast eighths)'];
+      sheet.appendChild(U.el('div.bn-stagebars', per.map((s, i) => U.el('div.bn-stagebar', { style: { '--p': s.n ? s.hit / s.n : 0 } },
+        U.el('b', { text: NAMES[i] }), U.el('div.sh-bar', U.el('i')), U.el('small', { text: s.n ? Math.round(100 * s.hit / s.n) + '% read (' + s.hit + ' of ' + s.n + ')' : '—' })))));
+      if (relic) sheet.appendChild(U.el('div.bn-relic.new', { style: { '--glow': relic.glow } }, U.el('img', { attrs: { src: 'assets/art/' + relic.art + '.jpg', alt: '' } }),
+        U.el('div', U.el('small', { text: 'Recovered from the wreck' }), U.el('b', { text: relic.name }), U.el('p', { text: relic.note }))));
+      else if (!allFound) sheet.appendChild(U.el('div.r2-note', 'Read ' + Math.round(Bonus.RELIC_AT * 100) + '% of the notes (without extra taps) and a relic floats up from the wreck. ' + (7 - b.relics.length) + ' still down there.'));
+      sheet.appendChild(U.el('div.bn-relics', Bonus.RELICS.map(r => { const has = b.relics.indexOf(r.id) >= 0; return U.el('div.bn-relic-mini' + (has ? '.has' : ''), { style: { '--glow': r.glow }, attrs: { title: has ? r.name : 'Still in the wreck' } }, U.el('img', { attrs: { src: 'assets/art/' + r.art + '.jpg', alt: has ? r.name : '' } })); })));
+      sheet.appendChild(U.el('div.r2-note', 'Bonus rounds never change your depth or creatures. Want more 7/8? Practice it in the Shallows, with the Black Sea Brass band, slow or fast.'));
+      const again = U.el('button.btn2.primary.big', { type: 'button', text: '🎺 Play the wreck again', on: { click: () => Game.go('bonus', {}, { replace: true }) } });
+      const prac = U.el('button.btn2.sh-custom', { type: 'button', text: '🏖 Practice 7/8', on: { click: () => { const p = Practice.state(st); p.last = Object.assign({}, p.last, { meter: '7/8', cells: ['q', 'ee', 'c_qd', 'c_eee', 'c_qe', 'c_eq'], band: 'brass_slow' }); Game.save(); Game.go('practice', {}, { replace: true }); } } });
+      const guide = U.el('button.btn2.ghost', { type: 'button', text: 'Field Guide', on: { click: () => Game.go('line', {}, { replace: true }) } });
+      sheet.appendChild(U.el('div.row.sh-actions', again, prac, guide));
+      root.appendChild(sheet);
+      later(500, () => {
+        const d = Voice.say(verdict);
+        if (relic) later(((d || 1) + 0.3) * 1000, () => { if (!Sfx.play('find')) Groove.sting('unlock', 0); Ocean.flash(relic.glow); });
+        else if (per[2].n && per[2].hit / per[2].n >= 0.8) later(((d || 1) + 0.5) * 1000, () => Voice.say('Eighth notes! The whole wedding is dancing!'));
+      });
+      later(2000, () => { Music.play('menu', { fadeIn: 3 }); Ambience.set(0.08, { menu: true }); });
+      setTimeout(() => again.focus(), 80);
+    }
+
+    // ---------------------------------------------------------------- before the band: Topside, then Keel on 2+2+3
+    caption('The Wedding Wreck', 'a 7/8 bonus round', 3400);
+    const intro = [['TOPSIDE', 'Topside! Sonar found a shipwreck, and it is playing music! A wedding band... in seven-eight!', '#7FF0D8'],
+      ['KEEL', 'Seven eighths to a bar. Two, two, three. Count with me.', '#3FE0C0']];
+    const say = k => {
+      if (ended) return;
+      if (k >= intro.length) { later(300, () => playPart(0)); return; }
+      const d = speak(intro[k][0], intro[k][1], intro[k][2]);
+      later(Math.max(1600, (d + 0.35) * 1000), () => say(k + 1));
+    };
+    later(600, () => say(0));
+
+    const end = () => { if (run && !ended) run.stop(); else { ended = true; Game.go('line', {}, { replace: true }); } };
+    quit.onclick = end;
+    const onKey = e => { if (e.key === 'Escape' && !root.classList.contains('bn-done')) end(); };
+    document.addEventListener('keydown', onKey);
+    const onResize = U.debounce(() => { if (cur && !ended) showPage(cur.i, true); }, 200);
+    window.addEventListener('resize', onResize);
+    return () => {
+      ended = true;
+      root.classList.remove('d2-screen', 'bn-screen', 'bn-done');
+      cancelAnimationFrame(raf); clearInterval(partTimer); timers.forEach(clearTimeout);
+      document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize);
+      if (run && Run.current === run) run.stop();
+      if (bed) bed.stop(0.6);
+      try { Input.detach(); } catch (e) {}
+      Ocean.beats(null);
     };
   },
 });
@@ -12995,6 +13540,14 @@ Game.screen('report', {
       const tip = U.el('div.r2-cintip', U.el('span', { text: '⏱ Missed the first note? A 2-bar count-in gives you a little more time to get ready.' }), use);
       use.onclick = () => { Game.set('diveCountIn', 2); use.disabled = true; use.textContent = '✓ 2-bar count-in on'; Game.toast('Next dive: a 2-bar count-in (ONE two three four, ONE two three four). Change it any time on the Field Guide.', { icon: '⏱', ms: 4000 }); };
       sheet.appendChild(tip);
+    }
+    // the 7/8 bonus round (src/46_bonus.js): a dive read this well hears the Wedding Wreck's ghost band
+    if (typeof Bonus !== 'undefined' && Bonus.ready() && (res.accuracy || 0) >= Bonus.OFFER_AT) {
+      const first = !Bonus.found(st);
+      const go = U.el('button.btn2.primary.bn-go', { type: 'button', text: '🎺 Bonus round: the Wedding Wreck (7/8)', on: { click: () => Game.go('bonus', {}, { replace: true }) } });
+      sheet.appendChild(U.el('div.bn-offer', U.el('small', { text: first ? 'Sonar picked up something strange…' : 'The wreck is playing again' }),
+        U.el('p', { text: first ? 'Music, coming from a shipwreck on the seabed: a whole brass band, in seven-eight. Go and listen?' : 'A dive this good lets you hear the ghost band. Seven-eight, slow to fast.' }), go));
+      if (first) later(2600, () => { if (!Sfx.play('ev_chime')) Groove.sting('unlock', 0); });
     }
     const again = U.el('button.btn2.primary.big', { type: 'button', text: 'Dive again', on: { click: () => Shell.dive(true) } });
     sheet.appendChild(U.el('div.r2-actions', again, U.el('button.btn2.ghost', { type: 'button', text: 'Field Guide', on: { click: () => Game.go('line', {}, { replace: true }) } })));
