@@ -711,6 +711,17 @@ html.lite .d2-lamp .d2-segs i.on, html.lite .g2-new { animation: none; }
 html.lite .d2-sight { background: rgba(6, 10, 24, .86); }
 html.lite .s2-track { background: rgba(9, 13, 30, .84); }
 html.lite .ms-btn { background: rgba(9, 13, 30, .9); }
+
+/* ---------------------------------------------------------------- phones: nothing may widen the run screens (2026-12-01). The 🔊
+   tap-sound button made the HUD 380 px wide, wider than a 375-390 px iPhone, so the ✕, the bar counter and the right edge of
+   the notation were cut off. The screen's one column can't grow past the screen any more, the section name may shrink, and on
+   narrow phones the lamp's label sits under its segments. */
+.d2-screen { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 720px) { .d2-hud { grid-template-columns: minmax(0, 1fr) auto auto; } .d2-sect { min-width: 0; } }
+@media (max-width: 440px) {
+  .d2-lamp { flex-direction: column; align-items: center; gap: 3px; } .d2-lamp b { font-size: 9.5px; white-space: nowrap; }
+  .d2-hud-end { gap: 6px; } .d2-hud { gap: 8px; }
+}
 /* Soundtrack screen: a sticky player (painting, count lamp, seek, controls) beside the track list; on phones the
    player is a compact bar stuck to the top while the list scrolls under it. */
 body[data-screen="soundtrack"] .oc-vignette { background: radial-gradient(ellipse 120% 90% at 50% 30%, transparent 30%, rgba(2, 3, 10, .82) 100%), rgba(2, 3, 10, .42); }
@@ -818,7 +829,7 @@ body[data-screen="line"] .screen.is-on, body[data-screen="report"] .screen.is-on
 </style></head><body data-screen="title">
 <div id="ocean" aria-hidden="true"></div><div id="app"></div>
 <script>
-window.DC_BUILD = 'Dec 1, 2026 8:32 PM';
+window.DC_BUILD = 'Dec 1, 2026 8:40 PM';
 /*
  * RT: the rhythm model ("rhythm theory").
  *
