@@ -934,7 +934,7 @@ body[data-screen="line"] .screen.is-on, body[data-screen="report"] .screen.is-on
 </style></head><body data-screen="title">
 <div id="ocean" aria-hidden="true"></div><div id="app"></div>
 <script>
-window.DC_BUILD = 'Dec 2, 2026 12:09 AM';
+window.DC_BUILD = 'Dec 2, 2026 12:11 AM';
 /*
  * RT: the rhythm model ("rhythm theory").
  *
@@ -9222,10 +9222,10 @@ const Voice = (() => {
     count6: { count: true, gain: 0.78, lines: ['One.', 'Two.', 'Three.', 'Four.', 'Five.', 'Six.'],
       // each line starts 60 ms before its word's onset (measured, 5 ms frames), like One-Four above
       seg: [[0.145, 0.64], [1.12, 1.605], [2.13, 2.58], [3.14, 3.63], [4.125, 4.555], [5.02, 5.67]], lg: [0.97, 1.95, 1.64, 1.64, 1.06, 2.63] },
-    // 7/8 count-ins (2026-12-01, the Black Sea Brass bonus round): a clipped "Sev'n" for the seventh eighth (a full "Seven" is
-    // two syllables and didn't fit the noir band's eighths, 0.28 s). Same voice and flow, node bf1UfT6xWje4AmcK9nXK, take a
-    // (generation PjH0OvaLCHsyeVVGwhzB), its middle one of three (0.24 s of speech); levelled like count6.
-    count7: { count: true, gain: 0.78, lines: ['Seven.'], seg: [[0.7, 1.04]], lg: [0.76] },
+    // 7/8 count-ins: "Sev" for the seventh eighth (teacher, 2026-12-02: "How about 'Sev' as the vocal count for 'seven'. This can
+    // keep the word monosyllabic and in-tempo."). Same voice and flow, node 4YcXQVPVakRLLhvWYZMZ, take b (generation
+    // rwKcEB45ncPLhEGXa2ZE), its second of four (0.32 s of speech); levelled like count6. Earlier: "Seven" (too long), "Sev'n".
+    count7: { count: true, gain: 0.78, lines: ['Sev.'], seg: [[1.27, 1.685]], lg: [1.72] },
     pell2: { radio: true, gain: 0.46, lines: [   // 0.52 → 0.46 after measuring speech loudness the same way as the rest
       'Mega lamp! The whole canyon is lit up! Is that you? That is you!', 'Topside! Our instruments say mega! We did not know they said mega!',
       'The jellies are rising! They only do that for good readers! I made that up! It is true now!',
@@ -9344,9 +9344,9 @@ const Voice = (() => {
   function sayCount(c, at, gap) {
     const gain = c.accent ? 1.25 : 0.8;
     if (c.set === 'count') return play(c.set, c.i, { at, interrupt: false, gain });
-    // the quick eighth counts: a word that can't fit its eighth (most need 0.2 s, "Sev'n" 0.25 s) is left out unless
+    // the quick eighth counts: a word that can't fit its eighth (0.2 s) is left out unless
     // it is an accent; an accent may run on to the next accent (two or three eighths later)
-    const need = c.set === 'count7' ? 0.25 : 0.2, fast = gap > 0 && gap < need;
+    const need = 0.2, fast = gap > 0 && gap < need;   // every count is one syllable now ("Sev" for seven)
     if (fast && !c.accent) return 0;
     return play(c.set, c.i, { at, interrupt: false, gain, maxDur: (fast ? 2 * gap : gap) * 0.97 });
   }
@@ -11424,7 +11424,7 @@ Game.screen('soundtrack', {
         desc: 'A dense electronic storm. Rolling toms and shakers, swirling arpeggios, tremolo guitar and churning sub bass.' },
       // the 7/8 bonus round (2026-12-01, src/46_bonus.js): Suno performing an original 7/8 score (v2/tools/balkan78.py)
       { id: 'brass_noir', g: 'bonus', name: 'Black Sea Brass (Noir)', where: 'The Wedding Wreck · stage I · 7/8', art: 'bg_wreck', dur: 191.6,
-        desc: 'Balkan brass meets surf noir: live horns, tuba and tapan with tremolo guitar, vibraphone and spring echo. Count ONE two THREE four FIVE six seven.' },
+        desc: 'Balkan brass meets surf noir: live horns, tuba and tapan with tremolo guitar, vibraphone and spring echo. Count ONE two THREE four FIVE six sev.' },
       { id: 'brass', g: 'bonus', name: 'Black Sea Brass (Fast)', where: 'The Wedding Wreck · stages II and III · 7/8', art: 'bg_wreck', dur: 87.32,
         desc: 'The same tune at full speed: blaring trumpets, tenor horns on the off-beats, the tuba on every group and the tapan on beat one.' },
       { id: 'logged', g: 'fanfare', name: 'Logged!', where: 'A creature Logged, or a Fair Copy', art: 'keel', dur: 4.8, file: 'sfx/logged.m4a',
@@ -13019,8 +13019,8 @@ Game.screen('shallows', {
  *      I   The band wakes:   the noir band with extra echo; quarters, dotted quarters and eighths (8 bars)
  *      II  The procession:   the fast band; only the big groups (quarters and dotted quarters), a little echo (8)
  *      III The wedding:      eighth notes, dry (8). II and III are one run, so the music never stops between them.
- *    Count-ins count the eighths with the groups accented: "ONE two THREE four FIVE six seven" (Voice.countInCalls); at the fast
- *    tempo the voice keeps to the group starts and the click plays every eighth.
+ *    Count-ins count the eighths with the groups accented: "ONE two THREE four FIVE six sev" (Voice.countInCalls; every word is
+ *    one syllable, so all seven fit at both tempos).
  *  - Rewards: the wreck's seven relics (one per eighth of the bar), one for each bonus round read at 80% or better.
  * Same reading rules as a dive (reading windows, holds a quarter long and longer, the delay learning, phones more forgiving).
  */
@@ -13219,7 +13219,7 @@ Game.screen('bonus', {
         expect: { rhythm: part.text, at: 0, lanes: 'one', windows: Phone.is() ? Phone.windows(bpm, meter) : 'reading', holds: 'long', holdMin: 1,
           holdTolerance: Phone.is() ? 0.5 : 0.4 },
         autoDelay: true, delayGuard: true,
-        // count-in clicks every eighth, the group starts louder ("ONE two THREE four FIVE six seven"); no clicks under the band
+        // count-in clicks every eighth, the group starts louder ("ONE two THREE four FIVE six sev"); no clicks under the band
         metronome: { mode: 'countin', subGain: 0.32, countInLevel: 'subdiv' },
         groove: ghost ? { style: 'march', intensity: 2, adaptive: false, real: st.recovered.slice(), materialize: false, seed: 'wreck:' + k } : null,
         hitSound: null, target: root,
