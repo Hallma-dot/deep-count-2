@@ -772,6 +772,19 @@ html.lite .ms-btn { background: rgba(9, 13, 30, .9); }
 .sh-custom { background: linear-gradient(135deg, rgba(255, 226, 154, .24), rgba(127, 240, 216, .14)) !important; box-shadow: inset 0 0 0 1px rgba(255, 226, 154, .6) !important; color: #fff3cf !important; }
 .pr-panel .pr-tempo input[type=range] { width: 100%; min-width: 0; margin: 4px 0; }
 .pr-panel .pr-tempo .btn2.small { padding: 8px 11px; min-height: 40px; }
+
+/* ---------------------------------------------------------------- the dive's count-in choice (2026-12-01): a second row in the
+   Field Guide's Challenge panel; the report's one-tap offer after a missed first note */
+.g2-challenge { flex-direction: column; align-items: stretch; }
+.g2-ch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.g2-ch-row + .g2-ch-row { padding-top: 10px; border-top: 1px solid var(--glass-line); }
+.g2-ch-row .g2-ch-label { min-width: 84px; }
+.r2-cintip { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 4px 0; padding: 10px 14px; border-radius: 12px;
+  background: rgba(63, 224, 192, .1); box-shadow: inset 0 0 0 1px rgba(63, 224, 192, .35); color: var(--ink-dark); font-size: 14px; }
+.r2-cintip span { flex: 1 1 240px; }
+/* count-in numbers: beat 1 of every bar brighter (the voice accents it too); 2-4 a little softer */
+.d2-cap.num b.down { color: #fbffd6; text-shadow: 0 0 70px rgba(228, 242, 92, .95), 0 0 20px rgba(255, 255, 255, .75); }
+.d2-cap.num b:not(.down) { color: #d6e44e; }
 /* Soundtrack screen: a sticky player (painting, count lamp, seek, controls) beside the track list; on phones the
    player is a compact bar stuck to the top while the list scrolls under it. */
 body[data-screen="soundtrack"] .oc-vignette { background: radial-gradient(ellipse 120% 90% at 50% 30%, transparent 30%, rgba(2, 3, 10, .82) 100%), rgba(2, 3, 10, .42); }
@@ -879,7 +892,7 @@ body[data-screen="line"] .screen.is-on, body[data-screen="report"] .screen.is-on
 </style></head><body data-screen="title">
 <div id="ocean" aria-hidden="true"></div><div id="app"></div>
 <script>
-window.DC_BUILD = 'Dec 1, 2026 8:56 PM';
+window.DC_BUILD = 'Dec 1, 2026 9:40 PM';
 /*
  * RT: the rhythm model ("rhythm theory").
  *
@@ -8714,7 +8727,7 @@ const Media = (() => {
     midnight: 'music/midnight.m4a', floor: 'music/floor.m4a', pursuit_shelf: 'music/pursuit_shelf.m4a', pursuit_twilight: 'music/pursuit_twilight.m4a',
     hush: 'music/hush.m4a', storm: 'music/storm.m4a', curious: 'music/curious.m4a', logged: 'sfx/logged.m4a', find: 'sfx/find.m4a',
     pell: 'voice/pell.mp3', keel: 'voice/keel.mp3', count: 'voice/count.mp3',
-    pell2: 'voice/pell2.mp3', keel2: 'voice/keel2.mp3', count2: 'voice/count2.mp3', count3: 'voice/count3.mp3', megalamp: 'sfx/megalamp.m4a', ultralamp: 'sfx/ultralamp.m4a',
+    pell2: 'voice/pell2.mp3', keel2: 'voice/keel2.mp3', count2: 'voice/count2.mp3', count3: 'voice/count3.mp3', count6: 'voice/count6.mp3', megalamp: 'sfx/megalamp.m4a', ultralamp: 'sfx/ultralamp.m4a',
     // the rarity radio (2026-11-30): more Pell and Keel, four unlockable voices, and sounds for the sightings
     pell3: 'voice/pell3.mp3', pell4: 'voice/pell4.mp3', pell5: 'voice/pell5.mp3', pell6: 'voice/pell6.mp3', pell7: 'voice/pell7.mp3', keel3: 'voice/keel3.mp3', keel4: 'voice/keel4.mp3',
     wren: 'voice/wren.m4a', lux: 'voice/lux.m4a', sphere: 'voice/sphere.mp3', choir: 'voice/choir.mp3',
@@ -8811,7 +8824,7 @@ const Media = (() => {
     started = true;
     // the count-in and the voices of the first screens first, then the menu music, effects and the other voices;
     // the dive songs only when a screen asks for its zone (Bed.prepare)
-    need(['count', 'count2', 'count3', 'menu', 'title', 'pell', 'keel', 'divestart', 'ambience', 'fulllamp', 'logged', 'find', 'pursuit', 'eye', 'typewriter']);
+    need(['count', 'count2', 'count3', 'count6', 'menu', 'title', 'pell', 'keel', 'divestart', 'ambience', 'fulllamp', 'logged', 'find', 'pursuit', 'eye', 'typewriter']);
     need(Object.keys(AUDIO).filter(id => !isSong(id)));
     for (const id of Object.keys(IMAGES)) {
       const im = new Image();
@@ -9013,6 +9026,9 @@ const Bed = (() => {
   // A track goes back to where it left off when its music returns (the zone track after an encounter).
   function start(o) {
     const zoneId = o.track.id, tr = TRACKS[zoneId], c = Snd.ctx, T = o.transport;
+    // o.countIn: count-in bars (1 or 2; default 1). With 2 the zone song starts one bar earlier, so its big entrance still
+    // lands on the first bar you read (2026-12-01, the dive's 2-bar count-in).
+    const cin = o.countIn === 2 ? 2 : 1;
     const barTicks = T.meter.barTicks, barOut = bpbOf(tr) * tr.beat, total = (o.bars || 24) + 1;
     const out = c.createGain(); out.gain.value = 0;
     const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.5; lp.frequency.value = CUT[0];
@@ -9029,12 +9045,12 @@ const Bed = (() => {
       if (runs.length && runs[runs.length - 1].id === p.id) runs[runs.length - 1].to = to;
       else runs.push({ id: p.id, from: p.bar0, to });
     });
-    runs[0].from = -1; runs[runs.length - 1].to = total;
+    runs[0].from = -cin; runs[runs.length - 1].to = total;
     const srcs = [], cursor = {}, XF = 0.012;
     runs.forEach((r, ri) => {
       const t = TRACKS[r.id], b = Media.buffer(r.id), rate = t.beat / tr.beat, barSrc = bpbOf(t) * t.beat, off = shift[r.id] || 0;
       const lastBar = Math.floor((b.duration - t.first) / barSrc) - 1;
-      let songBar = cursor[r.id] != null ? cursor[r.id] : (r.id === zoneId ? t.countBar : t.loopFrom), bar = r.from;
+      let songBar = cursor[r.id] != null ? cursor[r.id] : (r.id === zoneId ? Math.max(0, (t.countBar || 0) - (cin - 1)) : t.loopFrom), bar = r.from;
       const g0 = (t.gain || 1) / tr.gain;
       while (bar < r.to) {
         if (songBar >= t.loopTo && songBar >= lastBar) songBar = t.loopFrom;
@@ -9056,7 +9072,7 @@ const Bed = (() => {
       }
       cursor[r.id] = songBar;
     });
-    const tStart = T.tickToTime(-barTicks);
+    const tStart = T.tickToTime(-cin * barTicks);
     out.gain.setValueAtTime(0, c.currentTime); out.gain.linearRampToValueAtTime(1, Math.max(c.currentTime + 0.05, tStart + 0.05));
     let tier = 0, stopped = false;
     const toTier = (k, tc) => {
@@ -9112,13 +9128,23 @@ const Voice = (() => {
       seg: [[0.08, 1.16], [2.45, 5.62], [6.55, 9.5], [10.38, 12.46], [13.35, 14.76], [15.6, 17.81], [18.66, 20.2], [21.14, 23.61], [24.49, 27.29], [28.1, 30.86], [31.74, 33.99], [34.89, 36.81], [37.7, 40.66], [41.53, 44.08], [44.98, 47.34], [48.15, 50.26], [51.04, 53.35], [54.2, 56.21], [57.06, 60.59], [61.42, 63.57], [64.42, 64.87], [65.82, 67.57], [68.42, 71.5], [72.29, 73.11]] },
     count: { gain: 0.78, lines: ['One.', 'Two.', 'Three.', 'Four.', 'And.', 'Dive.', 'Full lamp.', 'Survey complete.'],
       // count gain was 1.1 (teacher: all voices too loud): -3 dB
-      seg: [[0.03, 0.61], [1.53, 2.09], [2.95, 3.51], [4.28, 4.91], [5.6, 6.22], [6.68, 7.33], [8.1, 8.93], [9.7, 10.96]] },
+      // One-Four start 60 ms before each word's measured onset (2026-12-01), so every count lands on its beat with Voice.LEAD
+      // (they used to start 45-95 ms late: "Four." had 170 ms before the word)
+      seg: [[0.09, 0.565], [1.535, 2.005], [2.995, 3.425], [4.39, 4.825], [5.6, 6.22], [6.68, 7.33], [8.1, 8.93], [9.7, 10.96]] },
     // Mega and Ultra Lamp (2026-11-30): same voices, flow O5Jz2K3DgEq8ZFXOINys, take b. Gains matched by loudness:
     // the new Pell take is about 2 dB hotter than his first one, so it plays 2 dB lower.
     count2: { count: true, gain: 0.78, lines: ['Mega lamp.', 'Ultra lamp.'], seg: [[0.01, 1.09], [2.55, 3.59]] },
     // Hold reminders (teacher, 2026-12-01): Counting Engine ("Retro Robot" ZEcx3Wdpj4EvM8PltzHY), same flow, node
     // 1y9FRsKRT66Vbimy0v2S, take a. 1.8 dB hotter than count2 by loudness, so 1.8 dB lower.
     count3: { count: true, gain: 0.63, lines: ['Hold the quarter notes!', 'Hold it all the way.'], seg: [[0.04, 1.37], [2.39, 3.84]] },
+    // 6/8 count-ins (teacher, 2026-12-01: "For 6/8 bars... use accented 123456 with accents on 8ths 1 and 4"): the Counting
+    // Engine counting six eighths, short and clipped so they fit an eighth note. Same voice ("Retro Robot"), flow
+    // O5Jz2K3DgEq8ZFXOINys, node ME43Qv5BW5PuZRwSiq1i, take b (generation 8NahYHldSW25Ldkc87Ob; the crisper of two). Lines found
+    // with v2/tools/split.js; lg evens out the words (they came out from -16 to -25 dB) to the One-Four set's level, so the
+    // accents (Voice.sayCount) are the only difference.
+    count6: { count: true, gain: 0.78, lines: ['One.', 'Two.', 'Three.', 'Four.', 'Five.', 'Six.'],
+      // each line starts 60 ms before its word's onset (measured, 5 ms frames), like One-Four above
+      seg: [[0.145, 0.64], [1.12, 1.605], [2.13, 2.58], [3.14, 3.63], [4.125, 4.555], [5.02, 5.67]], lg: [0.97, 1.95, 1.64, 1.64, 1.06, 2.63] },
     pell2: { radio: true, gain: 0.46, lines: [   // 0.52 → 0.46 after measuring speech loudness the same way as the rest
       'Mega lamp! The whole canyon is lit up! Is that you? That is you!', 'Topside! Our instruments say mega! We did not know they said mega!',
       'The jellies are rising! They only do that for good readers! I made that up! It is true now!',
@@ -9192,7 +9218,10 @@ const Voice = (() => {
     s.connect(g).connect(v.radio ? radio(c) : v.tape ? tape(c) : MediaOut());
     if (v.reverb) g.connect(reverb(c));
     if (v.radio) squelch(c, at, 0.12);
-    s.start(at + (v.radio ? 0.1 : 0), a, z - a);
+    // o.maxDur: cut the line short (with a 20 ms fade), so a fast count never piles words on top of each other
+    const len = o.maxDur ? Math.max(0.08, Math.min(z - a, o.maxDur)) : z - a;
+    if (o.maxDur && len < z - a) { const t1 = at + len; g.gain.setValueAtTime(g.gain.value, Math.max(at, t1 - 0.02)); g.gain.linearRampToValueAtTime(0, t1); }
+    s.start(at + (v.radio ? 0.1 : 0), a, len);
     if (!isCount) {
       last = s;
       const dur = (z - a) / rate + (v.radio ? 0.1 : 0) + (v.reverb ? 1 : 0);
@@ -9203,10 +9232,36 @@ const Voice = (() => {
     return (z - a) / rate;
   }
   function say(text, o) { const k = index[text]; return k ? play(k.set, k.i, o) : 0; }
-  function count(i, at) { return play('count', i, { at, interrupt: false }); }
+  // beat1 (count-ins, 2026-12-01, teacher: "beat 1 of every 4 beat count-off is accented... ONE two three four ONE two three
+  // four"): true = the accented "ONE" (+1.9 dB), false = the other counts (-1.9 dB), so ONE stands out by about 4 dB; left out =
+  // the line at its usual level ("Dive.", "Full lamp.", ...)
+  function count(i, at, beat1) { return play('count', i, { at, interrupt: false, gain: beat1 === true ? 1.25 : beat1 === false ? 0.8 : 1 }); }
+  // The count-in, word by word (teacher, 2026-12-01): every beat of every count-in bar with beat 1 accented, "ONE two three four
+  // ONE two three four"; 6/8 counts all six eighths, "ONE two three FOUR five six", accents on 1 and 4 (its two dotted-quarter
+  // beats). 9/8 and 12/8 count their big beats, beat 1 accented (their eighths are clicked). If the six-count recording is
+  // missing, 6/8 counts its two big beats. -> [{ tick (negative: before bar 1), n (the number to show), accent, set, i }]
+  function countInCalls(meter, bars) {
+    const out = [], six = meter.beats.length === 2 && RT.isCompoundBeat(meter.beats[0].len, meter) && !!SETS.count6.seg.length && Media.ready('count6');
+    for (let bi = 0; bi < bars; bi++) {
+      const bar0 = -(bars - bi) * meter.barTicks;
+      if (six) for (let e = 0; e < 6; e++) { const b = meter.beats[Math.floor(e / 3)]; out.push({ tick: bar0 + b.start + (e % 3) * b.len / 3, n: e + 1, accent: e % 3 === 0, set: 'count6', i: e }); }
+      else for (let k = 0; k < meter.beats.length && k < 4; k++) out.push({ tick: bar0 + meter.beats[k].start, n: k + 1, accent: k === 0, set: 'count', i: k });
+    }
+    return out;
+  }
+  // say one count-in word (gap = seconds until the next one). The six-count is cut to fit its eighth; when eighths come
+  // faster than 0.2 s (6/8 above 100 BPM) only the accented ONE and FOUR are spoken, still cut to fit (the screen shows all six
+  // and the click plays every eighth).
+  function sayCount(c, at, gap) {
+    const gain = c.accent ? 1.25 : 0.8;
+    if (c.set !== 'count6') return play(c.set, c.i, { at, interrupt: false, gain });
+    const fast = gap > 0 && gap < 0.2;
+    if (fast && !c.accent) return 0;
+    return play('count6', c.i, { at, interrupt: false, gain, maxDur: (fast ? 3 * gap : gap) * 0.97 });
+  }
   // The count-in word should land on the beat: the line starts 60 ms (its padding) plus the attack earlier.
   const LEAD = 0.075;
-  return { say, count, play, has: text => !!index[text], LEAD, SETS, addSets };
+  return { say, count, countInCalls, sayCount, play, has: text => !!index[text], LEAD, SETS, addSets };
 })();
 
 // ------------------------------------------------------------------------------------------------ Sfx
@@ -11055,8 +11110,31 @@ Game.screen('line', {
     const chDesc = U.el('p.g2-ch-desc', { text: (Survey.CHALLENGES.find(x => x.id === ch) || {}).desc || '' });
     const chBtns = Survey.CHALLENGES.map(x => U.el('button.g2-ch-btn', { type: 'button', text: x.name, attrs: { 'aria-pressed': String(x.id === ch) },
       on: { click: () => { if (x.id === ch) return; Game.set('challenge', x.id); Game.go('line', {}, { replace: true }); Game.toast('Challenge: ' + x.name + '. ' + x.desc, { icon: '🧭', ms: 4000 }); } } }));
-    root.appendChild(U.el('section.g2-challenge', { attrs: { 'aria-label': 'Challenge' } },
-      U.el('span.g2-ch-label', { text: 'Challenge' }), U.el('div.g2-ch-group', { attrs: { role: 'group', 'aria-label': 'Challenge' } }, chBtns), chDesc));
+    // Count-in (teacher, 2026-12-01: "Offer a one- or two-bar count in as an option... comfort/facility and fun are the
+    // priorities in standard"): one tap, saved, 2 bars unless the student picks 1. Tapping it plays the count-off once, fast.
+    const COUNT_INS = [{ n: 1, name: '1 bar', desc: 'One bar of counting, “ONE two three four”, then you read.' },
+      { n: 2, name: '2 bars', desc: 'Two bars, “ONE two three four, ONE two three four”: more time to get ready.' }];
+    const cin = Game.setting('diveCountIn') === 1 ? 1 : 2;
+    const cinDesc = U.el('p.g2-ch-desc', { text: COUNT_INS[cin - 1].desc });
+    const cinBtns = COUNT_INS.map(x => U.el('button.g2-ch-btn', { type: 'button', text: x.name, attrs: { 'aria-pressed': String(x.n === cin) } }));
+    let stopPreview = null;
+    cinBtns.forEach((b, i) => { b.onclick = () => {
+      const x = COUNT_INS[i];
+      Game.set('diveCountIn', x.n);
+      cinBtns.forEach((y, j) => y.setAttribute('aria-pressed', String(j === i))); cinDesc.textContent = x.desc;
+      // a quick preview of the count-off: every beat counted, beat 1 of each bar accented (voice and click)
+      Snd.init(); if (stopPreview) stopPreview();
+      const beat = 0.42, t0 = Snd.now() + 0.12;
+      Music.duck(true);
+      for (let k = 0; k < x.n * 4; k++) {
+        Snd.play(k % 4 ? 'click' : 'clickHi', t0 + k * beat, { gain: k % 4 ? 0.26 : 0.38, bus: 'click' });
+        Voice.count(k % 4, t0 + k * beat - Voice.LEAD, k % 4 === 0);
+      }
+      const h = setTimeout(() => Music.duck(false), (x.n * 4 * beat + 0.6) * 1000); stopPreview = () => { clearTimeout(h); Music.duck(false); };
+    }; });
+    root.appendChild(U.el('section.g2-challenge', { attrs: { 'aria-label': 'Your dive' } },
+      U.el('div.g2-ch-row', U.el('span.g2-ch-label', { text: 'Challenge' }), U.el('div.g2-ch-group', { attrs: { role: 'group', 'aria-label': 'Challenge' } }, chBtns), chDesc),
+      U.el('div.g2-ch-row', U.el('span.g2-ch-label', { text: 'Count-in' }), U.el('div.g2-ch-group', { attrs: { role: 'group', 'aria-label': 'Count-in' } }, cinBtns), cinDesc)));
 
     const stars = n => '★'.repeat(n) + '☆'.repeat(Math.max(0, 5 - n));
     for (const z of Survey.ZONES.filter(z => all.some(c => c.zone === z.id))) {
@@ -11942,7 +12020,7 @@ Game.screen('dive', {
     const timers = [];
     const later = (ms, fn) => timers.push(setTimeout(fn, ms));
     const bars = Array.from({ length: plan.bars }, () => ({ n: 0, perfect: 0, great: 0, good: 0, strays: 0, short: 0 }));
-    let styleKey = 45;
+    let countIn = 2, styleKey = 45;
     const pursuit = plan.sections.find(s => s.id === 'pursuit');
     const hush = plan.sections.find(s => s.encounter && s.flavor === 'hush');
     let pursuitClean = 0, hushStrays = 0, pursuitSfx = null;
@@ -12211,8 +12289,12 @@ Game.screen('dive', {
     U.wake(true);
     Snd.init();
     Sfx.play('divestart', { fadeAfter: 3.5 });
+    // the count-in (teacher, 2026-12-01: "Offer a one- or two-bar count in as an option... comfort/facility and fun are the
+    // priorities in standard"): 2 bars unless the student chose 1 (Field Guide, next to Challenge; the report offers 2 bars
+    // to a student who missed the first note on 1)
+    countIn = Game.setting('diveCountIn') === 1 ? 1 : 2;
     run = Run.start({
-      bpm: plan.bpm, countIn: 1, lead: 1.1,
+      bpm: plan.bpm, countIn, lead: 1.1,
       // phones get a wider reading window and a little more slack on held notes (src/07_phone.js); the delay is still learned
       expect: { rhythm: plan.text, at: 0, lanes: 'one', windows: Phone.is() ? Phone.windows(plan.bpm, meter) : 'reading', holds: 'long', holdMin: holdBeats,
         holdTolerance: Phone.is() ? 0.5 : 0.4 },
@@ -12278,14 +12360,16 @@ Game.screen('dive', {
         },
       },
     });
-    if (track) bed = Bed.start({ transport: run.transport, track, bars: plan.bars, zone: plan.zone, program: plan.sections.map(x => ({ bar0: x.bar0, section: x.id })) });
-    // the Counting Engine counts the count-in bar out loud, and the numbers appear big
-    const T = run.transport;
-    for (let k = 0; k < meter.beats.length && k < 4; k++) {
-      const at = T.tickToTime(-barTicks + k * beatTicks);
-      Voice.count(k, at - Voice.LEAD);
-      later(Math.max(0, (at - Snd.now()) * 1000 - 20), () => { cap.replaceChildren(U.el('b.d2-num', { text: String(k + 1) })); cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on', 'num'); });
-    }
+    if (track) bed = Bed.start({ transport: run.transport, track, bars: plan.bars, zone: plan.zone, countIn, program: plan.sections.map(x => ({ bar0: x.bar0, section: x.id })) });
+    // the Counting Engine counts in out loud, every beat of every count-in bar, beat 1 accented (teacher, 2026-12-01: "ONE two
+    // three four ONE two three four"), and the numbers appear big (the 1 brighter); the click accents beat 1 too
+    // (6/8: all six eighths, "ONE two three FOUR five six": Voice.countInCalls)
+    const T = run.transport, calls = Voice.countInCalls(meter, countIn);
+    calls.forEach((c, j) => {
+      const at = T.tickToTime(c.tick), gap = T.tickToTime(j + 1 < calls.length ? calls[j + 1].tick : 0) - at;
+      Voice.sayCount(c, at - Voice.LEAD, gap);
+      later(Math.max(0, (at - Snd.now()) * 1000 - 20), () => { cap.replaceChildren(U.el('b.d2-num' + (c.accent ? '.down' : ''), { text: String(c.n) })); cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on', 'num'); });
+    });
     later(Math.max(0, (T.tickToTime(0) - Snd.now()) * 1000), () => { cap.classList.remove('on', 'num'); });
 
     run.notes.forEach(n => { if (bars[n.bar]) bars[n.bar].n++; });
@@ -12368,7 +12452,7 @@ Game.screen('dive', {
       setTimeout(() => {
         const lamp = lampReport(), unlocked = Radio.unlock(st);   // unlocks after the lamp record and the dive count are in
         Game.save();
-        Game.go('report', { res, plan, out, strays, bars, lamp, radio: { fresh, sighted, unlocked } }, { replace: true });
+        Game.go('report', { res, plan, out, strays, bars, lamp, countIn, radio: { fresh, sighted, unlocked } }, { replace: true });
       }, 1300);
     });
 
@@ -12549,7 +12633,8 @@ Game.screen('shallows', {
         // eighth-note clicks (teacher: in 6/8 and 12/8, softer than the accented big beats 1 and 2): about -10 dB, count-in included
         // the clicks under the band are 4.4 dB softer, under no band 2 dB (2026-12-01: click + kick + tap sound landing on the
         // same beat peaked 1.5 on the master, about 5 dB into the soft limiter, on every beat); the count-in stays full
-        metronome: { mode: click, subGain: 0.32, countInLevel: click === 'subdiv' ? 'subdiv' : 'beats', gain: o.band === 'click' ? 0.8 : 0.6 },
+        // compound meters click the count-in's eighths too (soft), under accented big beats: 1 and 4 in 6/8, like the voice
+        metronome: { mode: click, subGain: 0.32, countInLevel: click === 'subdiv' || RT.isCompoundBeat(meter.beats[0].len, meter) ? 'subdiv' : 'beats', gain: o.band === 'click' ? 0.8 : 0.6 },
         groove: o.band === 'click' ? null : { style: o.band, intensity: 1, adaptive: false, real: st.recovered.slice(), materialize: false, seed: plan.seed },
         hitSound: null,
         target: root,
@@ -12594,13 +12679,15 @@ Game.screen('shallows', {
           },
         },
       });
-      // the Counting Engine counts in out loud (every beat of the count-in, up to four per bar)
-      const T = run.transport, nIn = o.countIn || 1;
-      for (let bi = 0; bi < nIn; bi++) for (let k = 0; k < meter.beats.length && k < 4; k++) {
-        const at = T.tickToTime(-(nIn - bi) * barTicks + meter.beats[k].start);
-        Voice.count(k, at - Voice.LEAD);
-        later(Math.max(0, (at - Snd.now()) * 1000 - 20), () => { cap.replaceChildren(U.el('b.d2-num', { text: String(k + 1) })); cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on', 'num'); });
-      }
+      // the Counting Engine counts in out loud (every beat of the count-in, up to four per bar), beat 1 of every bar accented
+      // (teacher, 2026-12-01: "ONE two three four ONE two three four"), the 1 brighter on screen
+      // (6/8: all six eighths, "ONE two three FOUR five six": Voice.countInCalls)
+      const T = run.transport, nIn = o.countIn || 1, calls = Voice.countInCalls(meter, nIn);
+      calls.forEach((c, j) => {
+        const at = T.tickToTime(c.tick), gap = T.tickToTime(j + 1 < calls.length ? calls[j + 1].tick : 0) - at;
+        Voice.sayCount(c, at - Voice.LEAD, gap);
+        later(Math.max(0, (at - Snd.now()) * 1000 - 20), () => { cap.replaceChildren(U.el('b.d2-num' + (c.accent ? '.down' : ''), { text: String(c.n) })); cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on', 'num'); });
+      });
       later(Math.max(0, (T.tickToTime(0) - Snd.now()) * 1000), () => { cap.classList.remove('on', 'num'); });
       run.notes.forEach(n => { if (bars[n.bar]) bars[n.bar].n++; });
       showPage(0);
@@ -12900,6 +12987,15 @@ Game.screen('report', {
     }
     if (out.nearMiss) sheet.appendChild(U.el('p.r2-next', U.el('b', { text: 'Next: ' }), out.nearMiss));
     sheet.appendChild(U.el('p.r2-wren', { text: Lines.pick('wren') }, U.el('small', { text: '— Wren, the intern before you' })));
+    // Missed the very first note on a 1-bar count-in? Offer the 2-bar count-off, one tap (2026-12-01: "comfort/facility and fun
+    // are the priorities in standard"; a student: "It also starts pretty suddenly, so I was usually missing the first note")
+    const pn0 = res.perNote && res.perNote[0];
+    if (params.countIn === 1 && Game.setting('diveCountIn') === 1 && pn0 && (pn0.kind === 'miss' || pn0.pending)) {
+      const use = U.el('button.btn2.small', { type: 'button', text: 'Use a 2-bar count-in' });
+      const tip = U.el('div.r2-cintip', U.el('span', { text: '⏱ Missed the first note? A 2-bar count-in gives you a little more time to get ready.' }), use);
+      use.onclick = () => { Game.set('diveCountIn', 2); use.disabled = true; use.textContent = '✓ 2-bar count-in on'; Game.toast('Next dive: a 2-bar count-in (ONE two three four, ONE two three four). Change it any time on the Field Guide.', { icon: '⏱', ms: 4000 }); };
+      sheet.appendChild(tip);
+    }
     const again = U.el('button.btn2.primary.big', { type: 'button', text: 'Dive again', on: { click: () => Shell.dive(true) } });
     sheet.appendChild(U.el('div.r2-actions', again, U.el('button.btn2.ghost', { type: 'button', text: 'Field Guide', on: { click: () => Game.go('line', {}, { replace: true }) } })));
     root.appendChild(sheet);
@@ -13015,7 +13111,7 @@ Game.screen('report', {
     storeKey: 'rg.deepcount2', version: 1,
     defaults: {
       state: Object.assign(Survey.blank(), { settings: {}, goods: 0 }),
-      settings: { windows: 'normal', counts: null, menuMusic: 1 },
+      settings: { windows: 'normal', counts: null, menuMusic: 1, diveCountIn: 2 },
     },
     // a direct link to the Soundtrack (teacher, 2026-11-30: share the soundtrack outside the school): …/deep-count-2/#soundtrack
     start: /^#soundtrack$/i.test(location.hash) ? 'soundtrack' : 'title',
