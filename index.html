@@ -934,7 +934,7 @@ body[data-screen="line"] .screen.is-on, body[data-screen="report"] .screen.is-on
 </style></head><body data-screen="title">
 <div id="ocean" aria-hidden="true"></div><div id="app"></div>
 <script>
-window.DC_BUILD = 'Dec 1, 2026 11:24 PM';
+window.DC_BUILD = 'Dec 1, 2026 11:54 PM';
 /*
  * RT: the rhythm model ("rhythm theory").
  *
@@ -8769,13 +8769,13 @@ const Media = (() => {
     midnight: 'music/midnight.m4a', floor: 'music/floor.m4a', pursuit_shelf: 'music/pursuit_shelf.m4a', pursuit_twilight: 'music/pursuit_twilight.m4a',
     hush: 'music/hush.m4a', storm: 'music/storm.m4a', curious: 'music/curious.m4a', logged: 'sfx/logged.m4a', find: 'sfx/find.m4a',
     pell: 'voice/pell.mp3', keel: 'voice/keel.mp3', count: 'voice/count.mp3',
-    pell2: 'voice/pell2.mp3', keel2: 'voice/keel2.mp3', count2: 'voice/count2.mp3', count3: 'voice/count3.mp3', count6: 'voice/count6.mp3', count7: 'voice/count7.mp3', pell8: 'voice/pell8.mp3', keel5: 'voice/keel5.mp3', megalamp: 'sfx/megalamp.m4a', ultralamp: 'sfx/ultralamp.m4a',
+    pell2: 'voice/pell2.mp3', keel2: 'voice/keel2.mp3', count2: 'voice/count2.mp3', count3: 'voice/count3.mp3', count6: 'voice/count6.mp3', count7: 'voice/count7.mp3', pell8: 'voice/pell8.mp3', pell9: 'voice/pell9.mp3', keel5: 'voice/keel5.mp3', megalamp: 'sfx/megalamp.m4a', ultralamp: 'sfx/ultralamp.m4a',
     // the rarity radio (2026-11-30): more Pell and Keel, four unlockable voices, and sounds for the sightings
     pell3: 'voice/pell3.mp3', pell4: 'voice/pell4.mp3', pell5: 'voice/pell5.mp3', pell6: 'voice/pell6.mp3', pell7: 'voice/pell7.mp3', keel3: 'voice/keel3.mp3', keel4: 'voice/keel4.mp3',
     wren: 'voice/wren.m4a', lux: 'voice/lux.m4a', sphere: 'voice/sphere.mp3', choir: 'voice/choir.mp3',
     skipper: 'voice/skipper.mp3', skipper2: 'voice/skipper2.mp3',   // practice mode's coach
     vents: 'music/vents.m4a', pursuit_vents: 'music/pursuit_vents.m4a',
-    brass: 'music/brass.m4a', brass_slow: 'music/brass_slow.m4a',   // the Black Sea Brass bonus round and practice band (7/8, 2026-12-01)   // item 2 (2026-12-01): the Vents (6/8) and its chase
+    brass: 'music/brass.m4a', brass_noir: 'music/brass_noir.m4a',   // the Black Sea Brass bonus round and practice bands (7/8, 2026-12-01)   // item 2 (2026-12-01): the Vents (6/8) and its chase
     ev_milky: 'sfx/ev_milky.m4a', ev_sub: 'sfx/ev_sub.m4a', ev_duck: 'sfx/ev_duck.m4a', ev_tentacle: 'sfx/ev_tentacle.m4a', ev_snore: 'sfx/ev_snore.m4a',
     ev_lightning: 'sfx/ev_lightning.m4a', ev_chime: 'sfx/ev_chime.m4a', ev_wink: 'sfx/ev_wink.m4a',
     ambience: 'sfx/ambience.m4a', divestart: 'sfx/divestart.m4a', pursuit: 'sfx/pursuit.m4a', eye: 'sfx/eye.m4a',
@@ -9015,10 +9015,14 @@ const Bed = (() => {
     // its text prompts kept coming back in 4/4. Both versions follow the score: 58 bars (intro 4, A 8, A' 8, B 8, B' 8, A'' 8,
     // break 4, A 8, tag 2), bar 1 at 0:00. Measured with v2/tools/seven.js: true 7/8 (spectral self-similarity peaks at 7, 14, 21,
     // 28 eighths, none at 6 or 8), grouping 2+2+3 with the tapan's DUM on beat 1. beat = a quarter (the short group), bpb = 3.5.
-    //   brass: Suno 5ca7200e (fast take 1, the teacher's pick), quarter 139.99, drift within ~10 ms (20 ms twice)
-    //   brass_slow: Suno 36285887 (downtempo take 2), quarter 70.0, drift within ~3 ms (30 ms around bars 6-10)
+    //   brass: Suno 5ca7200e (fast take 1, "V1"; kept at its own tempo at the teacher's request), quarter 139.99, drift ~10 ms
+    //   brass_noir: Suno c90066b4 (the teacher's pick, 2026-12-01 night: "take 2 of noir being the best, overall"), a cover of a
+    //     score-performed take (score v2/music-raw/midi/blacksea_110.mid, quarter 110) re-played as live Balkan brass + surf noir
+    //     (tremolo guitar, vibraphone, spring echo). Quarter 108.81, 2+2+3: Suno's own beat map groups each bar 4 + 3 eighths from
+    //     bar 1 at 0.10 s; true 7/8 in its first two minutes (self-similarity peaks at 7, 14, 21, 28 eighths). A re-performance, so
+    //     its timing breathes: the loop is its steadiest 16 bars (8-23, drift within ~18 ms); later bars wander up to ~45 ms.
     brass: { beat: 0.42862, first: -0.0043, bpb: 3.5, meter: '7/8', countBar: 3, loopFrom: 4, loopTo: 56, key: 43, gain: 0.95 },
-    brass_slow: { beat: 0.8571, first: -0.0026, bpb: 3.5, meter: '7/8', countBar: 3, loopFrom: 4, loopTo: 56, key: 43, gain: 0.8 },
+    brass_noir: { beat: 0.5514, first: 0.0975, bpb: 3.5, meter: '7/8', countBar: 7, loopFrom: 8, loopTo: 24, key: 43, gain: 0.9 },
   };
   const ZONE_TRACK = { shelf: 'shelf', twilight: 'twilight', midnight: 'midnight', floor: 'floor', vents: 'vents', trench: 'trench' };
   // which music each dive section gets (anything else: the zone's own track)
@@ -9218,9 +9222,10 @@ const Voice = (() => {
     count6: { count: true, gain: 0.78, lines: ['One.', 'Two.', 'Three.', 'Four.', 'Five.', 'Six.'],
       // each line starts 60 ms before its word's onset (measured, 5 ms frames), like One-Four above
       seg: [[0.145, 0.64], [1.12, 1.605], [2.13, 2.58], [3.14, 3.63], [4.125, 4.555], [5.02, 5.67]], lg: [0.97, 1.95, 1.64, 1.64, 1.06, 2.63] },
-    // 7/8 count-ins (2026-12-01, the Black Sea Brass bonus round): "Seven." for the seventh eighth. Same voice and flow, node
-    // 5wjtVDezVcZ9ur1EvE2N, take b (generation oR9xhIwvyzuFE9Yu6tED), its middle one of three; levelled like count6.
-    count7: { count: true, gain: 0.78, lines: ['Seven.'], seg: [[1.285, 1.86]], lg: [1.11] },
+    // 7/8 count-ins (2026-12-01, the Black Sea Brass bonus round): a clipped "Sev'n" for the seventh eighth (a full "Seven" is
+    // two syllables and didn't fit the noir band's eighths, 0.28 s). Same voice and flow, node bf1UfT6xWje4AmcK9nXK, take a
+    // (generation PjH0OvaLCHsyeVVGwhzB), its middle one of three (0.24 s of speech); levelled like count6.
+    count7: { count: true, gain: 0.78, lines: ['Seven.'], seg: [[0.7, 1.04]], lg: [0.76] },
     pell2: { radio: true, gain: 0.46, lines: [   // 0.52 → 0.46 after measuring speech loudness the same way as the rest
       'Mega lamp! The whole canyon is lit up! Is that you? That is you!', 'Topside! Our instruments say mega! We did not know they said mega!',
       'The jellies are rising! They only do that for good readers! I made that up! It is true now!',
@@ -9339,9 +9344,9 @@ const Voice = (() => {
   function sayCount(c, at, gap) {
     const gain = c.accent ? 1.25 : 0.8;
     if (c.set === 'count') return play(c.set, c.i, { at, interrupt: false, gain });
-    // the quick eighth counts: a word that can't fit its eighth (most need 0.2 s, two-syllable "Seven" 0.3 s) is left out unless
+    // the quick eighth counts: a word that can't fit its eighth (most need 0.2 s, "Sev'n" 0.25 s) is left out unless
     // it is an accent; an accent may run on to the next accent (two or three eighths later)
-    const need = c.set === 'count7' ? 0.3 : 0.2, fast = gap > 0 && gap < need;
+    const need = c.set === 'count7' ? 0.25 : 0.2, fast = gap > 0 && gap < need;
     if (fast && !c.accent) return 0;
     return play(c.set, c.i, { at, interrupt: false, gain, maxDur: (fast ? 2 * gap : gap) * 0.97 });
   }
@@ -11386,7 +11391,7 @@ Game.screen('soundtrack', {
       { id: 'top', name: 'Topside', note: 'Before and after the dive.' },
       { id: 'dive', name: 'Dives', note: 'One song for each ocean zone. Down to the Floor, the deeper the zone, the faster the song; the Vents switch to six-eight.' },
       { id: 'section', name: 'Sections', note: 'Special sections of a dive get their own music, fitted to the zone song’s tempo. Pursuit (Shelf) and Ink Storm are twice as fast: in a dive, every beat you read is two of theirs.' },
-      { id: 'bonus', name: 'Bonus round', note: 'The Wedding Wreck: a ghost brass band in seven-eight, grouped 2 + 2 + 3. The same tune twice: slow and echoing, then twice as fast and dry. The lamp counts the seven eighths, the group starts bright.' },
+      { id: 'bonus', name: 'Bonus round', note: 'The Wedding Wreck: a ghost brass band in seven-eight, grouped 2 + 2 + 3, in two takes on the same tune: the noir band, then the fast one. The lamp counts the seven eighths, the group starts bright.' },
       { id: 'fanfare', name: 'Fanfares', note: 'Short stingers from the Survey Report.' },
     ];
     const T = [
@@ -11418,9 +11423,9 @@ Game.screen('soundtrack', {
       { id: 'storm', g: 'section', name: 'Ink Storm', where: 'Ink Storm sections', art: 'c_octotwins', dur: 119.72,
         desc: 'A dense electronic storm. Rolling toms and shakers, swirling arpeggios, tremolo guitar and churning sub bass.' },
       // the 7/8 bonus round (2026-12-01, src/46_bonus.js): Suno performing an original 7/8 score (v2/tools/balkan78.py)
-      { id: 'brass_slow', g: 'bonus', name: 'Black Sea Brass (Downtempo)', where: 'The Wedding Wreck · stage I · 7/8', art: 'bg_wreck', dur: 176.08,
-        desc: 'Seven-eight, slow and drenched in echo: the ghost band waking up in the wreck. Count ONE two THREE four FIVE six seven.' },
-      { id: 'brass', g: 'bonus', name: 'Black Sea Brass', where: 'The Wedding Wreck · stages II and III · 7/8', art: 'bg_wreck', dur: 87.32,
+      { id: 'brass_noir', g: 'bonus', name: 'Black Sea Brass (Noir)', where: 'The Wedding Wreck · stage I · 7/8', art: 'bg_wreck', dur: 191.6,
+        desc: 'Balkan brass meets surf noir: live horns, tuba and tapan with tremolo guitar, vibraphone and spring echo. Count ONE two THREE four FIVE six seven.' },
+      { id: 'brass', g: 'bonus', name: 'Black Sea Brass (Fast)', where: 'The Wedding Wreck · stages II and III · 7/8', art: 'bg_wreck', dur: 87.32,
         desc: 'The same tune at full speed: blaring trumpets, tenor horns on the off-beats, the tuba on every group and the tapan on beat one.' },
       { id: 'logged', g: 'fanfare', name: 'Logged!', where: 'A creature Logged, or a Fair Copy', art: 'keel', dur: 4.8, file: 'sfx/logged.m4a',
         desc: 'Plays on the Survey Report when a dive logs a new creature or earns a Fair Copy.' },
@@ -11629,7 +11634,7 @@ const Practice = (() => {
   const BANDS = [{ id: 'reggae', name: 'Kelp Skank' }, { id: 'surf', name: 'Surf Noir' }, { id: 'pulse', name: 'Pulse' },
     { id: 'funk', name: 'Funk' }, { id: 'march', name: 'March' }, { id: 'click', name: 'Click only' },
     // 7/8 only: the Black Sea Brass recordings (the bonus round's songs); the recording sets the tempo
-    { id: 'brass_slow', name: 'Black Sea Brass, slow', meter: '7/8', track: 'brass_slow' }, { id: 'brass', name: 'Black Sea Brass', meter: '7/8', track: 'brass' }];
+    { id: 'brass_noir', name: 'Black Sea Brass, noir', meter: '7/8', track: 'brass_noir' }, { id: 'brass', name: 'Black Sea Brass, fast', meter: '7/8', track: 'brass' }];
   const SHAPES = [{ id: 'mixed', name: 'Mixed' }, { id: 'plain', name: 'Plain' }, { id: 'call', name: 'Call & response' }, { id: 'mimic', name: 'Mimic' },
     { id: 'build', name: 'Build' }, { id: 'thin', name: 'Thin out' }, { id: 'hush', name: 'Hush' }, { id: 'storm', name: 'Storm' }, { id: 'motif', name: 'Motif' }, { id: 'retro', name: 'Retrograde' }];
   const COUNTS = [{ id: '', name: 'None' }, { id: 'numbers', name: '1 e & a' }, { id: 'takadimi', name: 'Takadimi' }, { id: 'kodaly', name: 'Kodály' },
@@ -11939,7 +11944,7 @@ Game.screen('practice', {
       const rec = Practice.BANDS.find(x => x.id === opt.band && x.track), tr = rec && Bed.TRACKS[rec.track];
       if (tr) { opt.bpm = Math.round(60 / tr.beat); tempo.value = opt.bpm; showBpm(); }
       tempo.disabled = !!tr; tempoRow.classList.toggle('pr-locked', !!tr);
-      bandNote.textContent = tr ? 'the real recording plays, so it sets the tempo: ' + opt.bpm + ' BPM' + (rec.id === 'brass_slow' ? ' (slow, with lots of echo)' : ' (fast and dry)') : kind === 'a' ? 'in 7/8 you can also play along with the Black Sea Brass recordings (slow or fast)' : '';
+      bandNote.textContent = tr ? 'the real recording plays, so it sets the tempo: ' + opt.bpm + ' BPM' + (rec.id === 'brass_noir' ? ' (the noir band, with echo)' : ' (fast and dry)') : kind === 'a' ? 'in 7/8 you can also play along with the Black Sea Brass recordings (noir or fast)' : '';
       start.disabled = !mine.length;
       startSub.textContent = mine.length ? '' : 'pick at least one rhythm';
       summary(mine);
@@ -12678,7 +12683,7 @@ Game.screen('shallows', {
     // ---------------------------------------------------------------- state
     let run = null, cur = null, raf = 0, combo = 0, tier = 0, stamped = 0, ended = false, hold = null, lastSpawn = 0, misses = 0, talked = 0;
     let partOpen = false, partNext = 0, partTimer = 0, maxCombo = 0, goldenBars = 0, bedP = null;
-    // 7/8's Black Sea Brass bands play the real recording (src/00_media.js Bed), which sets the tempo; the slow one gets echo
+    // 7/8's Black Sea Brass bands play the real recording (src/00_media.js Bed), which sets the tempo; the noir one gets echo
     const recBand = Practice.BANDS.find(x => x.id === o.band && x.track && Practice.bandOk(x, o.meter)) || null;
     const strays = [], stamps = [], timers = [], partPads = new Map();
     const later = (ms, fn) => timers.push(setTimeout(fn, ms));
@@ -12821,7 +12826,7 @@ Game.screen('shallows', {
           },
         },
       });
-      if (track) { bedP = Bed.start({ transport: run.transport, track, bars: plan.bars, countIn: o.countIn || 1, wet: recBand.id === 'brass_slow' ? 0.7 : 0, program: [{ bar0: 0 }] }); bedP.setIntensity(2); }
+      if (track) { bedP = Bed.start({ transport: run.transport, track, bars: plan.bars, countIn: o.countIn || 1, wet: recBand.id === 'brass_noir' ? 0.3 : 0, program: [{ bar0: 0 }] }); bedP.setIntensity(2); }
       // the Counting Engine counts in out loud (every beat of the count-in, up to four per bar), beat 1 of every bar accented
       // (teacher, 2026-12-01: "ONE two three four ONE two three four"), the 1 brighter on screen
       // (6/8: all six eighths, "ONE two three FOUR five six": Voice.countInCalls)
@@ -13008,10 +13013,11 @@ Game.screen('shallows', {
  * A wedding ship sank in the Black Sea (whose deep water keeps wrecks almost perfectly); its ghost brass band still plays in 7/8.
  *  - Earned: a dive read at 85% or better offers it on the Survey Report (src/50_report.js); after that the Field Guide has it
  *    too, with the relics found so far (src/30_guide.js). It never changes depth, creatures or mastery: it is a bonus.
- *  - Three stages, slow to fast and wet to dry, on the two Black Sea Brass recordings (Bed.TRACKS brass_slow / brass, the same
- *    7/8 tune at quarter = 70 and 140; src/00_media.js):
- *      I   The band wakes:   slow, lots of reverb and echo; quarters, dotted quarters and eighths (8 bars)
- *      II  The procession:   the band doubles the tempo; only the big groups (quarters and dotted quarters), a little echo (8)
+ *  - Three stages, slower to faster and wet to dry, on two different Black Sea Brass recordings in G minor (teacher, 2026-12-01
+ *    night: "Better to have two distinct/different ... tracks in the same key than 1 track slowed and sped up"): the noir one
+ *    (Bed.TRACKS brass_noir, quarter 109: live Balkan brass with surf guitar and vibraphone) and "V1" (brass, quarter 140):
+ *      I   The band wakes:   the noir band with extra echo; quarters, dotted quarters and eighths (8 bars)
+ *      II  The procession:   the fast band; only the big groups (quarters and dotted quarters), a little echo (8)
  *      III The wedding:      eighth notes, dry (8). II and III are one run, so the music never stops between them.
  *    Count-ins count the eighths with the groups accented: "ONE two THREE four FIVE six seven" (Voice.countInCalls); at the fast
  *    tempo the voice keeps to the group starts and the click plays every eighth.
@@ -13026,6 +13032,8 @@ Voice.addSets({
     'They\u2019re doubling the tempo! Hold on to your snorkel!',
     'Eighth notes! The whole wedding is dancing!'],
     seg: [[0.06, 6.47], [6.79, 9.83], [10.05, 12.84]], lg: [0.525, 0.442, 0.473] },
+  // the tempo now goes from 109 to 140 (two different recordings), so Pell no longer says "doubling" (node 86eJ0tiPJ1mYznQWGfdo, take a)
+  pell9: { radio: true, gain: 1, lines: ['They\u2019re picking up the tempo! Hold on to your snorkel!'], seg: [[0, 3.24]], lg: [0.394] },
   keel5: { gain: 1, lines: [
     'Seven eighths to a bar. Two, two, three. Count with me.',
     'The band thanks you. Something floated up from the wreck.',
@@ -13048,7 +13056,7 @@ const Bonus = (() => {
   const OFFER_AT = 0.85, RELIC_AT = 0.8;
   const state = st => { const b = st.bonus || (st.bonus = {}); b.relics = b.relics || []; b.rounds = b.rounds || 0; return b; };
   const found = st => !!(st && st.bonus && st.bonus.found);
-  const ready = () => !!(Bed.TRACKS.brass && Bed.TRACKS.brass_slow);
+  const ready = () => !!(Bed.TRACKS.brass && Bed.TRACKS.brass_noir);
   // rhythms for each stage (7/8 = two quarter-note groups and a dotted-quarter group; src/36_practice.js fits them the same way)
   const POOL = {
     I: { q: 1, ee: 1, rq: 0.25, c_qd: 1, c_eee: 1, c_qe: 0.8, c_eq: 0.6 },
@@ -13067,8 +13075,8 @@ const Bonus = (() => {
       return { track, countIn, wet, sections, bars: all.length, text: '7/8 | ' + all.join(' | ') + ' |', pageText: s => '7/8 | ' + s.text.join(' | ') + ' |' };
     };
     return [
-      part('brass_slow', 2, 0.8, [{ stage: 0, name: 'I · The band wakes', sub: 'slow and echoing · quarter = 70', wet: 0.8, text: bars(POOL.I, 8, seed + ':I') }]),
-      part('brass', 1, 0.25, [{ stage: 1, name: 'II · The procession', sub: 'twice as fast · the big groups', wet: 0.25, text: bars(POOL.II, 8, seed + ':II') },
+      part('brass_noir', 2, 0.4, [{ stage: 0, name: 'I · The band wakes', sub: 'the noir band, echoing · quarter = 109', wet: 0.4, text: bars(POOL.I, 8, seed + ':I') }]),
+      part('brass', 1, 0.15, [{ stage: 1, name: 'II · The procession', sub: 'faster · the big groups', wet: 0.15, text: bars(POOL.II, 8, seed + ':II') },
         { stage: 2, name: 'III · The wedding', sub: 'eighth notes · dry', wet: 0, text: bars(POOL.III, 8, seed + ':III') }]),
     ];
   }
@@ -13086,7 +13094,7 @@ Game.screen('bonus', {
     root.classList.add('d2-screen', 'bn-screen');
     Music.stop(0.8); Ambience.set(0.06);
     Ocean.scene('wreck'); Ocean.keel(true, { y: 0.3 }); Ocean.focusY(0.38); Ocean.depth(0.75); Ocean.lamp(1); Ocean.danger(0); Ocean.eye(0); Ocean.beyond(0);
-    Media.need(['brass_slow', 'brass'], true);
+    Media.need(['brass_noir', 'brass'], true);
 
     // ---------------------------------------------------------------- layout (the dive's parts, so NoteFit sizes the notation the same way)
     const STAGES = ['I', 'II', 'III'];
@@ -13192,7 +13200,7 @@ Game.screen('bonus', {
       if (!track) { caption('Lowering the hydrophone', 'the band is still far away…', 4000); Media.when(part.track, () => later(60, () => playPart(k))); return; }
       Input.attach(root); U.wake(true); Snd.init();
       const bpm = track.bpm;
-      metaTitle.textContent = 'Black Sea Brass' + (k ? '' : ' (slow)') + ' · 7/8 (2+2+3) · ' + Math.round(bpm) + ' BPM';
+      metaTitle.textContent = 'Black Sea Brass' + (k ? '' : ' (noir)') + ' · 7/8 (2+2+3) · ' + Math.round(bpm) + ' BPM';
       run = Run.start({
         bpm, countIn: part.countIn, lead: 1.1,
         expect: { rhythm: part.text, at: 0, lanes: 'one', windows: Phone.is() ? Phone.windows(bpm, meter) : 'reading', holds: 'long', holdMin: 1,
@@ -13304,8 +13312,8 @@ Game.screen('bonus', {
         results.push({ res, strays: strays.slice(), part });
         if (k === 0) {
           myBed.stop(3.5);   // the slow band rings out under the announcement
-          const d = speak('TOPSIDE', 'They’re doubling the tempo! Hold on to your snorkel!', '#7FF0D8');
-          caption('Faster!', 'The band doubles the tempo', 2200);
+          const d = speak('TOPSIDE', 'They’re picking up the tempo! Hold on to your snorkel!', '#7FF0D8');
+          caption('Faster!', 'The band picks up the tempo', 2200);
           later(Math.max(1200, d * 1000 + 200), () => playPart(1));
         } else {
           myBed.stop(3);
@@ -13348,7 +13356,7 @@ Game.screen('bonus', {
         U.el('div', U.el('small', { text: 'Keel, metronome of the Survey' }), U.el('p', { text: '“' + verdict + '”' }))));
       const tile = (n, of, what, cls) => U.el('div.r2-tile' + (cls ? '.' + cls : ''), U.el('b', { text: String(n) }), of != null ? U.el('i', { text: '/ ' + of }) : null, U.el('span', { text: what }));
       sheet.appendChild(U.el('div.r2-tiles', tile(read, notes, 'notes read'), tile(extra, null, extra === 1 ? 'extra tap' : 'extra taps', extra ? 'warn' : ''), tile(b.relics.length, 7, 'relics found', 'full')));
-      const NAMES = ['I · The band wakes (slow, quarter = 70)', 'II · The procession (fast, quarter = 140)', 'III · The wedding (fast eighths)'];
+      const NAMES = ['I · The band wakes (noir, quarter = 109)', 'II · The procession (fast, quarter = 140)', 'III · The wedding (fast eighths)'];
       sheet.appendChild(U.el('div.bn-stagebars', per.map((s, i) => U.el('div.bn-stagebar', { style: { '--p': s.n ? s.hit / s.n : 0 } },
         U.el('b', { text: NAMES[i] }), U.el('div.sh-bar', U.el('i')), U.el('small', { text: s.n ? Math.round(100 * s.hit / s.n) + '% read (' + s.hit + ' of ' + s.n + ')' : '—' })))));
       if (relic) sheet.appendChild(U.el('div.bn-relic.new', { style: { '--glow': relic.glow } }, U.el('img', { attrs: { src: 'assets/art/' + relic.art + '.jpg', alt: '' } }),
@@ -13357,7 +13365,7 @@ Game.screen('bonus', {
       sheet.appendChild(U.el('div.bn-relics', Bonus.RELICS.map(r => { const has = b.relics.indexOf(r.id) >= 0; return U.el('div.bn-relic-mini' + (has ? '.has' : ''), { style: { '--glow': r.glow }, attrs: { title: has ? r.name : 'Still in the wreck' } }, U.el('img', { attrs: { src: 'assets/art/' + r.art + '.jpg', alt: has ? r.name : '' } })); })));
       sheet.appendChild(U.el('div.r2-note', 'Bonus rounds never change your depth or creatures. Want more 7/8? Practice it in the Shallows, with the Black Sea Brass band, slow or fast.'));
       const again = U.el('button.btn2.primary.big', { type: 'button', text: '🎺 Play the wreck again', on: { click: () => Game.go('bonus', {}, { replace: true }) } });
-      const prac = U.el('button.btn2.sh-custom', { type: 'button', text: '🏖 Practice 7/8', on: { click: () => { const p = Practice.state(st); p.last = Object.assign({}, p.last, { meter: '7/8', cells: ['q', 'ee', 'c_qd', 'c_eee', 'c_qe', 'c_eq'], band: 'brass_slow' }); Game.save(); Game.go('practice', {}, { replace: true }); } } });
+      const prac = U.el('button.btn2.sh-custom', { type: 'button', text: '🏖 Practice 7/8', on: { click: () => { const p = Practice.state(st); p.last = Object.assign({}, p.last, { meter: '7/8', cells: ['q', 'ee', 'c_qd', 'c_eee', 'c_qe', 'c_eq'], band: 'brass_noir' }); Game.save(); Game.go('practice', {}, { replace: true }); } } });
       const guide = U.el('button.btn2.ghost', { type: 'button', text: 'Field Guide', on: { click: () => Game.go('line', {}, { replace: true }) } });
       sheet.appendChild(U.el('div.row.sh-actions', again, prac, guide));
       root.appendChild(sheet);
