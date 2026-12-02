@@ -692,6 +692,25 @@ body[data-screen="dive"] .d2-screen, body[data-screen="shallows"] .d2-screen { t
 @media (max-width: 720px) { .d2-tapbtn { width: 42px; padding: 0; justify-content: center; } .d2-tapbtn span { display: none; } }
 @media (max-height: 520px) { .d2-tapbtn { height: 34px; } }
 @media (max-height: 520px) and (max-width: 720px) { .d2-tapbtn { width: 34px; } }
+
+/* ---------------------------------------------------------------- light graphics (2026-12-01; html.lite: iPhone, iPad, Android,
+   Chromebook; src/02_gfx.js). Phones kept running hot with the page open. Mac and PC keep everything above.
+   - No frosted-glass blur: a blur behind a panel is redone on every frame the ocean under it moves. Glass gets more solid.
+   - The backdrop painting holds still (no slow drift), and its lamp/depth brightness is a dark overlay (same maths as
+     brightness() below 1) instead of a filter on the whole screen. The Full Lamp colour shift is left to the bloom layer.
+   - Glowing lamp segments and "new" badges keep their glow but stop pulsing (box-shadow pulses repaint every frame). */
+html.lite { --glass: rgba(9, 13, 30, .84); --glass-2: rgba(16, 22, 46, .9); }
+html.lite *, html.lite *::before, html.lite *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.lite .d2-radio { background: rgba(8, 12, 28, .9); }
+html.lite .toast { background: rgba(10, 14, 32, .97); }
+html.lite .oc-bg { animation: none; transform: scale(1.06); }
+html.lite .oc-back { filter: none !important; transition: none; }
+html.lite .oc-back::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: #000;
+  opacity: calc(.38 - var(--oc-lamp) * .38 + var(--oc-depth) * .18 - var(--oc-full, 0) * .05); transition: opacity 1.2s; }
+html.lite .d2-lamp .d2-segs i.on, html.lite .g2-new { animation: none; }
+html.lite .d2-sight { background: rgba(6, 10, 24, .86); }
+html.lite .s2-track { background: rgba(9, 13, 30, .84); }
+html.lite .ms-btn { background: rgba(9, 13, 30, .9); }
 /* Soundtrack screen: a sticky player (painting, count lamp, seek, controls) beside the track list; on phones the
    player is a compact bar stuck to the top while the list scrolls under it. */
 body[data-screen="soundtrack"] .oc-vignette { background: radial-gradient(ellipse 120% 90% at 50% 30%, transparent 30%, rgba(2, 3, 10, .82) 100%), rgba(2, 3, 10, .42); }
@@ -799,7 +818,7 @@ body[data-screen="line"] .screen.is-on, body[data-screen="report"] .screen.is-on
 </style></head><body data-screen="title">
 <div id="ocean" aria-hidden="true"></div><div id="app"></div>
 <script>
-window.DC_BUILD = 'Dec 1, 2026 3:02 PM';
+window.DC_BUILD = 'Dec 1, 2026 4:35 PM';
 /*
  * RT: the rhythm model ("rhythm theory").
  *
@@ -8677,7 +8696,22 @@ const Media = (() => {
     if (!c) return Promise.reject(new Error('no audio'));
     return new Promise((res, rej) => { const p = c.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); });
   }
-  const queue = [], loading = {};
+  // Light graphics (src/02_gfx.js: phones, tablets, Chromebooks; 2026-12-01, phones still ran hot): a dive song is kept
+  // only up to the end of its loop, plus 2 s (Bed.start never plays past loopTo; the ring-out is under 0.6 s). The Floor's
+  // five songs: about 90 MB in memory instead of 230 MB. Nothing you can hear changes. Mac and PC keep whole songs
+  // (teacher: "Do not make the game lighter on Mac or PC").
+  function keepUsed(id, b) {
+    const t = typeof Bed !== 'undefined' && Bed.TRACKS[id];
+    if (!t || typeof Gfx === 'undefined' || !Gfx.lite) return b;
+    const len = Math.min(b.length, Math.ceil((t.first + t.loopTo * (t.bpb || 4) * t.beat + 2) * b.sampleRate));
+    if (len > b.length - b.sampleRate * 5) return b;   // less than 5 s to save: keep it whole
+    try {
+      const nb = decoderFor(48000, 2).createBuffer(b.numberOfChannels, len, b.sampleRate);
+      for (let ch = 0; ch < b.numberOfChannels; ch++) nb.getChannelData(ch).set(b.getChannelData(ch).subarray(0, len));
+      return nb;
+    } catch (e) { return b; }
+  }
+  const queue = [], loading = {}, cancelled = {};
   let busy = false;
   function pump() {
     if (busy || !started) return;
@@ -8686,18 +8720,29 @@ const Media = (() => {
     if (!id) return;
     busy = true; loading[id] = true;
     fetch(url(AUDIO[id])).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-      .then(ab => decode(ab, isVoice(id))).then(b => { buf[id] = b; if (Bed.TRACKS[id]) Bed.align(id, b); (waits['a:' + id] || []).forEach(f => f(b)); delete waits['a:' + id]; })
+      .then(ab => decode(ab, isVoice(id))).then(b => {
+        if (cancelled[id]) { delete cancelled[id]; return; }   // let go of while it loaded (Media.drop): don't keep it
+        b = keepUsed(id, b); buf[id] = b; if (Bed.TRACKS[id]) Bed.align(id, b); (waits['a:' + id] || []).forEach(f => f(b)); delete waits['a:' + id];
+      })
       .catch(e => { failed[id] = true; console.warn('[Media] ' + id + ' not loaded:', e && e.message); })
       .then(() => { busy = false; delete loading[id]; pump(); });
   }
   // ask for sounds: front = before everything else waiting (the zone's songs when a dive is coming)
   function need(ids, front) {
-    ids = [].concat(ids).filter(id => AUDIO[id] && !buf[id] && !loading[id]);
+    ids = [].concat(ids);
+    ids.forEach(id => { delete cancelled[id]; });   // wanted again: keep it when it arrives
+    ids = ids.filter(id => AUDIO[id] && !buf[id] && !loading[id]);
     ids.forEach(id => { const i = queue.indexOf(id); if (i >= 0) queue.splice(i, 1); delete failed[id]; });
     if (front) queue.unshift.apply(queue, ids); else queue.push.apply(queue, ids);
     pump();
   }
-  const drop = ids => [].concat(ids).forEach(id => { delete buf[id]; });
+  // let go of sounds: also out of the queue, and one still loading is not kept when it arrives (2026-12-01: the title song,
+  // 38 MB, stayed in memory for good when a student left the title screen before it finished loading)
+  const drop = ids => [].concat(ids).forEach(id => {
+    delete buf[id];
+    const i = queue.indexOf(id); if (i >= 0) queue.splice(i, 1);
+    if (loading[id]) cancelled[id] = true;
+  });
   function load() {
     if (started || typeof fetch === 'undefined') return;
     started = true;
@@ -9158,6 +9203,40 @@ const Ambience = (() => {
     }
     return node;
   };
+})();
+/*
+ * Light graphics for phones, tablets and Chromebooks (teacher, 2026-12-01: "Some students continue to report heating on
+ * iphones and lag on chromebooks. If sacrifices need to be made for smooth operation consider the following order of
+ * importance: iPhone, Mac, PC, iPad, Android, Chromebook." and "Do not make the game lighter on Mac or PC.")
+ *
+ *   Gfx.kind   'iphone' | 'ipad' | 'android' | 'chromebook' | 'mac' | 'pc'
+ *   Gfx.lite   true on iPhone, iPad, Android and Chromebook; false on Mac and PC (they keep the full look)
+ *
+ * What light graphics change (nothing about reading, judging or sound):
+ *  - CSS (src/css/10_v2.css, "light graphics"): no frosted-glass blur behind panels (more solid glass instead), the
+ *    backdrop painting holds still instead of drifting, its lamp/depth brightness is a dark overlay instead of a
+ *    full-screen colour filter, and the glowing lamp segments stop pulsing (they still glow).
+ *  - The ocean canvas (src/10_ocean.js): drawn at most 30 times a second in a run and 20 on the menus (Mac/PC: 60 and
+ *    ~40), at no more than one canvas pixel per screen point, and with the medium amount of plankton and jellies.
+ * Why these: an iPhone keeps up at full speed, so it never looked "slow" to the old automatic step-down; it just ran
+ * its graphics chip flat out the whole time the page was open, and got hot. Blur behind a panel has to be redone every
+ * time anything under it moves, and the ocean under it moves all the time.
+ * For testing on a computer: add ?gfx=lite (or ?gfx=full on a phone) to the address. Only for that page load.
+ */
+const Gfx = (() => {
+  'use strict';
+  const nav = typeof navigator !== 'undefined' ? navigator : {};
+  const ua = nav.userAgent || '', touch = nav.maxTouchPoints || 0;
+  const kind = /iPhone|iPod/.test(ua) ? 'iphone'
+    : /iPad/.test(ua) || (/Macintosh/.test(ua) && touch > 1) ? 'ipad'   // iPads ask for desktop sites as a "Macintosh"
+    : /CrOS/.test(ua) ? 'chromebook'
+    : /Android/.test(ua) ? 'android'
+    : /Macintosh|Mac OS X/.test(ua) ? 'mac'
+    : 'pc';
+  const ask = typeof location !== 'undefined' ? (/[?&]gfx=(lite|full)\b/.exec(location.search) || [])[1] : null;
+  const lite = ask ? ask === 'lite' : !(kind === 'mac' || kind === 'pc');
+  if (typeof document !== 'undefined') document.documentElement.classList.toggle('lite', lite);
+  return { kind, lite };
 })();
 /*
  * Deeper creatures (Deep Count 2 only; teacher, 2026-11-30: "not much increase in complexity", and a difficulty
@@ -9982,13 +10061,19 @@ const Ocean = (() => {
   // at most ~60 fps in a run (120 Hz screens used to draw it twice as often) and ~30-40 fps on the menus, and if frames
   // still run slow it steps down a quality level by itself (fewer jellies, plankton, aurora curtains; smaller canvas).
   // Q: 2 full, 1 medium, 0 light. Only ever steps down, for this visit (a reload starts at full again).
-  const BUDGET = [0.6e6, 1.0e6, 1.8e6], JELLIES = [4, 7, 11], SNOW = [60, 100, 140];
-  let Q = 2, slowWins = 0, winT = 0, winN = 0;
+  // Light graphics (src/02_gfx.js: iPhone, iPad, Android, Chromebook; 2026-12-01, phones still ran hot): a smaller canvas
+  // (at most one canvas pixel per screen point), 30 fps in a run and 20 on the menus, and the medium amount of everything.
+  // Mac and PC keep the full ocean.
+  const LITE = typeof Gfx !== 'undefined' && Gfx.lite;
+  const BUDGET = LITE ? [0.35e6, 0.5e6, 0.7e6] : [0.6e6, 1.0e6, 1.8e6], JELLIES = [4, 7, 11], SNOW = [60, 100, 140];
+  const DPR_MAX = LITE ? 1 : 1.5, RUN_MS = LITE ? 28 : 11, MENU_MS = LITE ? 45 : 25;   // least ms between drawn frames (a little under 33 and 50, so 60 Hz and 120 Hz screens both land on 30 and 20)
+  let Q = LITE ? 1 : 2, slowWins = 0, winT = 0, winN = 0;
   function watch(gap) {
     if (document.hidden || gap > 250) { winT = winN = 0; return; }   // tab switches and one-off hiccups don't count
     winT += gap; winN++;
     if (winT < 2000) return;
-    const avg = winT / winN, slow = avg > (beatFn ? 1000 / 45 : 1000 / 22);   // a run below ~45 fps, a menu below ~22
+    // slow = well under the frame rate we aim for: a run below ~45 fps (light: ~22), a menu below ~22 (light: ~14)
+    const avg = winT / winN, slow = avg > (beatFn ? (LITE ? 1000 / 22 : 1000 / 45) : (LITE ? 1000 / 14 : 1000 / 22));
     winT = winN = 0;
     if (!slow) { slowWins = 0; return; }
     if (++slowWins < 2 || Q === 0) return;   // two slow windows in a row (4 s): step down
@@ -10016,7 +10101,7 @@ const Ocean = (() => {
   }
   function resize() {
     W = host.clientWidth || innerWidth; H = host.clientHeight || innerHeight;
-    dpr = Math.min(1.5, window.devicePixelRatio || 1, Math.sqrt(BUDGET[Q] / Math.max(1, W * H)));
+    dpr = Math.min(DPR_MAX, window.devicePixelRatio || 1, Math.sqrt(BUDGET[Q] / Math.max(1, W * H)));
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   }
   function flake(anywhere) {
@@ -10161,7 +10246,7 @@ const Ocean = (() => {
   function frame(now) {
     raf = requestAnimationFrame(frame);
     const gap = now - last;
-    if (gap < (beatFn ? 11 : 25)) return;   // runs: at most ~60 fps on 90/120 Hz screens; menus: every other frame
+    if (gap < (beatFn ? RUN_MS : MENU_MS)) return;   // runs: at most ~60 fps on 90/120 Hz screens (light: 30); menus: ~40 (light: 20)
     watch(gap);
     const dt = Math.min(0.05, gap / 1000); last = now;
     keelY += (keelTo - keelY) * Math.min(1, dt * 1.6);   // Keel glides when the ocean window changes size (busy pages)
@@ -11775,12 +11860,12 @@ Game.screen('dive', {
       const isNew = Radio.saw(st, id);
       sighted.push({ id, isNew });
       reactTo = id;
-      sightEl.replaceChildren(U.el('small', { text: 'Sighting' + (e.rarity ? ' · ' + e.rarity : e.secret ? ' · secret' : '') }), U.el('b', { text: e.name }), isNew ? U.el('span', { text: 'NEW' }) : null);
+      sightEl.replaceChildren(U.el('small', { text: 'Sighting' + (e.rarity ? ' · ' + e.rarity : e.secret ? ' · secret' : '') }), U.el('b', { text: e.name }), ...(isNew ? [U.el('span', { text: 'NEW' })] : []));   // (a null child printed "null")
       sightEl.className = 'd2-sight on ' + (e.rarity || 'secret');
       clearTimeout(sighting.h); sighting.h = setTimeout(() => sightEl.classList.remove('on'), 5000);
     }
     function caption(text, sub, ms) {
-      cap.replaceChildren(U.el('b', { text }), sub ? U.el('span', { text: sub }) : null);
+      cap.replaceChildren(U.el('b', { text }), ...(sub ? [U.el('span', { text: sub })] : []));
       cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on');
       clearTimeout(caption.h); caption.h = setTimeout(() => cap.classList.remove('on'), ms || 2200);
     }
@@ -12099,7 +12184,9 @@ Game.screen('dive', {
       const out = Survey.finish(st, res, plan, { day, strays, bars });
       Game.save();
       const auto = res.meta && res.meta.autoDelay;
-      if (auto != null && res.meta.learned >= 6 && Math.abs(auto) > 0.015) {
+      // only a dive that mostly went well updates the saved tuning (2026-12-01, a student: "Every time I switch the difficulty
+      // the calibration resets and I have to recalibrate": a dive gone wrong used to carry its wrong delay into the next one)
+      if (auto != null && res.meta.learned >= 6 && Math.abs(auto) > 0.015 && (res.accuracy || 0) >= 0.6) {
         const audio = Math.max(-100, Math.min(400, Math.round(((Input.cal && Input.cal.audio) || 0) + auto * 1000)));
         Input.setCal({ audio });
         Ears.remember({ audio }).catch(() => {});
@@ -12216,7 +12303,7 @@ Game.screen('shallows', {
       return d;
     }
     function caption(text, sub, ms) {
-      cap.replaceChildren(U.el('b', { text }), sub ? U.el('span', { text: sub }) : null);
+      cap.replaceChildren(U.el('b', { text }), ...(sub ? [U.el('span', { text: sub })] : []));
       cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on');
       clearTimeout(caption.h); caption.h = setTimeout(() => cap.classList.remove('on'), ms || 2200);
     }
@@ -12717,6 +12804,14 @@ Game.screen('report', {
   };
   document.addEventListener('pointerdown', firstGesture, true);
   document.addEventListener('keydown', firstGesture, true);
+
+  // A hidden page is silent (students, 2026-12-01: after closing the game inside the Canvas app, or leaving it after Sonar
+  // Tuning, "the music continues to play in the background"). The audio clock pauses while the page is hidden and carries
+  // on when it comes back (src/core/audio.js wakes it, and so does any tap). A dive or practice run already ends when the
+  // page is hidden (Run). The Soundtrack player is an <audio> element and keeps playing, like any music player.
+  const hush = () => { const c = Snd.ctx; if (c && c.state === 'running') { const p = c.suspend(); if (p && p.catch) p.catch(() => {}); } };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
+  window.addEventListener('pagehide', hush);
 
   let pendingEars = null;
   const showEars = r => {
