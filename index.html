@@ -845,6 +845,21 @@ html.lite .bn-stages .d2-segs i.now { animation: none; }
 html.lite .bn-offer.top { animation: bn-up .9s .3s cubic-bezier(.2, .9, .2, 1) both; }
 .bn-offer.top > b { display: block; font: 700 clamp(22px, 4vw, 28px)/1.1 var(--font-display); color: #fff3cf; margin: 4px 0 2px; }
 .bn-rewards { margin: 4px 0 12px; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #f2e4c4; }
+
+/* the Wreck Band (2026-12-02): musicians come back when their relic is gilded; band picture; the invitation on the offer */
+.bn-band-wrap { margin: 8px 0 4px; }
+.bn-band-label { font: 700 11px var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: #7a4e0e; }
+.bn-guide .bn-band-label { color: #ffd27a; }
+.bn-musicians { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.bn-mus { width: 58px; height: 58px; border-radius: 50%; background: #050505; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, .22); }
+.bn-mus img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) brightness(.4) contrast(1.3); opacity: .6; }
+.bn-mus.back { box-shadow: 0 0 0 2px #ffd27a, 0 0 16px color-mix(in srgb, var(--glow) 60%, transparent); }
+.bn-mus.back img { filter: none; opacity: 1; }
+.bn-relic.musician img { border-radius: 50%; }
+.bn-band-art { display: block; width: 100%; max-height: 260px; object-fit: cover; border-radius: 14px; margin: 8px 0; box-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 8px 30px rgba(0, 0, 0, .5); }
+.bn-band-art.gold { box-shadow: 0 0 0 2px #ffd27a, 0 0 30px rgba(255, 210, 122, .55); }
+.bn-offer .bn-invite { float: right; width: 92px; height: 92px; margin: -4px -6px 6px 10px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 22px rgba(255, 210, 122, .45); }
+@media (max-width: 440px) { .bn-mus { width: 44px; height: 44px; } .bn-offer .bn-invite { width: 64px; height: 64px; } }
 /* Soundtrack screen: a sticky player (painting, count lamp, seek, controls) beside the track list; on phones the
    player is a compact bar stuck to the top while the list scrolls under it. */
 body[data-screen="soundtrack"] .oc-vignette { background: radial-gradient(ellipse 120% 90% at 50% 30%, transparent 30%, rgba(2, 3, 10, .82) 100%), rgba(2, 3, 10, .42); }
@@ -952,7 +967,7 @@ body[data-screen="line"] .screen.is-on, body[data-screen="report"] .screen.is-on
 </style></head><body data-screen="title">
 <div id="ocean" aria-hidden="true"></div><div id="app"></div>
 <script>
-window.DC_BUILD = 'Dec 2, 2026 12:22 AM';
+window.DC_BUILD = 'Dec 2, 2026 2:00 AM';
 /*
  * RT: the rhythm model ("rhythm theory").
  *
@@ -8808,8 +8823,11 @@ const Media = (() => {
   const PRACTICE_ART = ['skipper', 'p_seastar', 'p_garibaldi', 'p_seal', 'p_hermit', 'p_leopard', 'p_otters', 'p_nudibranch', 'p_urchin', 'p_sandcrab', 'p_anemone', 'p_batray', 'p_sealion', 'p_anchovy'];
   // the Wedding Wreck (bonus round, 2026-12-01): its backdrop and the seven relics (src/46_bonus.js)
   const RELIC_ART = ['r_trumpet', 'r_tuba', 'r_tapan', 'r_clarinet', 'r_ring', 'r_amphora', 'r_bell'];
+  // the Wreck Band (2026-12-02, Suno visuals): a musician per relic, the wedding couple, the invitation, the band, stage backdrops
+  const WRECK_ART = ['m_trumpet', 'm_tuba', 'm_tapan', 'm_clarinet', 'm_ring', 'm_amphora', 'm_bell', 'm_bride', 'm_groom', 'bn_invite', 'bg_band', 'bg_golden', 'bg_procession', 'bg_wedding'];
   const IMAGES = Object.assign({ title: 'art/title.jpg', bg_shelf: 'art/bg_shelf.jpg', bg_twilight: 'art/bg_twilight.jpg', keel: 'art/keel.jpg', bg_shallows: 'art/bg_shallows.jpg', bg_vents: 'art/bg_vents.jpg', bg_trench: 'art/bg_trench.jpg', bg_wreck: 'art/bg_wreck.jpg' },
     ...RELIC_ART.map(c => ({ [c]: 'art/' + c + '.jpg' })),
+    ...WRECK_ART.map(c => ({ [c]: 'art/' + c + '.jpg' })),
     ...PRACTICE_ART.map(c => ({ [c]: 'art/' + c + '.jpg' })),
     ...CREATURES.map(c => ({ ['c_' + c]: 'art/c_' + c + '.jpg' })));
   const buf = {}, imgs = {}, sprites = {}, waits = {}, failed = {};
@@ -11253,7 +11271,8 @@ Game.screen('line', {
         U.el('div.g2-zone-head', U.el('h2', { text: '🎺 The Wedding Wreck' }), U.el('span', { text: 'bonus round · 7/8 · relics ' + bb.relics.length + ' of 7 · gilded ' + bb.gilded.length + ' of 7' })),
         U.el('p.g2-ch-desc', { text: golden ? 'All seven relics gilded: the Golden Band. The ghost band still plays after every great dive.'
           : 'A ghost brass band in a Black Sea shipwreck, playing in seven-eight (2+2+3). It only plays after a great dive: read one at 85% or better and it appears on your Survey Report. Read it well for a relic; reach FULL LAMP in it to gild one.' }),
-        Bonus.relicRow(bb)));
+        U.el('img.bn-band-art' + (golden ? '.gold' : ''), { attrs: { src: 'assets/art/' + (golden ? 'bg_golden' : 'bg_band') + '.jpg', alt: golden ? 'The Golden Band' : 'The Wreck Band' } }),
+        Bonus.relicRow(bb), Bonus.bandRow(bb)));
     }
 
     const stars = n => '★'.repeat(n) + '☆'.repeat(Math.max(0, 5 - n));
@@ -13069,13 +13088,13 @@ Voice.addSets({
 const Bonus = (() => {
   'use strict';
   const RELICS = [
-    { id: 'trumpet', art: 'r_trumpet', name: 'The Bandleader’s Trumpet', glow: '#FFD27A', note: 'Still in tune after all this time. It wants the melody back.' },
-    { id: 'tuba', art: 'r_tuba', name: 'The Tuba', glow: '#E8C46A', note: 'Oom on one, oom on three, oom on five: it plays every group start.' },
-    { id: 'tapan', art: 'r_tapan', name: 'The Tapan', glow: '#7FF0D8', note: 'A two-headed drum: DUM on beat one, tek on the rest.' },
-    { id: 'clarinet', art: 'r_clarinet', name: 'The Clarinet', glow: '#BFE8F0', note: 'It plays the quick ornaments between the horn lines.' },
-    { id: 'ring', art: 'r_ring', name: 'The Wedding Ring', glow: '#FF8FA3', note: 'Someone was getting married. The band never stopped playing.' },
-    { id: 'amphora', art: 'r_amphora', name: 'The Amphora', glow: '#F2A07B', note: 'Far older than the ship. The Black Sea keeps everything.' },
-    { id: 'bell', art: 'r_bell', name: 'The Ship’s Bell', glow: '#C9A45C', note: 'It rang once for every bar of seven. That is a lot of ringing.' },
+    { id: 'trumpet', art: 'r_trumpet', who: { art: 'm_trumpet', name: 'The Anglerfish Bandleader', note: 'Its lure is the band\u2019s spotlight. It counts everyone in: 1 2, 1 2, 1 2 3.' }, name: 'The Bandleader’s Trumpet', glow: '#FFD27A', note: 'Still in tune after all this time. It wants the melody back.' },
+    { id: 'tuba', art: 'r_tuba', who: { art: 'm_tuba', name: 'The Octopus on Tuba', note: 'Eight arms, three valves, one job: oom on every group start.' }, name: 'The Tuba', glow: '#E8C46A', note: 'Oom on one, oom on three, oom on five: it plays every group start.' },
+    { id: 'tapan', art: 'r_tapan', who: { art: 'm_tapan', name: 'The Crab on Tapan', note: 'DUM with the big claw, tek with the small one. It never misses beat one.' }, name: 'The Tapan', glow: '#7FF0D8', note: 'A two-headed drum: DUM on beat one, tek on the rest.' },
+    { id: 'clarinet', art: 'r_clarinet', who: { art: 'm_clarinet', name: 'The Moray on Clarinet', note: 'It slides its ornaments between the horn lines the way it slides between rocks.' }, name: 'The Clarinet', glow: '#BFE8F0', note: 'It plays the quick ornaments between the horn lines.' },
+    { id: 'ring', art: 'r_ring', who: { art: 'm_ring', name: 'The Seahorse Couple', note: 'They were the ones getting married. They never stopped dancing.' }, name: 'The Wedding Ring', glow: '#FF8FA3', note: 'Someone was getting married. The band never stopped playing.' },
+    { id: 'amphora', art: 'r_amphora', who: { art: 'm_amphora', name: 'The Old Turtle', note: 'Older than the ship, older than the song. It keeps time by the tides.' }, name: 'The Amphora', glow: '#F2A07B', note: 'Far older than the ship. The Black Sea keeps everything.' },
+    { id: 'bell', art: 'r_bell', who: { art: 'm_bell', name: 'The Nautilus Bell-Ringer', note: 'One ring for every bar of seven. It has never once lost count.' }, name: 'The Ship’s Bell', glow: '#C9A45C', note: 'It rang once for every bar of seven. That is a lot of ringing.' },
   ];
   const OFFER_AT = 0.85, RELIC_AT = 0.8;
   const state = st => { const b = st.bonus || (st.bonus = {}); b.relics = b.relics || []; b.gilded = b.gilded || []; b.rounds = b.rounds || 0; b.lamps = b.lamps || 0; return b; };
@@ -13113,7 +13132,17 @@ const Bonus = (() => {
         U.el('img', { attrs: { src: 'assets/art/' + r.art + '.jpg', alt: has ? r.name : '' } }));
     }));
   }
-  return { RELICS, OFFER_AT, RELIC_AT, state, found, ready, plan, relicRow };
+  // the Wreck Band: gilding a relic (FULL LAMP in the bonus round) brings its musician back; the rest are dark shapes
+  function bandRow(b) {
+    const n = b.gilded.length;
+    return U.el('div.bn-band-wrap', U.el('small.bn-band-label', { text: 'The Wreck Band · ' + n + ' of 7 back' + (n >= 7 ? ' · the Golden Band' : '') }),
+      U.el('div.bn-musicians', RELICS.map(r => {
+        const back = b.gilded.indexOf(r.id) >= 0;
+        return U.el('div.bn-mus' + (back ? '.back' : ''), { style: { '--glow': r.glow }, attrs: { title: back ? r.who.name + ': ' + r.who.note : 'Gild ' + r.name.replace(/^The /, 'the ') + ' to bring this one back' } },
+          U.el('img', { attrs: { src: 'assets/art/' + r.who.art + '.jpg', alt: back ? r.who.name : '' } }));
+      })));
+  }
+  return { RELICS, OFFER_AT, RELIC_AT, state, found, ready, plan, relicRow, bandRow };
 })();
 
 Game.screen('bonus', {
@@ -13153,7 +13182,9 @@ Game.screen('bonus', {
     let run = null, bed = null, part = null, pi = -1, cur = null, raf = 0, combo = 0, tier = 0, ended = false, hold = null, lastSpawn = 0;
     let partOpen = false, partNext = 0, partTimer = 0, stamped = 0, relicSwim = 0, lamped = false, bestTier = 0;
     segs[0].classList.add('on');
-    const residents = Bonus.RELICS.filter(r => b.relics.indexOf(r.id) >= 0).map(r => ({ id: r.id, sprite: r.art, glow: r.glow }));
+    const residents = [{ id: 'bride', sprite: 'm_bride', glow: '#FFD6E8' }, { id: 'groom', sprite: 'm_groom', glow: '#BFE8F0' }]
+      .concat(Bonus.RELICS.filter(r => b.gilded.indexOf(r.id) >= 0).map(r => ({ id: 'm_' + r.id, sprite: r.who.art, glow: r.glow })))
+      .concat(Bonus.RELICS.filter(r => b.relics.indexOf(r.id) >= 0).map(r => ({ id: r.id, sprite: r.art, glow: r.glow })));
     const timers = [], later = (ms, fn) => timers.push(setTimeout(fn, ms));
     const results = [];   // per part: { res, strays }
     let bars = [], stamps = [], strays = [];
@@ -13216,6 +13247,7 @@ Game.screen('bonus', {
       if (redraw) return;
       sectName.textContent = s.name.replace(/^[IV]+ · /, '');
       setStage(s.stage);
+      Ocean.scene(['wreck', 'procession', 'wedding'][s.stage] || 'wreck');   // a new backdrop for each stage (crossfades)
       tape.classList.remove('turn'); void tape.offsetWidth; tape.classList.add('turn');
       if (i > 0) { Groove.sting('page', 0); caption(s.name, s.sub, 2400); }
       if (bed && s.wet != null) bed.setWet(s.wet, s.stage === 2 ? 3 : 1);   // drier as it gets faster
@@ -13431,7 +13463,11 @@ Game.screen('bonus', {
       if (gilded) sheet.appendChild(U.el('div.bn-relic.gilded.new', { style: { '--glow': '#FFD27A' } }, U.el('img', { attrs: { src: 'assets/art/' + gilded.art + '.jpg', alt: '' } }),
         U.el('div', U.el('small', { text: 'FULL LAMP · gilded' }), U.el('b', { text: gilded.name }), U.el('p', { text: b.gilded.length >= 7 ? 'All seven gilded: the Golden Band plays for you now.' : 'Full Lamp in the bonus round gilds a relic. ' + b.gilded.length + ' of 7 gilded.' }))));
       else sheet.appendChild(U.el('div.r2-note', lamped ? 'Full Lamp! Find more relics and the next Full Lamp gilds one.' : 'Reach FULL LAMP in the bonus round to gild a relic: a reward only the wreck gives.'));
+      if (gilded) sheet.appendChild(U.el('div.bn-relic.musician.new', { style: { '--glow': gilded.glow } }, U.el('img', { attrs: { src: 'assets/art/' + gilded.who.art + '.jpg', alt: '' } }),
+        U.el('div', U.el('small', { text: 'Back from the deep · joins the Wreck Band' }), U.el('b', { text: gilded.who.name }), U.el('p', { text: gilded.who.note }))));
+      if (gilded && b.gilded.length >= 7) sheet.appendChild(U.el('img.bn-band-art.gold', { attrs: { src: 'assets/art/bg_golden.jpg', alt: 'The Golden Band' } }));
       sheet.appendChild(Bonus.relicRow(b));
+      sheet.appendChild(Bonus.bandRow(b));
       sheet.appendChild(U.el('div.r2-note', 'The band plays again after your next great dive (85% or better). Bonus rounds never change your depth or creatures. Want more 7/8 now? Practice it in the Shallows with the Black Sea Brass bands.'));
       const again = U.el('button.btn2.primary.big', { type: 'button', text: 'Dive again', on: { click: () => Shell.dive(true) } });
       const prac = U.el('button.btn2.sh-custom', { type: 'button', text: '🏖 Practice 7/8', on: { click: () => { const p = Practice.state(st); p.last = Object.assign({}, p.last, { meter: '7/8', cells: ['q', 'ee', 'c_qd', 'c_eee', 'c_qe', 'c_eq'], band: 'brass_noir' }); Game.save(); Game.go('practice', {}, { replace: true }); } } });
@@ -13626,13 +13662,14 @@ Game.screen('report', {
       Media.need(['brass_noir', 'brass']);   // start loading the band now, so the round is ready when they tap
       const go = U.el('button.btn2.primary.big.bn-go', { type: 'button', text: '🎺 Play the bonus round', on: { click: () => Game.go('bonus', {}, { replace: true }) } });
       const offer = U.el('div.bn-offer.top',
+        U.el('img.bn-invite', { attrs: { src: 'assets/art/bn_invite.jpg', alt: '' } }),
         U.el('small', { text: first ? 'Bonus round unlocked · something strange on sonar' : 'Bonus round unlocked · the wreck is playing' }),
         U.el('b', { text: 'The Wedding Wreck · 7/8' }),
         U.el('p', { text: first ? 'Music is coming from a shipwreck on the seabed: a whole brass band, in seven-eight. A dive this good lets you go and listen.'
           : 'A dive this good lets you hear the ghost band again: seven-eight, slower to faster.' }),
         U.el('ul.bn-rewards',
           U.el('li', { text: '🏺 Read it well: a relic floats up (' + bb.relics.length + ' of 7 found)' }),
-          U.el('li', { text: '✨ Reach FULL LAMP in it: a relic is gilded, a reward only the wreck gives (' + bb.gilded.length + ' of 7)' }),
+          U.el('li', { text: '✨ Reach FULL LAMP in it: a relic is gilded and its musician comes back to the band, a reward only the wreck gives (' + bb.gilded.length + ' of 7)' }),
           U.el('li', { text: '⏳ Only offered after a great dive (85% or better)' })),
         go);
       sheet.insertBefore(offer, sheet.children[2] || null);   // right under the title and Keel's verdict
