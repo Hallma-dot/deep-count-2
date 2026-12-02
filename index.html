@@ -860,6 +860,15 @@ html.lite .bn-offer.top { animation: bn-up .9s .3s cubic-bezier(.2, .9, .2, 1) b
 .bn-band-art.gold { box-shadow: 0 0 0 2px #ffd27a, 0 0 30px rgba(255, 210, 122, .55); }
 .bn-offer .bn-invite { float: right; width: 92px; height: 92px; margin: -4px -6px 6px 10px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 22px rgba(255, 210, 122, .45); }
 @media (max-width: 440px) { .bn-mus { width: 44px; height: 44px; } .bn-offer .bn-invite { width: 64px; height: 64px; } }
+/* Field Guide: the Wedding Wreck folded to one line until tapped (2026-12-02) */
+.bn-mini > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.bn-mini > summary::-webkit-details-marker { display: none; }
+.bn-mini > summary b { font-size: 17px; }
+.bn-mini > summary span { font: 11px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; opacity: .75; }
+.bn-mini > summary::after { content: 'show ▸'; margin-left: auto; font: 11px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: #ffd27a; }
+.bn-mini[open] > summary::after { content: 'hide ▾'; }
+.bn-mini[open] > summary { margin-bottom: 8px; }
+.bn-mini:not([open]) { padding-top: 10px; padding-bottom: 10px; }
 /* Soundtrack screen: a sticky player (painting, count lamp, seek, controls) beside the track list; on phones the
    player is a compact bar stuck to the top while the list scrolls under it. */
 body[data-screen="soundtrack"] .oc-vignette { background: radial-gradient(ellipse 120% 90% at 50% 30%, transparent 30%, rgba(2, 3, 10, .82) 100%), rgba(2, 3, 10, .42); }
@@ -967,7 +976,7 @@ body[data-screen="line"] .screen.is-on, body[data-screen="report"] .screen.is-on
 </style></head><body data-screen="title">
 <div id="ocean" aria-hidden="true"></div><div id="app"></div>
 <script>
-window.DC_BUILD = 'Dec 2, 2026 2:00 AM';
+window.DC_BUILD = 'Dec 2, 2026 11:33 AM';
 /*
  * RT: the rhythm model ("rhythm theory").
  *
@@ -11267,8 +11276,10 @@ Game.screen('line', {
     // ever offered after a great dive (teacher, 2026-12-02: "Offer the bonus round as a bonus after doing well, only").
     if (typeof Bonus !== 'undefined' && Bonus.ready() && Bonus.found(st)) {
       const bb = Bonus.state(st), golden = bb.gilded.length >= 7;
-      root.appendChild(U.el('section.g2-zone.g2-glass.bn-guide',
-        U.el('div.g2-zone-head', U.el('h2', { text: '🎺 The Wedding Wreck' }), U.el('span', { text: 'bonus round · 7/8 · relics ' + bb.relics.length + ' of 7 · gilded ' + bb.gilded.length + ' of 7' })),
+      // folded to one line until opened (teacher, 2026-12-02: "taking up a ton of real estate... Can this bonus round imagery be
+      // minimized until active?"). The full pictures live on the bonus round's own screens; here a tap opens them.
+      root.appendChild(U.el('details.g2-zone.g2-glass.bn-guide.bn-mini',
+        U.el('summary', U.el('b', { text: '🎺 The Wedding Wreck' }), U.el('span', { text: '7/8 bonus · relics ' + bb.relics.length + '/7 · band ' + bb.gilded.length + '/7' })),
         U.el('p.g2-ch-desc', { text: golden ? 'All seven relics gilded: the Golden Band. The ghost band still plays after every great dive.'
           : 'A ghost brass band in a Black Sea shipwreck, playing in seven-eight (2+2+3). It only plays after a great dive: read one at 85% or better and it appears on your Survey Report. Read it well for a relic; reach FULL LAMP in it to gild one.' }),
         U.el('img.bn-band-art' + (golden ? '.gold' : ''), { attrs: { src: 'assets/art/' + (golden ? 'bg_golden' : 'bg_band') + '.jpg', alt: golden ? 'The Golden Band' : 'The Wreck Band' } }),
