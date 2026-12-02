@@ -869,6 +869,9 @@ html.lite .bn-offer.top { animation: bn-up .9s .3s cubic-bezier(.2, .9, .2, 1) b
 .bn-mini[open] > summary::after { content: 'hide ▾'; }
 .bn-mini[open] > summary { margin-bottom: 8px; }
 .bn-mini:not([open]) { padding-top: 10px; padding-bottom: 10px; }
+/* practice: back to the Field Guide (2026-12-02) */
+.pr-topbar { display: flex; margin: 0 0 6px; }
+.pr-back { font-size: 14px; }
 /* Soundtrack screen: a sticky player (painting, count lamp, seek, controls) beside the track list; on phones the
    player is a compact bar stuck to the top while the list scrolls under it. */
 body[data-screen="soundtrack"] .oc-vignette { background: radial-gradient(ellipse 120% 90% at 50% 30%, transparent 30%, rgba(2, 3, 10, .82) 100%), rgba(2, 3, 10, .42); }
@@ -976,7 +979,7 @@ body[data-screen="line"] .screen.is-on, body[data-screen="report"] .screen.is-on
 </style></head><body data-screen="title">
 <div id="ocean" aria-hidden="true"></div><div id="app"></div>
 <script>
-window.DC_BUILD = 'Dec 2, 2026 11:33 AM';
+window.DC_BUILD = 'Dec 2, 2026 1:58 PM';
 /*
  * RT: the rhythm model ("rhythm theory").
  *
@@ -11778,6 +11781,9 @@ Game.screen('practice', {
     let stopHear = null;
     const start = U.el('button.btn2.primary.big', { type: 'button' }, U.el('span', { text: 'Wade in' }), U.el('small', { text: '' }));
     const startSub = start.querySelector('small');
+    // a way home (teacher, 2026-12-02: "we need some kind of back button to return to the main screen from practice mode")
+    root.appendChild(U.el('div.pr-topbar', U.el('button.btn2.ghost.small.pr-back', { type: 'button', text: '← Field Guide', attrs: { 'aria-label': 'Back to the Field Guide' },
+      on: { click: () => Game.go('line', {}, { replace: true }) } })));
     root.appendChild(U.el('header.g2-head.pr-head',
       U.el('div.pr-skipper', U.el('img', { attrs: { src: 'assets/art/skipper.jpg', alt: 'Skipper the sea otter' } })),
       U.el('div.pr-title', U.el('small', { text: 'Tide Pool Practice Station' }), U.el('h1', { text: 'The Shallows' }),
