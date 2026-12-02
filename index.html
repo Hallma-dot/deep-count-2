@@ -818,7 +818,7 @@ body[data-screen="line"] .screen.is-on, body[data-screen="report"] .screen.is-on
 </style></head><body data-screen="title">
 <div id="ocean" aria-hidden="true"></div><div id="app"></div>
 <script>
-window.DC_BUILD = 'Dec 1, 2026 4:35 PM';
+window.DC_BUILD = 'Dec 1, 2026 8:32 PM';
 /*
  * RT: the rhythm model ("rhythm theory").
  *
@@ -9216,8 +9216,11 @@ const Ambience = (() => {
  *  - CSS (src/css/10_v2.css, "light graphics"): no frosted-glass blur behind panels (more solid glass instead), the
  *    backdrop painting holds still instead of drifting, its lamp/depth brightness is a dark overlay instead of a
  *    full-screen colour filter, and the glowing lamp segments stop pulsing (they still glow).
- *  - The ocean canvas (src/10_ocean.js): drawn at most 30 times a second in a run and 20 on the menus (Mac/PC: 60 and
- *    ~40), at no more than one canvas pixel per screen point, and with the medium amount of plankton and jellies.
+ *  - The ocean canvas (src/10_ocean.js): drawn at most 30 times a second in a run and 20 on the menus, at no more than
+ *    one canvas pixel per screen point, and with the medium amount of plankton and jellies.
+ *  - Dive songs are kept in memory only up to the end of their loop (src/00_media.js keepUsed).
+ * Mac and PC go the other way (teacher: "keep those versions thicc... take advantage of power when we have it"): Retina-sharp
+ * ocean on every screen frame (up to 120 fps), whole songs.
  * Why these: an iPhone keeps up at full speed, so it never looked "slow" to the old automatic step-down; it just ran
  * its graphics chip flat out the whole time the page was open, and got hot. Blur behind a panel has to be redone every
  * time anything under it moves, and the ocean under it moves all the time.
@@ -10055,25 +10058,26 @@ const Ocean = (() => {
   const layers = { back: [], front: [] };   // extra drawing (src/11_events.js: the sightings)
   const KEEL_EYE = [0.163, 0.471];   // where her eye is in the painting (found by its pale-green glint)
   const RM = () => U.reducedMotion();
-  // ---------------------------------------------------------------- performance (2026-12-01: the teacher saw the visuals lag
-  // at Mega/Ultra Lamp while the audio and taps carried on; a student's iPhone ran hot with the site open). The ocean is soft
-  // glow, so: the canvas draws at a capped pixel count (the browser scales it up; nobody can see the difference in a glow),
-  // at most ~60 fps in a run (120 Hz screens used to draw it twice as often) and ~30-40 fps on the menus, and if frames
-  // still run slow it steps down a quality level by itself (fewer jellies, plankton, aurora curtains; smaller canvas).
-  // Q: 2 full, 1 medium, 0 light. Only ever steps down, for this visit (a reload starts at full again).
-  // Light graphics (src/02_gfx.js: iPhone, iPad, Android, Chromebook; 2026-12-01, phones still ran hot): a smaller canvas
-  // (at most one canvas pixel per screen point), 30 fps in a run and 20 on the menus, and the medium amount of everything.
-  // Mac and PC keep the full ocean.
+  // ---------------------------------------------------------------- performance. Two tiers (src/02_gfx.js):
+  // FULL (Mac and PC; teacher, 2026-12-01: "best to keep those versions thicc, not light. Let's take advantage of power when
+  // we have it"): sharp on Retina screens (up to 2 canvas pixels per point, up to 4.5 MP), drawn on every screen frame in runs
+  // and on the menus (120 fps on 120 Hz screens), the full amount of jellies, plankton and aurora.
+  // LIGHT (iPhone, iPad, Android, Chromebook; phones ran hot): at most 1 canvas pixel per point, 30 fps in a run and 20 on
+  // the menus, the medium amount of everything.
+  // Safety net on both (the teacher saw the visuals lag at Mega/Ultra Lamp on a Mac, 2026-12-01): only if frames really run
+  // slow (a run under ~45 fps for 4 s; light: ~22) it steps down one quality level by itself (fewer jellies, plankton,
+  // aurora curtains; smaller canvas). Q: 2 full, 1 medium, 0 light. Only ever steps down, for this visit.
   const LITE = typeof Gfx !== 'undefined' && Gfx.lite;
-  const BUDGET = LITE ? [0.35e6, 0.5e6, 0.7e6] : [0.6e6, 1.0e6, 1.8e6], JELLIES = [4, 7, 11], SNOW = [60, 100, 140];
-  const DPR_MAX = LITE ? 1 : 1.5, RUN_MS = LITE ? 28 : 11, MENU_MS = LITE ? 45 : 25;   // least ms between drawn frames (a little under 33 and 50, so 60 Hz and 120 Hz screens both land on 30 and 20)
+  const BUDGET = LITE ? [0.35e6, 0.5e6, 0.7e6] : [1.5e6, 2.6e6, 4.5e6], JELLIES = [4, 7, 11], SNOW = [60, 100, 140];
+  // least ms between drawn frames. Light: a little under 33 and 50, so 60 Hz and 120 Hz screens both land on 30 and 20.
+  const DPR_MAX = LITE ? 1 : 2, RUN_MS = LITE ? 28 : 0, MENU_MS = LITE ? 45 : 0;
   let Q = LITE ? 1 : 2, slowWins = 0, winT = 0, winN = 0;
   function watch(gap) {
     if (document.hidden || gap > 250) { winT = winN = 0; return; }   // tab switches and one-off hiccups don't count
     winT += gap; winN++;
     if (winT < 2000) return;
-    // slow = well under the frame rate we aim for: a run below ~45 fps (light: ~22), a menu below ~22 (light: ~14)
-    const avg = winT / winN, slow = avg > (beatFn ? (LITE ? 1000 / 22 : 1000 / 45) : (LITE ? 1000 / 14 : 1000 / 22));
+    // slow = well under the frame rate we aim for: a run below ~45 fps (light: ~22), a menu below ~30 (light: ~14)
+    const avg = winT / winN, slow = avg > (beatFn ? (LITE ? 1000 / 22 : 1000 / 45) : (LITE ? 1000 / 14 : 1000 / 30));
     winT = winN = 0;
     if (!slow) { slowWins = 0; return; }
     if (++slowWins < 2 || Q === 0) return;   // two slow windows in a row (4 s): step down
@@ -10246,7 +10250,7 @@ const Ocean = (() => {
   function frame(now) {
     raf = requestAnimationFrame(frame);
     const gap = now - last;
-    if (gap < (beatFn ? RUN_MS : MENU_MS)) return;   // runs: at most ~60 fps on 90/120 Hz screens (light: 30); menus: ~40 (light: 20)
+    if (gap < (beatFn ? RUN_MS : MENU_MS)) return;   // full: every screen frame; light: 30 in a run, 20 on the menus
     watch(gap);
     const dt = Math.min(0.05, gap / 1000); last = now;
     keelY += (keelTo - keelY) * Math.min(1, dt * 1.6);   // Keel glides when the ocean window changes size (busy pages)
