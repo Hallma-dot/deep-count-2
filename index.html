@@ -609,7 +609,7 @@ body[data-screen="practice"] .oc-vignette, body[data-screen="shallows"] .oc-vign
 .pr-more summary::before { content: '▸'; color: #bff5e8; } .pr-more[open] summary::before { content: '▾'; }
 .pr-opt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; } .pr-opt .g2-ch-label { min-width: 92px; }
 .pr-note { width: 100%; font-size: 12px; color: var(--muted); padding-left: 104px; }
-.g2-ch-group.wrap { flex-wrap: wrap; }
+.g2-ch-group.chwrap { flex-wrap: wrap; }   /* not ".wrap": the base CSS has a .wrap layout class that stacked these chips one per line */
 .pr-tempo { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 260px; } .pr-tempo input[type=range] { flex: 1; min-width: 140px; accent-color: #ffe29a; }
 .pr-bpm { font: 700 20px var(--font-mono); color: #ffe29a; }
 .pr-check { display: flex; gap: 10px; align-items: center; font-size: 14px; color: var(--text-2); cursor: pointer; } .pr-check input { width: 18px; height: 18px; accent-color: #2bb39a; }
@@ -722,6 +722,56 @@ html.lite .ms-btn { background: rgba(9, 13, 30, .9); }
   .d2-lamp { flex-direction: column; align-items: center; gap: 3px; } .d2-lamp b { font-size: 9.5px; white-space: nowrap; }
   .d2-hud-end { gap: 6px; } .d2-hud { gap: 8px; }
 }
+
+/* ---------------------------------------------------------------- practice: customization up front (2026-12-01; src/36_practice.js).
+   Teacher: "The customization elements in practice-mode are a bit hidden. Please prioritize these elements and promote
+   customization to the practicing student." */
+.pr-yourset { gap: 10px; }
+.pr-sum-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pr-sum-chip { appearance: none; border: 0; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 6px 11px 7px; border-radius: 10px;
+  background: rgba(2, 20, 28, .55); box-shadow: inset 0 0 0 1px rgba(200, 245, 235, .22); color: #f2fbf8; text-align: left; transition: box-shadow .2s, transform .12s; }
+.pr-sum-chip:hover { box-shadow: inset 0 0 0 1px rgba(255, 226, 154, .75); transform: translateY(-1px); }
+.pr-sum-chip:focus-visible { outline: 2px solid var(--phos); outline-offset: 2px; }
+.pr-sum-chip small { font: 10px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: #a9d6cc; }
+.pr-sum-chip b { font: 700 14px var(--font-body); color: #fff3cf; }
+.pr-saved { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pr-saved > small { font-size: 12.5px; color: #a9d6cc; }
+.pr-saved-chip { display: inline-flex; border-radius: 10px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255, 226, 154, .55);
+  background: linear-gradient(135deg, rgba(255, 226, 154, .2), rgba(127, 240, 216, .1)); }
+.pr-saved-chip button { appearance: none; border: 0; background: none; color: #fff3cf; font: 700 13px var(--font-body); padding: 8px 11px; cursor: pointer; min-height: 40px; }
+.pr-saved-chip button.x { padding: 8px 10px; color: #a9d6cc; border-left: 1px solid rgba(255, 226, 154, .3); }
+.pr-saved-chip button:hover { background: rgba(255, 226, 154, .12); }
+.pr-optgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 18px; align-items: start; }
+.pr-panel { gap: 16px; }
+.pr-panel .pr-opt { flex-direction: column; align-items: flex-start; gap: 6px; }
+.pr-panel .pr-note { padding-left: 0; }
+.pr-panel .pr-tempo { min-width: 0; width: 100%; }
+.pr-finebox summary { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 14px; border-radius: 12px; list-style: none;
+  background: rgba(2, 20, 28, .55); box-shadow: inset 0 0 0 1px rgba(127, 240, 216, .45); color: #bff5e8; font: 700 14px var(--font-body); }
+.pr-finebox summary::-webkit-details-marker { display: none; }
+.pr-finebox[open] summary { box-shadow: inset 0 0 0 2px rgba(127, 240, 216, .7); }
+.pr-gobar { position: sticky; bottom: max(10px, var(--safe-b)); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 10px 12px 10px 20px; border-radius: 18px; background: rgba(4, 30, 40, .92); box-shadow: inset 0 0 0 1px rgba(255, 226, 154, .55), 0 12px 40px rgba(0, 0, 0, .45); }
+.pr-gobar-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pr-gobar-text small { font: 10px var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: #a9d6cc; }
+.pr-gobar-sum { font: 600 15px var(--font-body); color: #fff3cf; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pr-gobar .btn2 { flex: none; }
+.pr-gobar .btn2 small { display: block; font-size: 12px; opacity: .8; } .pr-gobar .btn2 small:empty { display: none; }
+.pr-flash { animation: pr-flash 1.6s ease-out; border-radius: 12px; }
+@keyframes pr-flash { 0%, 35% { box-shadow: 0 0 0 3px rgba(255, 226, 154, .95), 0 0 26px rgba(255, 226, 154, .55); } 100% { box-shadow: 0 0 0 3px rgba(255, 226, 154, 0); } }
+@media (max-width: 560px) {
+  .pr-optgrid { grid-template-columns: minmax(0, 1fr); }
+  .pr-gobar { padding: 8px 8px 8px 14px; gap: 10px; }
+  .pr-gobar-sum { font-size: 13px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .pr-gobar .btn2.big { padding: 12px 16px; font-size: 16px; }
+  .pr-sum-chip { padding: 5px 9px 6px; } .pr-sum-chip b { font-size: 13px; }
+}
+/* the way in, on the Field Guide: a bigger button that says what you can choose */
+.g2-practice { flex-direction: column; gap: 2px; line-height: 1.15; }
+.g2-practice small { font: 500 12px var(--font-body); opacity: .85; letter-spacing: 0; }
+.sh-custom { background: linear-gradient(135deg, rgba(255, 226, 154, .24), rgba(127, 240, 216, .14)) !important; box-shadow: inset 0 0 0 1px rgba(255, 226, 154, .6) !important; color: #fff3cf !important; }
+.pr-panel .pr-tempo input[type=range] { width: 100%; min-width: 0; margin: 4px 0; }
+.pr-panel .pr-tempo .btn2.small { padding: 8px 11px; min-height: 40px; }
 /* Soundtrack screen: a sticky player (painting, count lamp, seek, controls) beside the track list; on phones the
    player is a compact bar stuck to the top while the list scrolls under it. */
 body[data-screen="soundtrack"] .oc-vignette { background: radial-gradient(ellipse 120% 90% at 50% 30%, transparent 30%, rgba(2, 3, 10, .82) 100%), rgba(2, 3, 10, .42); }
@@ -829,7 +879,7 @@ body[data-screen="line"] .screen.is-on, body[data-screen="report"] .screen.is-on
 </style></head><body data-screen="title">
 <div id="ocean" aria-hidden="true"></div><div id="app"></div>
 <script>
-window.DC_BUILD = 'Dec 1, 2026 8:40 PM';
+window.DC_BUILD = 'Dec 1, 2026 8:56 PM';
 /*
  * RT: the rhythm model ("rhythm theory").
  *
@@ -1680,7 +1730,7 @@ const RT = (() => {
  *   Snd.transport({ bpm, meter, start, swing }) -> { tickToTime, timeToTick, secPerTick, at(tick, fn), cancel(id),
  *                                                    sound(tick, name, opts), stop(fade) }
  *   Snd.metronome(transport, { from, to, level: 'beats'|'subdiv', accent: true, sound })
- *   Snd.playRhythm(rhythm, { bpm, start, countIn, metronome, sound, sound2, swing, accents, mute, counting })
+ *   Snd.playRhythm(rhythm, { bpm, start, countIn, metronome, sound, sound2, swing, accents, mute, counting, gain })
  *       -> { start, end, transport, onsets, stop() }
  *   Snd.stopAll()
  *
@@ -2072,7 +2122,8 @@ const Snd = (() => {
     }
     ticks.filter(x => x.t >= from && x.t < to).forEach(x => {
       const name = o.sound || (x.down && o.accent !== false ? 'clickHi' : 'click');
-      tr.sound(x.t, name, { bus: 'click', gain: x.beat ? 1 : (o.subGain == null ? 0.5 : o.subGain) });   // subGain: optional (Deep Count 2 practice: softer eighths)
+      // subGain: optional (Deep Count 2 practice: softer eighths); gain: optional overall level (default 1, as before)
+      tr.sound(x.t, name, { bus: 'click', gain: (x.beat ? 1 : (o.subGain == null ? 0.5 : o.subGain)) * (o.gain == null ? 1 : o.gain) });
     });
   }
 
@@ -2084,18 +2135,18 @@ const Snd = (() => {
     const spt = RT.secPerTick(bpm, m);
     const start = o.start != null ? o.start : now() + 0.15 + countIn * m.barTicks * spt;
     const tr = transport({ bpm, meter: m, start, swing: o.swing || 1 });
-    const met = o.metronome || 'countin';
-    if (countIn > 0 && met !== 'off') metronome(tr, { from: -countIn * m.barTicks, to: 0 });
-    if (met === 'beats' || met === 'subdiv') metronome(tr, { from: 0, to: r.totalTicks, level: met });
+    const met = o.metronome || 'countin', k = o.gain == null ? 1 : o.gain;   // o.gain: optional overall level (default 1, as before)
+    if (countIn > 0 && met !== 'off') metronome(tr, { from: -countIn * m.barTicks, to: 0, gain: k });
+    if (met === 'beats' || met === 'subdiv') metronome(tr, { from: 0, to: r.totalTicks, level: met, gain: k });
     const ons = RT.onsets(r);
     const words = o.counting ? RT.counts(r, o.counting) : null;
     if (!o.mute) ons.forEach(on => {
       const name = on.voice === 0 ? o.sound || 'wood' : o.sound2 || 'woodLo';
-      tr.sound(on.t, name, { gain: on.accent && o.accents !== false ? 1.2 : 0.9 });
+      tr.sound(on.t, name, { gain: (on.accent && o.accents !== false ? 1.2 : 0.9) * k });
       if (words && on.voice === 0) {
         const w = words[on.ev] && words[on.ev].text;
         const syl = w === '&' ? 'and' : w;
-        if (syl && SYL[syl]) tr.sound(on.t, 'voice', { syl, midi: on.off === 0 ? 57 : 52, gain: 0.7 });
+        if (syl && SYL[syl]) tr.sound(on.t, 'voice', { syl, midi: on.off === 0 ? 57 : 52, gain: 0.7 * k });
       }
     });
     return { start, end: tr.tickToTime(r.totalTicks), transport: tr, onsets: ons.map(on => Object.assign({ time: tr.tickToTime(on.t) }, on)), stop: () => tr.stop() };
@@ -6866,7 +6917,7 @@ const Game = (() => {
  *         holdTolerance: let go before (1 - this) of the note = 'short' (Judge default 0.25; Deep Count 0.4)
  *     holdSound: { chord: [midi...] }   a soft pad that sounds while a hold note is held (stops on release)
  *     guide: [{ rhythm, at: 0, sound: 'wood' }],                                    // what the game plays (optional)
- *     metronome: { mode: 'countin' | 'beats' | 'subdiv' | 'fade' | 'off', fadeAfter: 2, countInLevel?: 'beats'|'subdiv', subGain?: 0.5 },
+ *     metronome: { mode: 'countin' | 'beats' | 'subdiv' | 'fade' | 'off', fadeAfter: 2, countInLevel?: 'beats'|'subdiv', subGain?: 0.5, gain?: 1 },
  *     groove: { style: 'lofi', intensity: 1, adaptive: true, real, materialize },   // optional backing band (Groove.start)
  *     hitSound: 'chuck',                                                            // sound on every tap (null = silent)
  *     mic: false,                                                                   // listen to the microphone too
@@ -6967,7 +7018,8 @@ const Run = (() => {
     // optional (both default to the old behaviour): met.countInLevel 'subdiv' clicks the count-in's subdivisions too; met.subGain sets how soft they are
     if (countIn > 0 && met.mode !== 'off') Snd.metronome(transport, { from: -countIn * meter.barTicks, to: 0, level: met.countInLevel || 'beats', accent: true, subGain: met.subGain });
     else if (countIn > 0 && met.mode === 'off') Snd.metronome(transport, { from: -countIn * meter.barTicks, to: 0, level: 'beats', accent: true });
-    if (met.mode === 'beats' || met.mode === 'subdiv') Snd.metronome(transport, { from: 0, to: endTick, level: met.mode, accent: true, subGain: met.subGain });
+    // met.gain (optional, default 1): the level of the clicks under the music (the count-in stays at full level)
+    if (met.mode === 'beats' || met.mode === 'subdiv') Snd.metronome(transport, { from: 0, to: endTick, level: met.mode, accent: true, subGain: met.subGain, gain: met.gain });
     if (met.mode === 'fade') Snd.metronome(transport, { from: 0, to: Math.min(endTick, (met.fadeAfter || 2) * meter.barTicks), level: 'beats', accent: true });
 
     // Rhythms the game plays.
@@ -10983,7 +11035,8 @@ Game.screen('line', {
       U.el('div.g2-depth', U.el('small', { text: 'Licensed depth' }), U.el('b', { text: String(depth) }), U.el('span', { text: 'fathoms · ' + zone.name })),
       U.el('div.g2-count', U.el('b', { text: logged + ' / ' + all.length }), U.el('span', { text: 'specimens logged' })),
       U.el('div.g2-actions', dive, U.el('button.btn2.ghost.small', { type: 'button', text: 'Tune the sonar', title: 'Optional: only if your taps seem to land in the wrong place', on: { click: () => Game.go('tuning', { then: 'line' }) } }), U.el('button.btn2.ghost.small', { type: 'button', text: '♪ Soundtrack', on: { click: () => Game.go('soundtrack') } }),
-        U.el('button.btn2.small.g2-practice', { type: 'button', text: '🏖 Practice in the Shallows', title: 'Pick any rhythms, meter and tempo to practice', on: { click: () => { Snd.init(); Game.go('practice'); } } }), tuned)));
+        U.el('button.btn2.g2-practice', { type: 'button', title: 'Pick any rhythms, meter, tempo, band and counting to practice', on: { click: () => { Snd.init(); Game.go('practice'); } } },
+          U.el('span', { text: '🏖 Practice in the Shallows' }), U.el('small', { text: 'build your own: rhythms, tempo, band, counting' })), tuned)));
 
     // Tune the sonar (teacher, 2026-11-30: "promote tuning for all devices, but especially phones"): a banner on every device until
     // it is tuned, worded more strongly on phones (src/07_phone.js also asks before diving)
@@ -11037,7 +11090,8 @@ Game.screen('line', {
         Snd.init(); if (stopCall) stopCall();
         Music.duck(true);
         try {
-          const p = Snd.playRhythm(callBars(cell), { bpm: 76, countIn: 1, sound: 'wood', metronome: 'beats', counting: Game.setting('counts') || 'numbers' });
+          // gain 0.62 (2026-12-01): the call peaked 1.5 on the master (wood accents + the counting voice), about 4 dB hotter than a dive
+          const p = Snd.playRhythm(callBars(cell), { bpm: 76, countIn: 1, sound: 'wood', metronome: 'beats', counting: Game.setting('counts') || 'numbers', gain: 0.62 });
           stopCall = () => { try { p.stop(); } catch (e) {} Music.duck(false); };
           setTimeout(() => Music.duck(false), Math.max(1000, (p.end - Snd.now()) * 1000 + 300));
         } catch (e) { Game.toast('Could not play this one: ' + e.message); }
@@ -11357,7 +11411,16 @@ Game.screen('soundtrack', {
  * Practice keeps its OWN mastery record (st.practice.mastery: practice stars, and which rhythms come up more in practice). Dive
  * mastery logs creatures and sets depth, and the dives are the story mode, so practice never touches it; "Suggest my weak
  * spots" reads the dive record, so students practice what is hard in the story. Own rewards: sand dollars and the Tide Pool.
- * The practice run: src/45_shallows.js. Save: st.practice = { fam: { id: { clean, notes, hit } }, sets, sand, last }.
+ * The practice run: src/45_shallows.js. Save: st.practice = { fam: { id: { clean, notes, hit } }, sets, sand, last, saved }.
+ *
+ * Customization up front (teacher, 2026-12-01: "The customization elements in practice-mode are a bit hidden. Please
+ * prioritize these elements and promote customization to the practicing student."):
+ *  - "Your practice set" at the top: every setting as a chip (tap one to jump to its control, which lights up), plus
+ *    🎲 Surprise me (a fresh mix of rhythms, tempo, band, shape and rests to try) and 💾 Save this setup (up to 6 saved
+ *    setups, st.practice.saved, each back in one tap).
+ *  - Every control is open: Rhythms, then three panels side by side on wide screens (Speed & length, Sound, How the bars go).
+ *    Nothing is folded away except the single-rhythm Fine-tune list (long), whose button now says how many rhythms it has.
+ *  - The start button sits in a bar that stays on screen while the student scrolls through the settings.
  */
 const Practice = (() => {
   'use strict';
@@ -11466,8 +11529,17 @@ Game.screen('practice', {
     root.appendChild(U.el('header.g2-head.pr-head',
       U.el('div.pr-skipper', U.el('img', { attrs: { src: 'assets/art/skipper.jpg', alt: 'Skipper the sea otter' } })),
       U.el('div.pr-title', U.el('small', { text: 'Tide Pool Practice Station' }), U.el('h1', { text: 'The Shallows' }),
-        U.el('span', { text: 'Your practice, your way: pick the meter, the rhythms, the tempo and everything else. Practice here, then log it in the dives: the dives tell the story.' })),
+        U.el('span', { text: 'Build your own practice. Every choice is yours: meter, rhythms, tempo, band, click, counting, shape and more. Practice here, then log it in the dives: the dives tell the story.' })),
       U.el('div.pr-sand', U.el('b', { text: String(p.sand) }), U.el('span', { text: 'sand dollars' }), U.el('small', { text: p.sets + (p.sets === 1 ? ' set' : ' sets') + ' practiced' }))));
+
+    // ---------------------------------------------------------------- YOUR PRACTICE SET (summary, Surprise me, saved setups)
+    p.saved = p.saved || [];
+    const sumChips = U.el('div.pr-sum-chips'), savedRow = U.el('div.pr-saved');
+    const surpriseBtn = U.el('button.btn2.small', { type: 'button', text: '🎲 Surprise me', title: 'A fresh mix of rhythms, tempo, band, shape and rests: then change anything you like' });
+    const saveBtn = U.el('button.btn2.small', { type: 'button', text: '💾 Save this setup', title: 'Keep this set of choices and come back to it in one tap' });
+    root.appendChild(U.el('section.g2-zone.g2-glass.pr-yourset',
+      U.el('div.g2-zone-head', U.el('h2', { text: 'Your practice set' }), U.el('span', { text: 'every part is yours to change: tap one to jump to it' })),
+      sumChips, U.el('div.pr-row', surpriseBtn, saveBtn), savedRow));
 
     // ---------------------------------------------------------------- choice helpers
     const chips = (items, get, set, cls) => {
@@ -11511,37 +11583,53 @@ Game.screen('practice', {
       if (l) { Music.duck(true); const d = Voice.say(l.text); Radio.heard(st, l); clearTimeout(stopHear); stopHear = setTimeout(() => Music.duck(false), ((d || 1) + 0.4) * 1000); }
     };
     const clearBtn = U.el('button.btn2.ghost.small', { type: 'button', text: 'Clear', on: { click: () => { sel.clear(); refresh(); } } });
-    const fineBox = U.el('details.pr-finebox', U.el('summary', { text: 'Fine-tune: pick single rhythms' }), fine);
-    root.appendChild(U.el('section.g2-zone.g2-glass.pr-pick', U.el('div.g2-zone-head', U.el('h2', { text: 'Pick your rhythms' }), U.el('span', { text: 'tap a family for all of it, or fine-tune below' })),
-      meterRow, U.el('div.pr-row', suggestBtn, clearBtn), grid, fineBox));
+    const fineSum = U.el('summary', { text: '🎯 Fine-tune: switch single rhythms on or off' });
+    const fineBox = U.el('details.pr-finebox', fineSum, fine);
+    const pickSec = U.el('section.g2-zone.g2-glass.pr-pick', U.el('div.g2-zone-head', U.el('h2', { text: '🐚 Rhythms' }), U.el('span', { text: 'tap a family for all of it, or fine-tune single rhythms below' })),
+      meterRow, U.el('div.pr-row', suggestBtn, clearBtn), grid, fineBox);
+    root.appendChild(pickSec);
 
-    // ---------------------------------------------------------------- tempo, length, start
+    // ---------------------------------------------------------------- speed & length
     const tempoVal = U.el('b.pr-bpm', { text: '' });
     const tempo = U.el('input', { attrs: { type: 'range', min: 40, max: 140, step: 1, value: opt.bpm, 'aria-label': 'Tempo' } });
     const showBpm = () => { tempoVal.textContent = opt.bpm + ' BPM' + (Practice.meterKind(opt.meter) === 'c' ? ' (dotted-quarter beat)' : ''); };
     tempo.oninput = () => { opt.bpm = +tempo.value; showBpm(); refresh(); };
     const quick = [['Slow', 56], ['Medium', 72], ['Dive', 84], ['Fast', 104]].map(([n, v]) => U.el('button.btn2.ghost.small', { type: 'button', text: n + ' ' + v, on: { click: () => { opt.bpm = v; tempo.value = v; showBpm(); refresh(); } } }));
     const nudge = d => U.el('button.btn2.ghost.small', { type: 'button', text: (d > 0 ? '+' : '−') + Math.abs(d), on: { click: () => { opt.bpm = Math.max(40, Math.min(140, opt.bpm + d)); tempo.value = opt.bpm; showBpm(); refresh(); } } });
-    root.appendChild(U.el('section.g2-zone.g2-glass.pr-opts',
-      opt1('Tempo', U.el('div.pr-tempo', tempoVal, U.el('div.pr-row', nudge(-5), nudge(-1), tempo, nudge(1), nudge(5)), U.el('div.pr-row', quick)),
-        'beats per minute; 65 and up can raise your practice stars'),
-      opt1('Length', chips([{ id: 4, name: '4 bars' }, { id: 8, name: '8 bars' }, { id: 16, name: '16 bars' }, { id: 32, name: '32 bars' }], () => opt.bars, v => { opt.bars = v; })),
-      U.el('div.pr-go', start)));
+    const LENGTHS = [{ id: 4, name: '4 bars' }, { id: 8, name: '8 bars' }, { id: 16, name: '16 bars' }, { id: 32, name: '32 bars' }];
+    const tempoRow = opt1('Tempo', U.el('div.pr-tempo', tempoVal, tempo, U.el('div.pr-row', nudge(-5), nudge(-1), nudge(1), nudge(5)), U.el('div.pr-row', quick)),
+      'beats per minute; 65 and up can raise your practice stars');
+    const lengthRow = opt1('Length', chips(LENGTHS, () => opt.bars, v => { opt.bars = v; }));
 
-    // ---------------------------------------------------------------- more options
+    // ---------------------------------------------------------------- sound
+    const CLICKS = [{ id: 'off', name: 'Off' }, { id: 'beats', name: 'Beats' }, { id: 'subdiv', name: 'Eighth notes' }];
+    const COUNTINS = [{ id: 1, name: '1 bar' }, { id: 2, name: '2 bars' }];
+    const bandRow = opt1('Band', chips(Practice.BANDS, () => opt.band, v => { opt.band = v; }, 'chwrap'));
+    const clickRow = opt1('Click track', chips(CLICKS, () => opt.click, v => { opt.click = v; }),
+      'eighth-note clicks are softer than the beats; in 6/8, 9/8 and 12/8 they fill in 1 la li 2 la li under the accented big beats');
+    const tapRow = opt1('Tap sound', chips(TapSound.OPTIONS, () => TapSound.get(), v => { TapSound.set(v); Snd.init(); TapSound.play(Snd.now() + 0.02); }, 'chwrap'),
+      'the sound your notes make as you read them; Shaker is soft for fast rhythms. Also on the 🔊 button while you play');
+    const countInRow = opt1('Count-in', chips(COUNTINS, () => opt.countIn, v => { opt.countIn = v; }));
+    const countsRow = opt1('Counting under the notes', chips(Practice.COUNTS, () => opt.counts, v => { opt.counts = v; }, 'chwrap'));
+
+    // ---------------------------------------------------------------- how the bars go
+    const RESTS = [{ id: 'few', name: 'Few' }, { id: 'some', name: 'Some' }, { id: 'lots', name: 'Lots' }];
+    const shapeRow = opt1('Shape', chips(Practice.SHAPES, () => opt.shape, v => { opt.shape = v; }, 'chwrap'), 'how the bars relate to each other (the same shapes the dives use)');
+    const restsRow = opt1('Rests', chips(RESTS, () => opt.rests, v => { opt.rests = v; }));
     const toggle = (label, key) => { const cb = U.el('input', { attrs: { type: 'checkbox' } }); cb.checked = opt[key] !== false; cb.onchange = () => { opt[key] = cb.checked; refresh(); }; return U.el('label.pr-check', cb, U.el('span', { text: label })); };
-    root.appendChild(U.el('details.g2-zone.g2-glass.pr-more', U.el('summary', U.el('h2', { text: 'More options' }), U.el('span', { text: 'shape, rests, band, tap sound, click, counting, holds' })),
-      opt1('Shape', chips(Practice.SHAPES, () => opt.shape, v => { opt.shape = v; }, 'wrap'), 'how the bars relate to each other (the same shapes the dives use)'),
-      opt1('Rests', chips([{ id: 'few', name: 'Few' }, { id: 'some', name: 'Some' }, { id: 'lots', name: 'Lots' }], () => opt.rests, v => { opt.rests = v; })),
-      opt1('Band', chips(Practice.BANDS, () => opt.band, v => { opt.band = v; }, 'wrap')),
-      opt1('Tap sound', chips(TapSound.OPTIONS, () => TapSound.get(), v => { TapSound.set(v); Snd.init(); TapSound.play(Snd.now() + 0.02); }, 'wrap'),
-        'the sound your notes make as you read them; Shaker is soft for fast rhythms. Also on the 🔊 button while you play'),
-      opt1('Click track', chips([{ id: 'off', name: 'Off' }, { id: 'beats', name: 'Beats' }, { id: 'subdiv', name: 'Eighth notes' }], () => opt.click, v => { opt.click = v; }),
-        'eighth-note clicks are softer than the beats; in 6/8, 9/8 and 12/8 they fill in 1 la li 2 la li under the accented big beats'),
-      opt1('Count-in', chips([{ id: 1, name: '1 bar' }, { id: 2, name: '2 bars' }], () => opt.countIn, v => { opt.countIn = v; })),
-      opt1('Counting under the notes', chips(Practice.COUNTS, () => opt.counts, v => { opt.counts = v; }, 'wrap')),
-      U.el('div.pr-checks', toggle('Mix in plain beats (quarters, or dotted quarters in compound meters)', 'filler'), toggle('Hold notes a quarter long or longer (off: just tap)', 'holds'),
-        toggle('Two warm-up bars first (the sonar learns your timing there)', 'warm'))));
+    const fillerT = toggle('Mix in plain beats (quarters, or dotted quarters in compound meters)', 'filler');
+    const holdsT = toggle('Hold notes a quarter long or longer (off: just tap)', 'holds');
+    const warmT = toggle('Two warm-up bars first (the sonar learns your timing there)', 'warm');
+
+    const panel = (title, sub, ...rows) => U.el('section.g2-zone.g2-glass.pr-panel', U.el('div.g2-zone-head', U.el('h2', { text: title }), U.el('span', { text: sub })), ...rows);
+    root.appendChild(U.el('div.pr-optgrid',
+      panel('⏱ Speed & length', 'how fast, how long', tempoRow, lengthRow),
+      panel('🎧 Sound', 'what you hear while you read', bandRow, clickRow, tapRow, countInRow, countsRow),
+      panel('🌊 How the bars go', 'the shape of your set', shapeRow, restsRow, U.el('div.pr-checks', fillerT, holdsT, warmT))));
+
+    // the start button: in a bar that stays on screen while you scroll the settings
+    const goSum = U.el('div.pr-gobar-sum');
+    root.appendChild(U.el('div.pr-gobar', U.el('div.pr-gobar-text', U.el('small', { text: 'Your set' }), goSum), start));
     start.onclick = () => {
       if (!sel.size) return;
       Snd.init();
@@ -11549,6 +11637,74 @@ Game.screen('practice', {
       p.last = Object.assign({}, opt); Game.save();
       Game.go('shallows', { settings: p.last });
     };
+
+    // ---------------------------------------------------------------- the summary, Surprise me, saved setups
+    const nameOf = (list, id) => (list.find(x => x.id === id) || {}).name || String(id);
+    // whole families picked by name; single rhythms counted (some rhythms belong to two families, e.g. a tie in Syncopation)
+    const rhythmsText = mine => {
+      if (!mine.length) return 'none yet';
+      const kind = Practice.meterKind(opt.meter);
+      const full = Practice.FAMILIES.filter(f => f.kind === kind && Practice.real(f).length && Practice.real(f).every(c => sel.has(c)));
+      const covered = new Set(); full.forEach(f => Practice.real(f).forEach(c => covered.add(c)));
+      const extra = mine.filter(c => !covered.has(c)).length;
+      if (!full.length) return mine.length + (mine.length === 1 ? ' rhythm' : ' rhythms');
+      const base = full.length === 1 ? full[0].name : full.length + ' families';
+      return extra ? base + ' + ' + extra + ' more' : base;
+    };
+    const jump = el => {
+      el.scrollIntoView({ behavior: U.reducedMotion() ? 'auto' : 'smooth', block: 'center' });
+      el.classList.remove('pr-flash'); void el.offsetWidth; el.classList.add('pr-flash');
+    };
+    function summary(mine) {
+      const rt = rhythmsText(mine);
+      const items = [
+        ['Meter', opt.meter, meterRow], ['Rhythms', rt + (mine.length ? ' · ' + mine.length : ''), pickSec], ['Tempo', opt.bpm + ' BPM', tempoRow],
+        ['Length', opt.bars + ' bars', lengthRow], ['Band', nameOf(Practice.BANDS, opt.band), bandRow], ['Click track', nameOf(CLICKS, opt.click), clickRow],
+        ['Tap sound', nameOf(TapSound.OPTIONS, TapSound.get()), tapRow], ['Count-in', nameOf(COUNTINS, opt.countIn), countInRow],
+        ['Counting', opt.counts ? nameOf(Practice.COUNTS, opt.counts) : 'None', countsRow], ['Shape', nameOf(Practice.SHAPES, opt.shape), shapeRow],
+        ['Rests', nameOf(RESTS, opt.rests), restsRow], ['Holds', opt.holds !== false ? 'Hold long notes' : 'Just tap', holdsT],
+        ['Plain beats', opt.filler !== false ? 'Mixed in' : 'Off', fillerT], ['Warm-up', opt.warm !== false ? 'On' : 'Off', warmT],
+      ];
+      sumChips.replaceChildren(...items.map(([k, v, el]) => U.el('button.pr-sum-chip', { type: 'button', attrs: { 'aria-label': k + ': ' + v + '. Change it' }, on: { click: () => jump(el) } },
+        U.el('small', { text: k }), U.el('b', { text: v }))));
+      goSum.textContent = mine.length ? rt + ' · ' + opt.meter + ' · ' + opt.bpm + ' BPM · ' + opt.bars + ' bars · ' + nameOf(Practice.BANDS, opt.band) : 'Pick at least one rhythm';
+      fineSum.textContent = '🎯 Fine-tune: switch single rhythms on or off (' + mine.length + ' of ' + fine.querySelectorAll('.pr-cell').length + ' on)';
+    }
+    const setupName = () => rhythmsText(Array.from(sel)) + ' · ' + opt.meter + ' · ' + opt.bpm;
+    function drawSaved() {
+      savedRow.replaceChildren(
+        p.saved.length ? U.el('span.g2-ch-label', { text: 'Saved setups' }) : U.el('small', { text: 'Like a set? Save it, and it comes back in one tap.' }),
+        ...p.saved.map((x, i) => U.el('span.pr-saved-chip',
+          U.el('button', { type: 'button', text: x.name, title: 'Load this setup', on: { click: () => loadSetup(x) } }),
+          U.el('button.x', { type: 'button', text: '✕', attrs: { 'aria-label': 'Delete the setup ' + x.name }, on: { click: () => { p.saved.splice(i, 1); Game.save(); drawSaved(); } } }))));
+    }
+    // loading or shuffling rebuilds the screen from p.last, so every control shows the new choices
+    const remount = () => Game.go('practice', {}, { replace: true });
+    function loadSetup(x) {
+      p.last = Object.assign({}, Practice.DEFAULTS, x.opt);
+      if (x.tap) TapSound.set(x.tap);
+      Game.save(); remount();
+      Game.toast('Loaded your setup: ' + x.name, { icon: '💾', ms: 2500 });
+    }
+    saveBtn.onclick = () => {
+      if (!sel.size) { Game.toast('Pick at least one rhythm first.', { icon: '🐚' }); return; }
+      opt.cells = Array.from(sel);
+      const x = { name: setupName(), opt: Object.assign({}, opt), tap: TapSound.get() };
+      p.saved = p.saved.filter(y => y.name !== x.name); p.saved.push(x); if (p.saved.length > 6) p.saved.shift();
+      p.last = Object.assign({}, opt); Game.save(); drawSaved();
+      Game.toast('Saved: ' + x.name, { icon: '💾', ms: 2500 });
+    };
+    surpriseBtn.onclick = () => {
+      Snd.init();
+      const pick = a => a[Math.floor(Math.random() * a.length)], kind = Practice.meterKind(opt.meter);
+      const fams = Practice.FAMILIES.filter(f => f.kind === kind && Practice.real(f).length).sort(() => Math.random() - 0.5).slice(0, 1 + Math.floor(Math.random() * 3));
+      const cells = []; fams.forEach(f => Practice.real(f).forEach(c => cells.push(c)));
+      p.last = Object.assign({}, opt, { cells, meter: pick(Practice.METERS.filter(m => m.kind === kind)).id, bpm: pick([60, 66, 72, 80, 88, 96]), bars: pick([8, 16]),
+        band: pick(Practice.BANDS.filter(x => x.id !== 'click')).id, shape: pick(Practice.SHAPES).id, rests: pick(RESTS).id });
+      Game.save(); remount();
+      Game.toast('New set: ' + fams.map(f => f.name).join(', ') + ' · ' + p.last.meter + ' · ' + p.last.bpm + ' BPM. Change anything you like.', { icon: '🎲', ms: 4500 });
+    };
+    drawSaved();
 
     // ---------------------------------------------------------------- the Tide Pool
     const pool = U.el('div.pr-pool');
@@ -11572,7 +11728,8 @@ Game.screen('practice', {
       fine.querySelectorAll('.pr-cell').forEach(ch => { const on = sel.has(ch.dataset.cell); ch.classList.toggle('on', on); ch.setAttribute('aria-pressed', String(on)); });
       const mine = Array.from(sel).filter(c => kind === 'c' ? /^c_/.test(c) : !/^c_/.test(c));
       start.disabled = !mine.length;
-      startSub.textContent = mine.length ? mine.length + (mine.length === 1 ? ' rhythm' : ' rhythms') + ' · ' + opt.meter + ' · ' + opt.bpm + ' BPM · ' + opt.bars + ' bars' : 'pick at least one rhythm';
+      startSub.textContent = mine.length ? '' : 'pick at least one rhythm';
+      summary(mine);
     }
     showBpm(); buildFams();
     return () => { root.classList.remove('g2-screen', 'pr-screen'); clearTimeout(stopHear); };
@@ -12264,7 +12421,7 @@ Game.screen('dive', {
  *  - the Lamp is the SUN here (Overcast, Hazy, Bright, Sunny, Golden Hour); at Golden Hour your Tide Pool creatures swim out;
  *  - every rhythm you read sends its family's creature swimming past;
  *  - the log: notes read, clean bars, each family's accuracy, sand dollars, Tide Pool growth; Skipper's verdict out loud;
- *    "Same rhythms again", "New rhythms", "Change settings".
+ *    "Same rhythms again", "Same, 5 faster/slower", "New rhythms", "Customize your set".
  * Records mastery (mode 'practice'), never depth or creatures logged.
  */
 Game.screen('shallows', {
@@ -12390,7 +12547,9 @@ Game.screen('shallows', {
         autoDelay: true,
         delayGuard: true,   // a few late taps can't fool the delay learning any more (src/game/10_run.js, 2026-12-01)
         // eighth-note clicks (teacher: in 6/8 and 12/8, softer than the accented big beats 1 and 2): about -10 dB, count-in included
-        metronome: { mode: click, subGain: 0.32, countInLevel: click === 'subdiv' ? 'subdiv' : 'beats' },
+        // the clicks under the band are 4.4 dB softer, under no band 2 dB (2026-12-01: click + kick + tap sound landing on the
+        // same beat peaked 1.5 on the master, about 5 dB into the soft limiter, on every beat); the count-in stays full
+        metronome: { mode: click, subGain: 0.32, countInLevel: click === 'subdiv' ? 'subdiv' : 'beats', gain: o.band === 'click' ? 0.8 : 0.6 },
         groove: o.band === 'click' ? null : { style: o.band, intensity: 1, adaptive: false, real: st.recovered.slice(), materialize: false, seed: plan.seed },
         hitSound: null,
         target: root,
@@ -12559,9 +12718,14 @@ Game.screen('shallows', {
         : mashing ? 'Lots of extra taps: read first, then tap. This set didn’t count toward your practice stars.' : 'Practice grows your Tide Pool and your practice stars. Creatures and depth are logged in dives: practice what is hard here, then go log it in a dive.'));
       const again = U.el('button.btn2.primary.big', { type: 'button', text: 'Same rhythms again', on: { click: () => Game.go('shallows', { settings: o, plan }, { replace: true }) } });
       const fresh = U.el('button.btn2', { type: 'button', text: 'New rhythms', on: { click: () => Game.go('shallows', { settings: o }, { replace: true }) } });
-      const change = U.el('button.btn2.ghost', { type: 'button', text: 'Change settings', on: { click: () => Game.go('practice', {}, { replace: true }) } });
+      // customization in the loop (2026-12-01: "promote customization"): the same rhythms 5 BPM faster or slower in one tap, and
+      // "Customize" (was a ghost "Change settings") goes back to every setting
+      const at = bpm => { bpm = Math.max(40, Math.min(140, bpm)); const s2 = Object.assign({}, o, { bpm }); p.last = Object.assign({}, p.last || {}, { bpm }); Game.save(); Game.go('shallows', { settings: s2, plan }, { replace: true }); };
+      const faster = U.el('button.btn2', { type: 'button', text: 'Same, 5 faster (' + Math.min(140, o.bpm + 5) + ')', disabled: o.bpm >= 140, on: { click: () => at(o.bpm + 5) } });
+      const slower = U.el('button.btn2', { type: 'button', text: 'Same, 5 slower (' + Math.max(40, o.bpm - 5) + ')', disabled: o.bpm <= 40, on: { click: () => at(o.bpm - 5) } });
+      const change = U.el('button.btn2.sh-custom', { type: 'button', text: '🎛 Customize your set', on: { click: () => Game.go('practice', {}, { replace: true }) } });
       const guide = U.el('button.btn2.ghost', { type: 'button', text: 'Field Guide', on: { click: () => Game.go('line', {}, { replace: true }) } });
-      sheet.appendChild(U.el('div.row.sh-actions', again, fresh, change, guide));
+      sheet.appendChild(U.el('div.row.sh-actions', again, faster, slower, fresh, change, guide));
       root.appendChild(sheet);
       later(500, () => { const d = speak(verdict); if (ups.length) later(((d || 1) + 0.6) * 1000, () => speak(Radio.pick(st, { speaker: 'skipper', ctx: ['practice.levelup'] }))); });
       if (ups.length || acc >= 0.9) later(700, () => { if (!Sfx.play('logged')) Groove.sting('levelup', 0); Ocean.flash('#FFE29A'); });
