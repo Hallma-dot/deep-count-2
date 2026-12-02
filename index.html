@@ -934,7 +934,7 @@ body[data-screen="line"] .screen.is-on, body[data-screen="report"] .screen.is-on
 </style></head><body data-screen="title">
 <div id="ocean" aria-hidden="true"></div><div id="app"></div>
 <script>
-window.DC_BUILD = 'Dec 1, 2026 11:54 PM';
+window.DC_BUILD = 'Dec 2, 2026 12:09 AM';
 /*
  * RT: the rhythm model ("rhythm theory").
  *
@@ -13191,16 +13191,29 @@ Game.screen('bonus', {
     }
 
     // ---------------------------------------------------------------- one run (stage I, then stages II + III)
-    function playPart(k) {
+    // Waiting for the recording (2026-12-02, teacher: the round was "announced, but not started", stuck on a loading caption: a
+    // page cached from before an update asked for a song that was gone, and nothing ever gave up waiting). Now: "loading the music"
+    // while it loads; after 15 s, or if it fails, the round goes on with the other Black Sea Brass recording, or the Ghost Band.
+    const FALLBACK_BPM = [109, 140];
+    function playPart(k, waited) {
       if (ended) return;
       pi = k; part = parts[k]; cur = null; hold = null; stamped = 0; partNext = 0; partOpen = false;
       bars = Array.from({ length: part.bars }, () => ({ n: 0, perfect: 0, great: 0, good: 0, strays: 0, short: 0 }));
       stamps = []; strays = [];
-      const track = Bed.trackById(part.track);
-      if (!track) { caption('Lowering the hydrophone', 'the band is still far away…', 4000); Media.when(part.track, () => later(60, () => playPart(k))); return; }
+      waited = waited || 0;
+      let track = Bed.trackById(part.track), ghost = false;
+      if (!track) {
+        if (!waited) { Media.need([part.track], true); caption('Tuning in to the band', 'loading the music…', 16000); }   // (a retry, if it failed before)
+        if (!(waited && Media.failed(part.track)) && waited < 15000) { later(250, () => playPart(k, waited + 250)); return; }
+        track = Bed.trackById(part.track === 'brass' ? 'brass_noir' : 'brass');
+        ghost = !track;
+        Game.toast(ghost ? 'The brass band’s recording didn’t arrive, so the Ghost Band plays this one. Check the connection, or try again later.'
+          : 'One recording didn’t arrive, so the other Black Sea Brass band plays this part.', { icon: '🎺', ms: 5000 });
+      }
+      cap.classList.remove('on');
       Input.attach(root); U.wake(true); Snd.init();
-      const bpm = track.bpm;
-      metaTitle.textContent = 'Black Sea Brass' + (k ? '' : ' (noir)') + ' · 7/8 (2+2+3) · ' + Math.round(bpm) + ' BPM';
+      const bpm = track ? track.bpm : FALLBACK_BPM[k];
+      metaTitle.textContent = (track ? 'Black Sea Brass' + (track.id === 'brass_noir' ? ' (noir)' : '') : 'The Ghost Band') + ' · 7/8 (2+2+3) · ' + Math.round(bpm) + ' BPM';
       run = Run.start({
         bpm, countIn: part.countIn, lead: 1.1,
         expect: { rhythm: part.text, at: 0, lanes: 'one', windows: Phone.is() ? Phone.windows(bpm, meter) : 'reading', holds: 'long', holdMin: 1,
@@ -13208,7 +13221,8 @@ Game.screen('bonus', {
         autoDelay: true, delayGuard: true,
         // count-in clicks every eighth, the group starts louder ("ONE two THREE four FIVE six seven"); no clicks under the band
         metronome: { mode: 'countin', subGain: 0.32, countInLevel: 'subdiv' },
-        groove: null, hitSound: null, target: root,
+        groove: ghost ? { style: 'march', intensity: 2, adaptive: false, real: st.recovered.slice(), materialize: false, seed: 'wreck:' + k } : null,
+        hitSound: null, target: root,
         hooks: {
           onJudge(j, note) {
             if (!note) return;
@@ -13250,8 +13264,8 @@ Game.screen('bonus', {
           },
         },
       });
-      bed = Bed.start({ transport: run.transport, track, bars: part.bars, countIn: part.countIn, wet: part.wet, program: [{ bar0: 0 }] });
-      bed.setIntensity(2);
+      bed = track ? Bed.start({ transport: run.transport, track, bars: part.bars, countIn: part.countIn, wet: part.wet, program: [{ bar0: 0 }] }) : null;
+      if (bed) bed.setIntensity(2);
       const T = run.transport, calls = Voice.countInCalls(meter, part.countIn);
       calls.forEach((c, j) => {
         const at = T.tickToTime(c.tick), gap = T.tickToTime(j + 1 < calls.length ? calls[j + 1].tick : 0) - at;
@@ -13304,7 +13318,7 @@ Game.screen('bonus', {
         raf = requestAnimationFrame(loop);
       };
       cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
-      const myBed = bed;
+      const myBed = bed || { stop() {} };
       run.done.then(res => {
         if (ended || (Game.current && Game.current.id !== 'bonus')) { myBed.stop(0.4); return; }
         if (!res || res.aborted) { myBed.stop(0.5); ended = true; Game.go('line', {}, { replace: true }); return; }
@@ -13552,6 +13566,7 @@ Game.screen('report', {
     // the 7/8 bonus round (src/46_bonus.js): a dive read this well hears the Wedding Wreck's ghost band
     if (typeof Bonus !== 'undefined' && Bonus.ready() && (res.accuracy || 0) >= Bonus.OFFER_AT) {
       const first = !Bonus.found(st);
+      Media.need(['brass_noir', 'brass']);   // start loading the band now, so the round is ready when they tap
       const go = U.el('button.btn2.primary.bn-go', { type: 'button', text: '🎺 Bonus round: the Wedding Wreck (7/8)', on: { click: () => Game.go('bonus', {}, { replace: true }) } });
       sheet.appendChild(U.el('div.bn-offer', U.el('small', { text: first ? 'Sonar picked up something strange…' : 'The wreck is playing again' }),
         U.el('p', { text: first ? 'Music, coming from a shipwreck on the seabed: a whole brass band, in seven-eight. Go and listen?' : 'A dive this good lets you hear the ghost band. Seven-eight, slow to fast.' }), go));
